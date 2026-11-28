@@ -37,7 +37,14 @@ export async function buildExtension(
   if (!["linux-arm64", "darwin-arm64"].includes(target))
     throw new Error("Unknown intended qualification target");
   if (
-    !["files", "ssh", "restoration", "mirror-typing", "snippets"].includes(name)
+    ![
+      "files",
+      "ssh",
+      "restoration",
+      "mirror-typing",
+      "snippets",
+      "monitor",
+    ].includes(name)
   )
     throw new Error("Unknown extension source");
   const manifest = JSON.parse(

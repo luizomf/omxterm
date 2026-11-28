@@ -23,7 +23,12 @@ export function extensionPresentation(
 ): HostedPresentationKind | undefined {
   if (manifest.view?.action !== `${manifest.id}.open`) return undefined;
   if (
-    ["omxterm.files", "omxterm.ssh", "omxterm.snippets"].includes(manifest.id)
+    [
+      "omxterm.files",
+      "omxterm.ssh",
+      "omxterm.snippets",
+      "omxterm.monitor",
+    ].includes(manifest.id)
   )
     return "panel";
   if (manifest.id === "omxterm.mirror-typing") return "dialog";
@@ -40,5 +45,6 @@ export function companionToolIcon(
   if (manifest.id === "omxterm.files") return "folder";
   if (manifest.id === "omxterm.snippets") return "code";
   if (manifest.id === "omxterm.ssh") return "server";
+  if (manifest.id === "omxterm.monitor") return "activity";
   return undefined;
 }

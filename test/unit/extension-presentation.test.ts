@@ -4,7 +4,7 @@ import {
   extensionPresentation,
 } from "../../src/main/extension-presentation";
 
-it.each(["omxterm.files", "omxterm.ssh"])(
+it.each(["omxterm.files", "omxterm.ssh", "omxterm.monitor"])(
   "places captured %s tool metadata in the panel",
   (id) => {
     expect(
@@ -75,6 +75,7 @@ it("gives each official panel tool its switcher icon, and no other view one", ()
   expect(companionToolIcon(manifest("omxterm.files"))).toBe("folder");
   expect(companionToolIcon(manifest("omxterm.snippets"))).toBe("code");
   expect(companionToolIcon(manifest("omxterm.ssh"))).toBe("server");
+  expect(companionToolIcon(manifest("omxterm.monitor"))).toBe("activity");
   expect(companionToolIcon(manifest("omxterm.mirror-typing"))).toBeUndefined();
   expect(companionToolIcon(manifest("example.files", "Files"))).toBeUndefined();
 });
