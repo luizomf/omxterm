@@ -122,6 +122,9 @@ Optional, separately installed previews:
   Default Shells. It never restores running sessions, commands, or output.
 - [Mirror Typing](#mirror-typing): a narrow same-tab keyboard-byte exception, not
   unrestricted broadcast or multi-pane paste.
+- [System Monitor](system-monitor.md): read-only figures for this computer in
+  the Auxiliary Panel, sampled only while its view is visible; no commands, no
+  network, no remote hosts.
 
 Restty 0.3.0 and its pinned Ghostty core are the only Terminal Surface, in
 development and in every package. There is no renderer selector or fallback
@@ -775,7 +778,7 @@ Connect share it; no per-tool placement or second panel exists.
   full text color on the selected-row fill; the others are one tier quieter. One view is
   visible at a time; switcher buttons select without closing.
 - The host owns the icons: Files is a folder, Snippets a pair of angle
-  brackets, SSH Connect a server. An extension never names, ships or draws
+  brackets, SSH Connect a server, System Monitor an activity line. An extension never names, ships or draws
   one, so installed older archives show theirs too; a panel tool the host has
   no icon for shows the first letter of its name
   ([ADR 0056](adr/0056-name-side-panel-tools-with-host-owned-icons.md)).

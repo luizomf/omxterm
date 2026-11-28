@@ -359,6 +359,12 @@ reopens it at startup. **Save Layout** saves the current window from a
 shortcut, the menu or the Command Palette without opening the page. See
 [Saved Layout](docs/saved-layout.md).
 
+**System Monitor** — An optional extension that shows this computer's CPU,
+memory, disk, network, sensor and top-process figures in the Auxiliary Panel.
+Its backend reads the operating system only while the view is visible, runs no
+commands and sends nothing over the network. See
+[System Monitor](docs/system-monitor.md).
+
 **SSH Connect** — An optional extension that lists OpenSSH aliases in the
 Auxiliary Panel and opens a selected alias or quick-connect target in a new
 Terminal Tab. Core launches the system `ssh` and owns the PTY and session;

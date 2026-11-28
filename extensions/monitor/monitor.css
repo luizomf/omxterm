@@ -1,0 +1,111 @@
+@import "../shared/appearance.css";
+
+/* Layout only; components and colors come from the design system (ui.css). */
+.monitor-readings {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+.monitor-host {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.monitor-section {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+.monitor-section h2 {
+  margin: 0;
+  font-size: var(--ui-text-chrome);
+  font-weight: 600;
+}
+.monitor-section p {
+  margin: 0;
+}
+.monitor-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+/* A long label (a mount point) or value (an OS name) wraps instead of
+   pushing the other out of the panel. */
+.monitor-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monitor-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.monitor-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.monitor-meter {
+  height: 4px;
+  border-radius: var(--ui-radius-chip);
+  background: var(--ui-control);
+  overflow: hidden;
+}
+.monitor-meter-fill {
+  height: 100%;
+  background: var(--ui-secondary);
+}
+.monitor-cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-1);
+}
+.monitor-sparkline {
+  width: 100%;
+  height: 28px;
+}
+.monitor-sparkline polyline {
+  fill: none;
+  stroke: var(--ui-secondary);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.monitor-processes {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.monitor-processes th,
+.monitor-processes td {
+  padding: 2px var(--ui-space-1);
+  text-align: start;
+  font-weight: 400;
+}
+.monitor-processes th {
+  color: var(--ui-secondary);
+  font-size: var(--ui-text-meta);
+}
+.monitor-processes th:first-child {
+  width: 7ch;
+}
+.monitor-processes th:nth-child(3),
+.monitor-processes th:nth-child(4) {
+  width: 7ch;
+}
+.monitor-processes .monitor-number {
+  text-align: end;
+}
+.monitor-processes th .page-button {
+  min-height: 0;
+  padding: 0;
+  font-size: var(--ui-text-meta);
+}
+.monitor-processes th[aria-sort="descending"] .page-button {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.monitor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

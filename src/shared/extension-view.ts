@@ -10,6 +10,7 @@ export interface HostedAppearance {
 // The icons a side-panel tool can show in the switcher. Main picks one for
 // the tools it knows; nothing an extension ships selects or draws an icon.
 export const hostedToolIcons = [
+  "activity",
   "code",
   "folder",
   "server",
