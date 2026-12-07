@@ -190,6 +190,28 @@ describe("local collector", () => {
     });
     expect(isMonitorSample(detailed)).toBe(true);
   });
+
+  it("leaves out the CPU model an ARM64 kernel doesn't name", async () => {
+    const collect = createLocalCollector({
+      platform: "linux",
+      readText: async (file) => {
+        if (file in files) return files[file]!;
+        throw new Error("ENOENT");
+      },
+      readSmallTextSync: () => {
+        throw new Error("ENOENT");
+      },
+      listDirectory: async () => [],
+      statfs: async () => ({ blocks: 100, bfree: 40, bavail: 30, bsize: 1024 }),
+      os: {
+        ...fakeOs,
+        cpus: () => fakeOs.cpus().map((cpu) => ({ ...cpu, model: "unknown" })),
+      } as never,
+      now: () => 0,
+      homeDirectory: "/home/me",
+    });
+    expect((await collect({ detail: false })).cpu?.model).toBeUndefined();
+  });
 });
 
 describe("System Monitor backend", () => {

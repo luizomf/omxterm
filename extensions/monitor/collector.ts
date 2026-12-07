@@ -281,7 +281,9 @@ export function createLocalCollector(access: LocalSystemAccess) {
   ): MonitorCpu => {
     const percent = cpuUsage(counters.cpu, reading);
     counters.cpu = reading;
-    const model = access.os.cpus()[0]?.model;
+    // ARM64 kernels have no model name in /proc/cpuinfo; Node says "unknown".
+    const reported = access.os.cpus()[0]?.model;
+    const model = reported === "unknown" ? undefined : reported;
     return {
       cores: percent?.cores ?? [],
       count: reading.cores.length,
