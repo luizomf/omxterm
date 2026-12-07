@@ -30,6 +30,7 @@ const families = [
   { host: "0.37.1-dev.0", from: "0.37.0", to: "0.37.1" },
   { host: "0.38.0-dev.0", from: "0.37.0", to: "0.38.0" },
   { host: "0.38.1-dev.0", from: "0.38.0", to: "0.38.1" },
+  { host: "0.39.0-dev.0", from: "0.38.0", to: "0.39.0" },
 ];
 const compatible = (range: string, appVersion: string, apiVersion = "0.1.0") =>
   packageCompatible(
@@ -114,6 +115,9 @@ it.each([
   ["0.38.0-dev.2", true],
   ["0.38.1-dev.0", true],
   ["0.38.2-dev.0", false],
+  ["0.39.0-dev.0", true],
+  ["0.39.0-dev.2", true],
+  ["0.39.1-dev.0", false],
   ["0.29.0-dev.0", false],
   ["invalid", false],
   [`0.25.0-dev.${"9".repeat(300)}`, false],

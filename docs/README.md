@@ -27,6 +27,7 @@ They are previews, offered only where they have been tested.
 | [Snippets](snippets-availability.md) | Save commands or text and insert them in a tab | Linux, Macs with Apple silicon, Windows on ARM (built in on Windows x64) |
 | [Saved Layout](saved-layout.md)      | Save a window's tabs, splits and folders       | Linux, Macs with Apple silicon, Windows on ARM                           |
 | [Mirror Typing](mirror-typing.md)    | Type into several panes of a tab at once       | Linux on ARM64, Macs with Apple silicon, Windows on ARM                  |
+| [System Monitor](system-monitor.md)  | See CPU, memory, disks and processes           | Linux (local archive for now)                                            |
 
 Changelogs are in [GitHub Releases](https://github.com/luizomf/omxterm/releases).
 

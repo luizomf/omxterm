@@ -853,6 +853,45 @@ async function mirror({ archive, snippetsArchive, marker, dropped }) {
   return result;
 }
 
+// Opens System Monitor and reads what its view shows after two readings
+// (CPU usage needs two). `screenshot`, when given, saves the window as PNG.
+async function monitor({ archive, marker, screenshot }) {
+  const { core, consents } = await install(archive, "omxterm.monitor", marker);
+  menu("System Monitor");
+  await until(() => !!extensionView(), "System Monitor view");
+  const view = extensionView();
+  const shown = (code) => evaluate(view, code);
+  await until(
+    async () => !!(await shown("!!document.querySelector('.monitor-host')")),
+    "first reading",
+  );
+  await until(
+    async () =>
+      !!(await shown(
+        "document.querySelectorAll('.monitor-sparkline polyline').length > 0",
+      )),
+    "second reading",
+  );
+  const result = await shown(`({
+    host: document.querySelector('.monitor-host')?.textContent,
+    sections: [...document.querySelectorAll('.monitor-section h2')].map(h => h.textContent),
+    meters: document.querySelectorAll('[role=meter]').length,
+    processes: document.querySelectorAll('.monitor-processes tbody tr').length,
+    notices: [...document.querySelectorAll('[role=status]')].filter(n => !n.hidden).map(n => n.textContent),
+  })`);
+  const icon = await core.executeJavaScript(
+    "!!document.querySelector('.ui-switcher [aria-label=\"System Monitor\"] svg')",
+  );
+  // The panel is its own transparent view, so the window capture leaves it
+  // blank; its own capture keeps the transparency.
+  if (screenshot)
+    await require("node:fs/promises").writeFile(
+      screenshot,
+      (await view.capturePage()).toPNG(),
+    );
+  return { consents, icon, ...result };
+}
+
 function quit() {
   setImmediate(() => app.quit());
   return true;
@@ -862,6 +901,7 @@ const windows = () => BrowserWindow.getAllWindows().length;
 
 module.exports = {
   files,
+  monitor,
   ssh,
   snippets,
   layoutSave,

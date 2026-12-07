@@ -112,6 +112,8 @@ shortcuts. Themes and snippets live in files; the
 ## Optional tools
 
 Files and SSH Connect are optional add-ons you install from inside OMXTerm.
+On Linux, [System Monitor](docs/system-monitor.md) shows CPU, memory, disks and
+processes in the side panel; for now you build and install it yourself.
 Snippets comes with the app; a new installation tries to add it once on most
 systems. See [Optional tools](docs/installation.md#optional-tools).
 
