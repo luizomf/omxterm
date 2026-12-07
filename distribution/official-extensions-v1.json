@@ -108,6 +108,24 @@
       },
       "sourceCommit": "77d3eeb3b5bfb080ca7a322f95484253beac0f57",
       "releaseUrl": "https://github.com/luizomf/omxterm/releases/tag/ext-mirror-typing-v0.3.3"
+    },
+    {
+      "id": "omxterm.monitor",
+      "name": "System Monitor",
+      "description": "See this Linux computer's CPU, memory, disks, network, sensors and busiest processes in the side panel.",
+      "version": "0.1.0",
+      "engines": {
+        "omxterm": ">=0.39.0-dev.0",
+        "api": "0.1.x"
+      },
+      "targets": ["linux-arm64", "linux-x64"],
+      "archive": {
+        "url": "https://github.com/luizomf/omxterm/releases/download/ext-monitor-v0.1.0/monitor-0.1.0.omxext",
+        "sha256": "c211dc04e98d98389a3df158fa1bb13da668a12927d8eaae7d3a0c2eba7955d2",
+        "bytes": 16696
+      },
+      "sourceCommit": "47f4c9740b6f1024799e293056d0e01391685d3a",
+      "releaseUrl": "https://github.com/luizomf/omxterm/releases/tag/ext-monitor-v0.1.0"
     }
   ]
 }
