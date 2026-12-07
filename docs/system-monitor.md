@@ -9,9 +9,8 @@ the busiest processes. It's an optional add-on (an extension).
 System Monitor runs on Linux only: it reads `/proc` and `/sys`, which macOS
 and Windows don't have. Installed elsewhere, it says so and reads nothing.
 
-System Monitor 0.1.0 needs OMXTerm 0.39.0 or later. It isn't in the official
-extension catalog yet: until it is, build its archive from the source tree
-(below) and install it from **Settings → Extensions** as a local file.
+System Monitor 0.1.0 needs OMXTerm 0.39.0 or later. Install it from
+**Settings → Extensions → Browse official extensions**.
 
 ## Open it
 

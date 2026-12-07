@@ -152,5 +152,7 @@ OMXTerm asks you to confirm, because add-ons run with your account's access.
 
 - [Files](files-availability.md): browse, move and delete files.
 - [SSH Connect](ssh-connect.md): open a session on another computer.
+- [System Monitor](system-monitor.md): see CPU, memory, disks and processes.
+  Linux only.
 - [Snippets](snippets-availability.md): save commands and insert them.
   Comes with the app on new installs.
