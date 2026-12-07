@@ -46,14 +46,11 @@ export interface LocalSystemAccess {
     typeof os,
     | "hostname"
     | "userInfo"
-    | "type"
     | "release"
-    | "version"
     | "arch"
     | "machine"
     | "uptime"
     | "cpus"
-    | "loadavg"
     | "totalmem"
     | "freemem"
   >;
@@ -119,47 +116,21 @@ function processReading(
   };
 }
 
-// Samples this computer. On Linux it reads /proc and /sys; elsewhere it uses
-// Node's portable figures and leaves out what the platform does not report
-// (swap, network, temperature, battery, processes).
+// Samples this Linux computer from /proc and /sys, leaving out what it does
+// not report.
 export function createLocalCollector(access: LocalSystemAccess) {
   const counters: LocalCounters = {};
-  const linux = access.platform === "linux";
   const tryText = (file: string) =>
     access.readText(file).catch(() => undefined);
 
   async function cpuReading(): Promise<CpuReading | undefined> {
-    if (linux) {
-      const text = await tryText("/proc/stat");
-      return text === undefined ? undefined : parseCpuTimes(text);
-    }
-    const cpus = access.os.cpus();
-    if (cpus.length === 0) return undefined;
-    const cores = cpus.map(({ times }) => {
-      const idle = times.idle;
-      return {
-        idle,
-        total: times.user + times.nice + times.sys + times.irq + idle,
-      };
-    });
-    return {
-      all: cores.reduce(
-        (sum, core) => ({
-          idle: sum.idle + core.idle,
-          total: sum.total + core.total,
-        }),
-        { idle: 0, total: 0 },
-      ),
-      cores,
-    };
+    const text = await tryText("/proc/stat");
+    return text === undefined ? undefined : parseCpuTimes(text);
   }
 
   // The root file system and the one holding the home folder, once each.
   async function disks(): Promise<MonitorDisk[]> {
-    const candidates =
-      access.platform === "win32"
-        ? [access.homeDirectory]
-        : ["/", access.homeDirectory];
+    const candidates = ["/", access.homeDirectory];
     const result: MonitorDisk[] = [];
     const seen = new Set<string>();
     for (const candidate of candidates) {
@@ -184,7 +155,6 @@ export function createLocalCollector(access: LocalSystemAccess) {
   }
 
   async function battery(): Promise<MonitorSample["battery"]> {
-    if (!linux) return undefined;
     const supplies = await access
       .listDirectory("/sys/class/power_supply")
       .catch(() => [] as const);
@@ -206,7 +176,6 @@ export function createLocalCollector(access: LocalSystemAccess) {
 
   // The CPU sensor among hwmon devices, else the hottest thermal zone.
   async function thermal(): Promise<number | undefined> {
-    if (!linux) return undefined;
     const devices = await access
       .listDirectory("/sys/class/hwmon")
       .catch(() => [] as const);
@@ -237,12 +206,11 @@ export function createLocalCollector(access: LocalSystemAccess) {
     return parseThermal(readings.filter(Boolean).join("\n"));
   }
 
-  // Top processes by CPU from /proc/<pid>/stat deltas (Linux only).
+  // Top processes by CPU from /proc/<pid>/stat deltas.
   async function processes(
     at: number,
     totalMemory: number,
   ): Promise<MonitorProcess[] | undefined> {
-    if (!linux) return undefined;
     const entries = await access.listDirectory("/proc").catch(() => undefined);
     if (!entries) return undefined;
     const ticks = access.clockTicks ?? 100;
@@ -297,10 +265,6 @@ export function createLocalCollector(access: LocalSystemAccess) {
       .slice(0, MAX_MONITOR_PROCESSES);
   }
 
-  // /proc text on Linux; nothing elsewhere.
-  const linuxText = (file: string) =>
-    linux ? tryText(file) : Promise.resolve(undefined);
-
   // Throughput since the previous sample, remembering this reading.
   const networkRate = (text: string | undefined, at: number) => {
     const totals = text === undefined ? undefined : parseNetDev(text);
@@ -323,7 +287,7 @@ export function createLocalCollector(access: LocalSystemAccess) {
       count: reading.cores.length,
       ...compact({
         percent: percent?.percent,
-        load: loadAverage(access, loadText),
+        load: loadText === undefined ? undefined : parseLoadavg(loadText),
         model: model && bounded(model),
       }),
     };
@@ -335,12 +299,12 @@ export function createLocalCollector(access: LocalSystemAccess) {
     const [cpu, memText, netText, loadText, uptimeText, osText] =
       await Promise.all([
         cpuReading(),
-        linuxText("/proc/meminfo"),
-        linuxText("/proc/net/dev"),
-        linuxText("/proc/loadavg"),
-        linuxText("/proc/uptime"),
-        linuxText("/etc/os-release").then(
-          (text) => text ?? linuxText("/usr/lib/os-release"),
+        tryText("/proc/meminfo"),
+        tryText("/proc/net/dev"),
+        tryText("/proc/loadavg"),
+        tryText("/proc/uptime"),
+        tryText("/etc/os-release").then(
+          (text) => text ?? tryText("/usr/lib/os-release"),
         ),
       ]);
     const collectedAt = access.now();
@@ -370,16 +334,6 @@ export function createLocalCollector(access: LocalSystemAccess) {
   };
 }
 
-// Windows reports [0, 0, 0]: it has no load average.
-function loadAverage(
-  access: LocalSystemAccess,
-  loadText: string | undefined,
-): readonly [number, number, number] | undefined {
-  if (loadText !== undefined) return parseLoadavg(loadText);
-  if (access.platform === "win32") return undefined;
-  return access.os.loadavg() as unknown as readonly [number, number, number];
-}
-
 function localSystem(
   access: LocalSystemAccess,
   osText: string | undefined,
@@ -395,9 +349,7 @@ function localSystem(
   return {
     hostname: bounded(access.os.hostname()),
     ...compact({ user }),
-    os:
-      (osText === undefined ? undefined : parseOsRelease(osText)) ??
-      bounded(platformName(access)),
+    os: (osText === undefined ? undefined : parseOsRelease(osText)) ?? "Linux",
     kernel: bounded(access.os.release()),
     // The machine name uname reports (x86_64, aarch64).
     arch: bounded(access.os.machine?.() ?? access.os.arch()),
@@ -405,15 +357,4 @@ function localSystem(
       (uptimeText === undefined ? undefined : parseUptime(uptimeText)) ??
       access.os.uptime(),
   };
-}
-
-function platformName(access: LocalSystemAccess): string {
-  // os.release() is the Darwin version, not the macOS one; the kernel field
-  // shows it.
-  if (access.platform === "darwin") return "macOS";
-  try {
-    return access.os.version() || access.os.type();
-  } catch {
-    return access.os.type();
-  }
 }

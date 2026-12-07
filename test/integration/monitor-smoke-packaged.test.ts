@@ -15,19 +15,15 @@ const app = process.env.OMXTERM_MONITOR_SMOKE_APP;
 const archive = process.env.OMXTERM_MONITOR_SMOKE_ARCHIVE;
 const screenshot = process.env.OMXTERM_MONITOR_SMOKE_SCREENSHOT;
 
-it.skipIf(!app || !archive)(
+// System Monitor reads /proc and /sys, so it runs on Linux only.
+it.skipIf(!app || !archive || process.platform !== "linux")(
   "installs System Monitor and shows this computer's readings in the panel",
   { timeout: 300000 },
   async () => {
     const root = await realpath(
       await mkdtemp(path.join(os.tmpdir(), "omxterm-monitor-smoke-")),
     );
-    const omxterm = await launchPackaged(
-      app!,
-      root,
-      {},
-      { defaultShell: process.platform === "win32" },
-    );
+    const omxterm = await launchPackaged(app!, root, {});
     try {
       const result = (await omxterm.call(
         `monitor(${JSON.stringify({
@@ -53,10 +49,8 @@ it.skipIf(!app || !archive)(
       );
       // Memory, a disk and at least one core.
       expect(result.meters).toBeGreaterThanOrEqual(3);
-      if (process.platform === "linux") {
-        expect(result.sections).toContain("Network");
-        expect(result.processes).toBeGreaterThan(0);
-      }
+      expect(result.sections).toContain("Network");
+      expect(result.processes).toBeGreaterThan(0);
       await omxterm.quit();
     } finally {
       await omxterm.stop();

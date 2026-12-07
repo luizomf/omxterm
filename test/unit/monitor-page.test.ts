@@ -139,3 +139,18 @@ it("does not show malformed replies or treat a busy backend as a failure", async
   expect(notice.hidden).toBe(false);
   expect(document.body.textContent).not.toContain("me@box");
 });
+
+it("says once that it works on Linux only and stops asking", async () => {
+  const view = setup(() => ({ ok: false, error: "unsupported" }));
+  view.visibility(true);
+  await settle();
+  const notice = document.querySelector<HTMLElement>('[role="status"]')!;
+  expect(notice.hidden).toBe(false);
+  expect(notice.textContent).toContain("Linux");
+  expect(notice.dataset.severity).not.toBe("warning");
+  expect(view.timers.filter(({ ms }) => ms > 0)).toEqual([]);
+  view.visibility(false);
+  view.visibility(true);
+  await settle();
+  expect(view.sampleCalls()).toBe(1);
+});

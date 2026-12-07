@@ -122,9 +122,9 @@ Optional, separately installed previews:
   Default Shells. It never restores running sessions, commands, or output.
 - [Mirror Typing](#mirror-typing): a narrow same-tab keyboard-byte exception, not
   unrestricted broadcast or multi-pane paste.
-- [System Monitor](system-monitor.md): read-only figures for this computer in
-  the Auxiliary Panel, sampled only while its view is visible; no commands, no
-  network, no remote hosts.
+- [System Monitor](system-monitor.md): Linux only; read-only figures for this
+  computer in the Auxiliary Panel, sampled only while its view is visible; no
+  commands, no network, no remote hosts.
 
 Restty 0.3.0 and its pinned Ghostty core are the only Terminal Surface, in
 development and in every package. There is no renderer selector or fallback
@@ -3170,7 +3170,7 @@ implementation; there is no renderer selector or registry
   ([extension distribution](extension-distribution.md)).
 - Narrow [development bridges](dev/extension-installation-foundation.md#archive-contract)
   let a recognized `0.24.1-dev.N`, `0.25.0-dev.N`, `0.26.0-dev.N`,
-  `0.26.1-dev.N`, `0.27.0-dev.N`, `0.27.1-dev.N`, `0.28.0-dev.N`, `0.28.1-dev.N`, `0.29.1-dev.N`, `0.30.1-dev.N`, `0.31.0-dev.N`, `0.31.1-dev.N`, `0.32.0-dev.N`, `0.32.1-dev.N`, `0.33.0-dev.N`, `0.33.1-dev.N`, `0.34.0-dev.N`, `0.34.1-dev.N`, `0.35.0-dev.N`, `0.35.1-dev.N`, `0.36.0-dev.N`, `0.36.1-dev.N`, `0.36.2-dev.N`, `0.37.0-dev.N`, `0.37.1-dev.N`, `0.38.0-dev.N` or `0.38.1-dev.N` host admit a
+  `0.26.1-dev.N`, `0.27.0-dev.N`, `0.27.1-dev.N`, `0.28.0-dev.N`, `0.28.1-dev.N`, `0.29.1-dev.N`, `0.30.1-dev.N`, `0.31.0-dev.N`, `0.31.1-dev.N`, `0.32.0-dev.N`, `0.32.1-dev.N`, `0.33.0-dev.N`, `0.33.1-dev.N`, `0.34.0-dev.N`, `0.34.1-dev.N`, `0.35.0-dev.N`, `0.35.1-dev.N`, `0.36.0-dev.N`, `0.36.1-dev.N`, `0.36.2-dev.N`, `0.37.0-dev.N`, `0.37.1-dev.N`, `0.38.0-dev.N`, `0.38.1-dev.N` or `0.39.0-dev.N` host admit a
   range only when ordinary semver admits both stable
   endpoints of that family. Other development families and incompatible APIs
   are refused. Admission alone does not qualify native behavior or packages.

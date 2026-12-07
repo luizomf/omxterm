@@ -121,9 +121,7 @@ describe("local collector", () => {
   const fakeOs = {
     hostname: () => "box",
     userInfo: () => ({ username: "me" }) as never,
-    type: () => "Linux",
     release: () => "6.1.0",
-    version: () => "#1 SMP",
     arch: () => "arm64",
     uptime: () => 5,
     cpus: () => [
@@ -133,7 +131,6 @@ describe("local collector", () => {
         times: { user: 1, nice: 0, sys: 1, idle: 8, irq: 0 },
       },
     ],
-    loadavg: () => [0, 0, 0],
     totalmem: () => 1024 * 1024,
     freemem: () => 512 * 1024,
   };
@@ -193,42 +190,14 @@ describe("local collector", () => {
     });
     expect(isMonitorSample(detailed)).toBe(true);
   });
-
-  it("uses portable figures elsewhere and leaves out what is unknown", async () => {
-    const collect = createLocalCollector({
-      platform: "win32",
-      readText: async () => {
-        throw new Error("no /proc here");
-      },
-      readSmallTextSync: () => {
-        throw new Error("no /proc here");
-      },
-      listDirectory: async () => [],
-      statfs: async () => {
-        throw new Error("unreadable");
-      },
-      os: fakeOs as never,
-      now: () => 0,
-      homeDirectory: "C:\\Users\\me",
-    });
-    const sample = await collect({ detail: true });
-    expect(sample.memory).toEqual({ total: 1024 * 1024, used: 512 * 1024 });
-    expect(sample.cpu?.load).toBeUndefined();
-    expect(sample.swap).toBeUndefined();
-    expect(sample.network).toBeUndefined();
-    expect(sample.processes).toBeUndefined();
-    expect(sample.disks).toEqual([]);
-    expect(sample.system.os).toBe("#1 SMP");
-    expect(isMonitorSample(sample)).toBe(true);
-  });
 });
 
 describe("System Monitor backend", () => {
-  const backend = () =>
+  const backend = (platform = "linux") =>
     activate(
       { signal: new AbortController().signal },
       {
-        platform: "linux",
+        platform,
         readText: async () => {
           throw new Error("unused");
         },
@@ -242,14 +211,11 @@ describe("System Monitor backend", () => {
         os: {
           hostname: () => "box",
           userInfo: () => ({ username: "me" }) as never,
-          type: () => "Linux",
           release: () => "6.1.0",
-          version: () => "#1",
           arch: () => "x64",
           machine: () => "x86_64",
           uptime: () => 1,
           cpus: () => [],
-          loadavg: () => [0, 0, 0],
           totalmem: () => 1024,
           freemem: () => 512,
         },
@@ -282,6 +248,16 @@ describe("System Monitor backend", () => {
     };
     expect(reply.ok).toBe(true);
     expect(isMonitorSample(reply.sample)).toBe(true);
+  });
+
+  it("refuses every reading outside Linux", async () => {
+    const { invoke } = backend("darwin");
+    expect(
+      await invoke(
+        { operation: "sample", detail: true },
+        new AbortController().signal,
+      ),
+    ).toEqual({ ok: false, error: "unsupported" });
   });
 
   it("refuses after cancellation and while a reading is running", async () => {

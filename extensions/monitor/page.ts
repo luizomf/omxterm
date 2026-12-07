@@ -74,6 +74,7 @@ export function mountMonitorPage(
   let visible = false;
   let disposed = false;
   let failed = false;
+  let unsupported = false;
   let inFlight = false;
   let generation = 0;
   let timer: number | undefined;
@@ -87,13 +88,13 @@ export function mountMonitorPage(
     hintText.data = m.hint;
     learnMore.textContent = m.learnMore;
     setPageNotice(notice, {
-      text: failed ? m.failed : "",
-      severity: failed ? "warning" : "info",
+      text: unsupported ? m.unsupported : failed ? m.failed : "",
+      severity: unsupported ? "info" : failed ? "warning" : "info",
     });
     if (!latest) {
       const loading = document.createElement("p");
       loading.className = "ui-meta";
-      loading.textContent = failed ? "" : m.loading;
+      loading.textContent = failed || unsupported ? "" : m.loading;
       readings.replaceChildren(loading);
       return;
     }
@@ -113,7 +114,7 @@ export function mountMonitorPage(
   function schedule() {
     if (timer !== undefined) timers.clearTimeout(timer);
     timer = undefined;
-    if (disposed || !visible) return;
+    if (disposed || !visible || unsupported) return;
     timer = timers.setTimeout(() => {
       timer = undefined;
       void read();
@@ -121,7 +122,7 @@ export function mountMonitorPage(
   }
 
   async function read() {
-    if (disposed || !visible || inFlight) return;
+    if (disposed || !visible || inFlight || unsupported) return;
     inFlight = true;
     const intent = generation;
     let reply: unknown;
@@ -133,11 +134,14 @@ export function mountMonitorPage(
     inFlight = false;
     if (disposed || intent !== generation) return;
     const sample = sampleOf(reply);
+    const error =
+      !!reply && typeof reply === "object"
+        ? (reply as { error?: unknown }).error
+        : undefined;
     // A busy backend is still finishing the previous reading: not a failure.
-    const busy =
-      !!reply &&
-      typeof reply === "object" &&
-      (reply as { error?: unknown }).error === "busy";
+    const busy = error === "busy";
+    // Outside Linux it never answers: say so once and stop asking.
+    unsupported = error === "unsupported";
     if (sample) {
       latest = sample;
       failed = false;
@@ -150,7 +154,7 @@ export function mountMonitorPage(
         rx: pushed(history.rx, sample.network?.rx),
         tx: pushed(history.tx, sample.network?.tx),
       };
-    } else if (!busy) failed = true;
+    } else if (!busy && !unsupported) failed = true;
     render();
     schedule();
   }

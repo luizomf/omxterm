@@ -3,7 +3,7 @@
   "id": "omxterm.monitor",
   "version": "0.1.0",
   "name": "System Monitor",
-  "engines": { "omxterm": ">=0.38.1-dev.2", "api": "0.1.x" },
+  "engines": { "omxterm": ">=0.39.0-dev.0", "api": "0.1.x" },
   "backend": "backend.mjs",
   "capabilities": ["links.open.v1"],
   "links": {
