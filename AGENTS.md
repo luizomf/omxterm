@@ -1,5 +1,8 @@
 # Working on OMXTerm
 
+> **Public repository.** Code, commits, issues and PRs here are public: keep
+> secrets, credentials, private IPs or paths, and personal context out of them.
+
 OMXTerm is an open-source desktop terminal for ARM64 macOS, Linux, and Windows (ARM64 and x64), built with Electron, TypeScript, a portable DOM + Restty Terminal Surface (Ghostty WASM core), and a local `node-pty` Adapter.
 
 ## Quick commands
