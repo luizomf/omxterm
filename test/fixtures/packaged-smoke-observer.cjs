@@ -134,10 +134,19 @@ async function install(archive, id, marker) {
     () => js("!!document.querySelector('.terminal-surface canvas')"),
     "terminal surface",
   );
-  // Prove the shell is reading input before the real check.
+  // Prove the shell is reading input before the real check. A line typed
+  // while the shell is still starting can be lost (#1157), so type it again
+  // every few seconds until the marker appears; writing it twice is harmless.
   const ready = marker + ".ready";
-  await type(commands.write("ok", ready), true);
-  await until(async () => (await read(ready)) === "ok", "shell reads input");
+  let typedAt = 0;
+  await until(async () => {
+    if ((await read(ready)) === "ok") return true;
+    if (Date.now() - typedAt >= 5000) {
+      typedAt = Date.now();
+      await type(commands.write("ok", ready), true);
+    }
+    return false;
+  }, "shell reads input");
 
   menu("Settings");
   await until(
