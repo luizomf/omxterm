@@ -17,8 +17,6 @@ npm run format:check         # Check formatting with Prettier
 
 Graphical integration tests (part of `npm test` and `npm run check:portable`) open and focus real Electron windows and can write to the system clipboard. Run one suite at a time on an idle, unlocked desktop. Use `npm run test:unit` for fast headless feedback.
 
-Pick verification proportional to the change. If a test can't run, report it as unrun and keep going.
-
 ## Architecture and repository layout
 
 - `src/main/` — Electron main process: native windows, local PTY sessions, configuration and theme loading, font validation, clipboard, external link validation, bounded local-image reads, and operational logging.
@@ -29,7 +27,6 @@ Pick verification proportional to the change. If a test can't run, report it as 
 
 ## Repository standards
 
-- Write code, documentation, commit messages, and GitHub issues/PRs in English.
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, engineering standards, verification, and PR workflow. Native platform details live in [`docs/development.md`](docs/development.md).
 - Tests should be fast, deterministic, and check observable behavior. Don't add tests that assert documentation wording, grep source files, or pin implementation details.
 - When changing observable behavior or architecture, keep [`docs/spec.md`](docs/spec.md), [`CONTEXT.md`](CONTEXT.md), and the [ADRs](docs/adr/README.md) in sync (see [Making a change](CONTRIBUTING.md#making-a-change)).
