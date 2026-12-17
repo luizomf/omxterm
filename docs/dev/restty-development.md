@@ -72,6 +72,7 @@ unexplained; separate checks do not qualify that combined ordering.
 - Copy/paste, Protected Paste, snippets, file-path insertion, local image previews, and write-only OSC 52 use OMXTerm host routes. Restty's built-in browser clipboard and URL-opening callbacks are disabled.
 - Visible HTTP(S) URLs and local image paths are recognized from cell snapshots and Ghostty selection proofs across soft wraps (OSC 8 hyperlinks are ignored). Link-only proof endpoints exclude a terminal wide-wrap spacer so selection expansion does not borrow the next grapheme; copy/selection semantics stay unchanged. Unknown viewport-edge continuity remains refused.
 - Mouse selection (`scripts/restty-selection-corrections.mjs`): Restty already selects a word on double click and a row on triple click. The correction adds Shift+click/Shift+drag adjustment of the nearer end (under mouse reporting, Shift+drag still starts a new selection), a 3-pixel drag threshold so a click that slips across a cell border still counts toward a double or triple click, and triple-click lines that span soft wraps (detected by the core's selection text having no line break between rows). `test/unit/restty-mouse-selection.test.ts` drives the pinned interaction runtime against the real core.
+- Focus reporting (`scripts/restty-focus-report-corrections.mjs`): every pointerdown focuses the canvas and then its typing input. Restty reported that internal move as FocusOut then FocusIn under DECSET 1004, so a program saw the terminal lose focus on every click, and Claude Code's fullscreen renderer dropped its mouse selection. The correction reads `relatedTarget`: focus that only moves between the canvas and its own typing input reports nothing, while focus arriving from or leaving to anything else still reports. `test/unit/restty-focus-report.test.ts` drives the prepared focus handlers in jsdom.
 - Parsed OSC 0/2 titles and silent BEL events flow from the Ghostty core to OMXTerm's per-session host controllers.
 - The output filter hands raw OSC 9 and OSC 777 payloads to the host's OSC route (`scripts/restty-attention-osc-corrections.mjs`); `src/terminal-surface/attention-osc.ts` tells OSC 9;4 progress from notifications ([ADR 0053](../adr/0053-mark-program-progress-and-attention.md)).
 
@@ -344,7 +345,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba` |
+| Restty JavaScript runtime | `b6e3cc1439136bcf21a3f260695eb727bc9c081b3fd5f2eef4c40336b47e5a39` |
 | Embedded-core chunk       | `c61dd249e4e7555ff37b1701680f92d2172309efd4b29a07bf449b2137ac8ad5` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

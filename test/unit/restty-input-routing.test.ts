@@ -20,6 +20,7 @@ import { cff2Corrections } from "../../scripts/restty-cff2-corrections.mjs";
 import { promptJumpCorrections } from "../../scripts/restty-prompt-jump-corrections.mjs";
 import { commandOutputCorrections } from "../../scripts/restty-command-output-corrections.mjs";
 import { gpuReleaseCorrections } from "../../scripts/restty-gpu-release-corrections.mjs";
+import { focusReportCorrections } from "../../scripts/restty-focus-report-corrections.mjs";
 import { runInNewContext } from "node:vm";
 import { createInputHandler } from "restty/internal";
 import { describe, expect, it, vi } from "vitest";
@@ -87,7 +88,11 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
-    const preGpuRelease = reverse(source, gpuReleaseCorrections);
+    const preFocusReport = reverse(source, focusReportCorrections);
+    expect(hash(preFocusReport)).toBe(
+      "a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba",
+    );
+    const preGpuRelease = reverse(preFocusReport, gpuReleaseCorrections);
     expect(hash(preGpuRelease)).toBe(
       "735bcf064ba7c7e1e0cadc8b2f70e6c6c1e3c2c09881377e54d55dc4d5a314d3",
     );

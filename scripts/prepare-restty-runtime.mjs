@@ -37,6 +37,7 @@ import {
   applicationCursorDeclarations,
 } from "./restty-application-cursor-corrections.mjs";
 import { selectionCorrections } from "./restty-selection-corrections.mjs";
+import { focusReportCorrections } from "./restty-focus-report-corrections.mjs";
 import {
   softWrapSpaceCorrections,
   visiblePathBoundaryCorrections,
@@ -210,8 +211,10 @@ const priorCommandOutputDigest =
   "599f4c483ab13a414aac4ae94f0a60436c4a763bd11ce72c98f0a8703b3d7838";
 const priorGpuReleaseDigest =
   "735bcf064ba7c7e1e0cadc8b2f70e6c6c1e3c2c09881377e54d55dc4d5a314d3";
-const correctedDigest =
+const priorFocusReportDigest =
   "a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba";
+const correctedDigest =
+  "b6e3cc1439136bcf21a3f260695eb727bc9c081b3fd5f2eef4c40336b47e5a39";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2145,6 +2148,8 @@ export async function prepareResttyRuntime(options = {}) {
         source = applyCorrections(source, commandOutputCorrections);
       case priorGpuReleaseDigest:
         source = applyCorrections(source, gpuReleaseCorrections);
+      case priorFocusReportDigest:
+        source = applyCorrections(source, focusReportCorrections);
         break;
       default:
         throw new Error(
