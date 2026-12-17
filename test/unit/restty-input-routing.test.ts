@@ -24,6 +24,7 @@ import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-correcti
 import { gpuHandoverCorrections } from "../../scripts/restty-gpu-handover-corrections.mjs";
 import { paneResizeCorrections } from "../../scripts/restty-pane-resize-corrections.mjs";
 import { glyphTextureCorrections } from "../../scripts/restty-glyph-texture-corrections.mjs";
+import { focusReportCorrections } from "../../scripts/restty-focus-report-corrections.mjs";
 import { runInNewContext } from "node:vm";
 import { createInputHandler } from "restty/internal";
 import { describe, expect, it, vi } from "vitest";
@@ -91,8 +92,12 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
+    const preFocusReport = reverse(source, focusReportCorrections);
+    expect(hash(preFocusReport)).toBe(
+      "e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5",
+    );
     const prePaneResize = reverse(
-      reverse(source, glyphTextureCorrections),
+      reverse(preFocusReport, glyphTextureCorrections),
       paneResizeCorrections,
     );
     expect(hash(prePaneResize)).toBe(
