@@ -92,10 +92,13 @@ const priorWasmAddressCoreDigest =
 // The prompt-jump core: every JavaScript core correction; only its WASM changed.
 const priorPromptJumpCoreDigest =
   "002160c6135a9ab99909e8e9b523890176d7a8e7ac2eebdb88217a214e5f6eb7";
-const correctedCoreDigest =
+// The command-output core: every JavaScript core correction; only its WASM changed.
+const priorCommandOutputCoreDigest =
   "c61dd249e4e7555ff37b1701680f92d2172309efd4b29a07bf449b2137ac8ad5";
+const correctedCoreDigest =
+  "f98ae3a61234acf1d480666cf6d21995d40fb4aed9762e4cce64316619292ec1";
 const correctedCoreWasmDigest =
-  "045bd4cdd61bf235ac622a8d1ca509a6fc0b4ce018c11a0d86c7ee9d78ec16f8";
+  "f0c4c08c00fb5c0db0c5b8ea98d528cbc2365d49ccac7bab4049aad2463db70a";
 const originalEventTypesDigest =
   "1c9383be2d0377635b3463a5ac2ec31eac3e2b233fc664de751ad3e9f54ea650";
 const correctedEventTypesDigest =
@@ -1866,6 +1869,7 @@ async function prepareResttyCore(selectedCorePath, selectedArtifactPath) {
     sourceDigest !== priorImageLimitCoreDigest &&
     sourceDigest !== priorWasmAddressCoreDigest &&
     sourceDigest !== priorPromptJumpCoreDigest &&
+    sourceDigest !== priorCommandOutputCoreDigest &&
     sourceDigest !== priorInteractionCoreDigest
   )
     throw new Error(
@@ -1882,7 +1886,8 @@ async function prepareResttyCore(selectedCorePath, selectedArtifactPath) {
     sourceDigest !== priorKittyContinuationCoreDigest &&
     sourceDigest !== priorImageLimitCoreDigest &&
     sourceDigest !== priorWasmAddressCoreDigest &&
-    sourceDigest !== priorPromptJumpCoreDigest
+    sourceDigest !== priorPromptJumpCoreDigest &&
+    sourceDigest !== priorCommandOutputCoreDigest
   ) {
     source = applyCorrections(
       source,
@@ -1903,7 +1908,8 @@ async function prepareResttyCore(selectedCorePath, selectedArtifactPath) {
   }
   if (
     sourceDigest !== priorWasmAddressCoreDigest &&
-    sourceDigest !== priorPromptJumpCoreDigest
+    sourceDigest !== priorPromptJumpCoreDigest &&
+    sourceDigest !== priorCommandOutputCoreDigest
   )
     source = applyCorrections(source, wasmAddressCorrections);
   if (digest(source) !== correctedCoreDigest)

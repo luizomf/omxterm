@@ -150,7 +150,7 @@ The pinned Ghostty core handles Kitty graphics parsing, decoding, placement, and
 - Max transmission input and decoded pixels: 64,000,000 bytes (PNG decode: 128,010,000 bytes per allocation).
 - Max image dimensions: 16,000,000 source pixels and 10,000 pixels per side.
 - Max completed image storage: 128,000,000 bytes per screen (at most one unfinished image per screen).
-- All panes in a window share one WASM memory, which never shrinks, ratchets by power-of-two size class and tops out at 4 GiB. The prepared runtime reads every address an export returns as unsigned, so memory past 2 GiB keeps working. See [ADR 0022](../adr/0022-render-bounded-kitty-images-in-direct-sessions.md) for the measured high-water marks and worst cases.
+- All panes in a window share one WASM memory, which never shrinks, ratchets by power-of-two size class and tops out one 64 KiB page short of 4 GiB, where Zig's allocator would overflow. A resize that runs out of memory keeps the pane's grid and clears that screen instead of trapping the core (#1040); `test/unit/restty-wasm-memory-ceiling.test.ts` sweeps the failure through every stage of a reflow. The prepared runtime reads every address an export returns as unsigned, so memory past 2 GiB keeps working. See [ADR 0022](../adr/0022-render-bounded-kitty-images-in-direct-sessions.md) for the measured high-water marks and worst cases.
 - Images stay cell-anchored across resize, font zoom, tab switching, and theme reload, and `CSI 16 t` reports current device-pixel cell metrics.
 - `ghostty-title-events.patch` continues a pending image on an `a=T` that carries only `q` and `m`, the shape of kitten icat's later chunks; any other `a=T` replaces it.
 - Each PTY resize carries `pixelWidth`/`pixelHeight` (columns × cell width, rows × cell height, device pixels, no padding) from `surface-transport.ts` to `node-pty`, so `TIOCGWINSZ` agrees with `CSI 16 t`. The post-start replay reuses the last cell size. The transport starts the session at the grid Restty reported when it connected, if the pane was laid out then, so `node-pty` spawns at that grid. A hidden tab has no layout box, and Restty's first grid would come from the canvas's 300×150 default (18×4 on a HiDPI display). So before Restty initializes, the Surface sizes that canvas from the host's `estimatedBox` (the tabs area split by the tab's layout, minus padding) and starts the session at the resulting grid (#1041). Restty ignores font and zoom changes while a pane is hidden, and on show refits only if the canvas size changed, so the Surface forces a refit whenever its container is laid out again. `node-pty` spawns with 0×0 pixels, so main sets them in the same tick, right after the spawn returns.
@@ -345,10 +345,10 @@ Prepared SHA-256 digests:
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
 | Restty JavaScript runtime | `a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba` |
-| Embedded-core chunk       | `c61dd249e4e7555ff37b1701680f92d2172309efd4b29a07bf449b2137ac8ad5` |
+| Embedded-core chunk       | `f98ae3a61234acf1d480666cf6d21995d40fb4aed9762e4cce64316619292ec1` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |
-| Tracked WASM core         | `045bd4cdd61bf235ac622a8d1ca509a6fc0b4ce018c11a0d86c7ee9d78ec16f8` |
+| Tracked WASM core         | `f0c4c08c00fb5c0db0c5b8ea98d528cbc2365d49ccac7bab4049aad2463db70a` |
 | Unix `node-pty` runtime   | `a8ee8107e9d1a26c133e6d450149d2712facce0e97db12b57500e869bbab6578` |
 | Windows argv agent        | `6042a70008684243efbc865d2615c22a16a910c7a65475bc1a33e49447bcd815` |
 | Windows terminal          | `4ceeb76ee0c99ec013678828a3fdf309a612c4613190e5ce16840f5096f7e162` |

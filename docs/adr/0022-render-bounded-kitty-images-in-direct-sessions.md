@@ -83,7 +83,8 @@ measurements:
 - **Two images per screen.** The 128,000,000-byte store keeps two images at
   the limit, or four 9 MP photos.
 
-All panes of a window share one WASM memory, at most 4 GiB on wasm32.
+All panes of a window share one WASM memory, capped one 64 KiB page short
+of the 4 GiB wasm32 limit.
 Measured on the real core, one image at the limit takes it to about 260 MiB,
 and a stream of them holds one screen at about 390 MiB and both screens of a
 pane at about 520 MiB. The old limits already reached 162 MiB while rejecting
@@ -104,9 +105,13 @@ These are not worst cases:
   and rendering broke for every pane in the window. The prepared runtime
   now reads every address an export returns as unsigned
   (`scripts/restty-wasm-address-corrections.mjs`).
-- **At 4 GiB**, allocations fail. A new image is dropped like any other
-  rejected image, but `restty_render_update` after a resize can trap
-  ([#1040](https://github.com/luizomf/omxterm/issues/1040)).
+- **At the ceiling**, allocations fail. A new image is dropped like any
+  other rejected image. A resize that runs out of memory keeps the pane's
+  grid and clears that screen, since a half-done reflow can't be undone; it
+  used to trap the core for every pane
+  ([#1040](https://github.com/luizomf/omxterm/issues/1040)). The cap sits a
+  page short of 4 GiB because Zig's allocator traps in the page that ends
+  there.
 
 Native Ghostty allows 400 MB per transmission (a value it takes from kitty)
 and 320 MB per screen. Downscaling on decode was rejected: the full-size input
