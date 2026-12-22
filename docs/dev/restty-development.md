@@ -225,6 +225,14 @@ contexts in a window, the hidden Surfaces shown least recently release theirs
 before a new one is created; a Surface shown again restores and draws in the
 same task, before the frame is presented ([ADR 0059](../adr/0059-release-the-gpu-context-of-hidden-panes.md)).
 
+A release keeps the glyph bitmaps of each font (`glyphCacheCorrections`,
+`scripts/restty-glyph-cache-corrections.mjs`); the next draw uploads them to the
+new context, or rasterizes the screen again when it changed or uses less than half
+of a kept atlas. `test/unit/restty-glyph-cache.test.ts`
+guards that headless through the prepared runtime, and
+`test/integration/restty-context-release.test.ts` compares the pixels with a pane
+that never drew before.
+
 ### Idle rendering
 
 The pinned loop requested a display frame on every vsync, even for an unchanged
@@ -327,6 +335,7 @@ These opt-in diagnostic runs inspect specific rendering and memory boundaries in
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hidden Surface rendering | `OMXTERM_HIDDEN_EVIDENCE="$PWD/.scratch/hidden-rendering.json" npx vitest run test/integration/restty-scrollback-rendering.test.ts`                                                                             |
 | WebGL depth attachment   | `OMXTERM_DEPTH_VARIANT=disabled OMXTERM_DEPTH_EVIDENCE="$PWD/.scratch/depth-disabled.json" npx vitest run test/integration/restty-scrollback-rendering.test.ts` (compare with `OMXTERM_DEPTH_VARIANT=original`) |
+| Showing a released pane  | `OMXTERM_CONTEXT_RELEASE_EVIDENCE="$PWD/.scratch/context-release.json" npx vitest run test/integration/restty-context-release.test.ts` (compare with `OMXTERM_CONTEXT_RELEASE_VARIANT=uncached`)                |
 
 ## Pinned inputs and WASM core rebuild
 
@@ -344,7 +353,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba` |
+| Restty JavaScript runtime | `fdbcb6aeaad73e39b30a3914d22430cae8eb688fd2b595fd9e3e09efe005ed0a` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

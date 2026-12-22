@@ -17,6 +17,7 @@ import {
   gpuReleaseCorrections,
   gpuReleaseSurfaceCorrection,
 } from "./restty-gpu-release-corrections.mjs";
+import { glyphCacheCorrections } from "./restty-glyph-cache-corrections.mjs";
 import { inputRoutingCorrections } from "./restty-input-routing-corrections.mjs";
 import {
   altScreenCorrections,
@@ -213,8 +214,10 @@ const priorCommandOutputDigest =
   "599f4c483ab13a414aac4ae94f0a60436c4a763bd11ce72c98f0a8703b3d7838";
 const priorGpuReleaseDigest =
   "735bcf064ba7c7e1e0cadc8b2f70e6c6c1e3c2c09881377e54d55dc4d5a314d3";
-const correctedDigest =
+const priorGlyphCacheDigest =
   "a13b40d0a5ad2e1449b097004c0e1d20f0ca90854d3db0d5fdb8ddc5d98f52ba";
+const correctedDigest =
+  "fdbcb6aeaad73e39b30a3914d22430cae8eb688fd2b595fd9e3e09efe005ed0a";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2151,6 +2154,8 @@ export async function prepareResttyRuntime(options = {}) {
         source = applyCorrections(source, commandOutputCorrections);
       case priorGpuReleaseDigest:
         source = applyCorrections(source, gpuReleaseCorrections);
+      case priorGlyphCacheDigest:
+        source = applyCorrections(source, glyphCacheCorrections);
         break;
       default:
         throw new Error(
