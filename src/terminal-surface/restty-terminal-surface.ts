@@ -292,7 +292,10 @@ export async function mountResttyTerminalSurface(
     { runtime: { terminal } }: PatchedResttyPane,
     { fonts: opened, settled }: TerminalFontInputLease,
   ) => {
-    if (!settled) return;
+    if (!settled) {
+      options.onFontsLoaded?.();
+      return;
+    }
     let swapping = false;
     try {
       const fonts = await settled;
@@ -301,6 +304,7 @@ export async function mountResttyTerminalSurface(
       await terminal.setFonts([...fonts]);
       container.dataset.resttyFont =
         initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
+      options.onFontsLoaded?.();
     } catch (cause) {
       if (isInactive()) return;
       options.onFontError?.(errorDetail(cause));

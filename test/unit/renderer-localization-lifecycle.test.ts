@@ -378,10 +378,14 @@ describe("window localization lifecycle", () => {
   );
 });
 
-it("shows a font failure beside a running terminal and relabels it", async () => {
-  const f = fixture({ ...configuration, fontFamily: "Slow" }, async () => {
-    throw new Error("listing timed out");
+it("shows a font failure beside a running terminal, relabels it and clears it once a tab loads the font", async () => {
+  const load = vi.fn<() => Promise<TerminalFontData>>();
+  load.mockRejectedValueOnce(new Error("listing timed out"));
+  load.mockResolvedValue({
+    configured: { family: "Slow", data: new Uint8Array([7]) },
+    fallbacks: [],
   });
+  const f = fixture({ ...configuration, fontFamily: "Slow" }, load);
   await f.host.ready;
   const banner = document.querySelector<HTMLElement>(
     "#terminal-surface-failure",
@@ -398,4 +402,8 @@ it("shows a font failure beside a running terminal and relabels it", async () =>
   expect(banner.textContent).toBe(
     "Não foi possível carregar a fonte do terminal; usando a fonte incluída no app: listing timed out",
   );
+  f.command({ action: "new" });
+  await vi.waitFor(() => expect(banner.hidden).toBe(true));
+  expect(banner.textContent).toBe("");
+  expect(load).toHaveBeenCalledTimes(2);
 });

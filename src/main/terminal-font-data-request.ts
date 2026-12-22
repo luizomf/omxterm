@@ -1,4 +1,7 @@
-import type { TerminalFontData } from "../shared/terminal-font-data";
+import {
+  FONT_REQUEST_SUPERSEDED,
+  type TerminalFontData,
+} from "../shared/terminal-font-data";
 
 interface PendingFontDataRequest {
   readonly identity: object;
@@ -47,12 +50,11 @@ export function createFontDataRequest(options: {
           options.family() !== family ||
           options.generation() !== generation
         )
-          throw new Error("Terminal Font request was superseded");
+          throw new Error(FONT_REQUEST_SUPERSEDED);
         const loaded = await options.load(family);
         // A started read belongs to its existing consumers across reloads.
         // Controller disposal, unlike a family change, ends that lifetime.
-        if (options.isDisposed())
-          throw new Error("Terminal Font request was superseded");
+        if (options.isDisposed()) throw new Error(FONT_REQUEST_SUPERSEDED);
         return loaded;
       } finally {
         if (pending?.identity === identity) pending = undefined;
