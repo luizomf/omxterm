@@ -344,6 +344,9 @@ Stable 0.39.0 uses the frozen cut `47f4c974`; the next development baseline is
 `0.39.1-dev.0`. Its bridge admits ranges that accept both `0.39.0` and
 `0.39.1`. Every catalog archive stays installable unchanged.
 
+Moving the runtime `semver` to 7.8.6, past its range-parsing ReDoS (#1225),
+moves main to `0.39.1-dev.1`.
+
 ## Public contract
 
 The versioned public contract covers the user-facing behavior documented in [`spec.md`](spec.md):

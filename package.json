@@ -1,6 +1,6 @@
 {
   "name": "omxterm",
-  "version": "0.39.1-dev.0",
+  "version": "0.39.1-dev.1",
   "description": "Open-source personal desktop terminal for ARM64 macOS, Linux, and Windows",
   "desktopName": "omxterm.desktop",
   "author": "Luiz Otávio Miranda",
@@ -48,7 +48,7 @@
   "dependencies": {
     "node-pty": "1.2.0-beta.18",
     "restty": "0.3.0",
-    "semver": "7.8.5",
+    "semver": "7.8.6",
     "text-shaper": "0.1.28",
     "yaml": "2.9.1",
     "yauzl": "3.4.0"
@@ -76,6 +76,8 @@
     "minimatch@10": "^11.0.11",
     "@electron/asar@4.3.1": {
       "glob": "^15.0.2"
-    }
+    },
+    "plist": "^5.0.1",
+    "semver@7": "$semver"
   }
 }
