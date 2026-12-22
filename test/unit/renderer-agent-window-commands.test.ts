@@ -111,3 +111,22 @@ it("answers unavailable when a split has no room or its shell doesn't start", as
   ).resolves.toEqual({ id: "two", error: "unavailable" });
   failing.tabs.dispose();
 });
+
+it("answers without the pane when it is slow to start", async () => {
+  const harness = createTabsHarness({
+    beforeStart: (mount) =>
+      mount === 2 ? new Promise<void>(() => {}) : Promise.resolve(),
+  });
+  await harness.tabs.ready;
+  vi.useFakeTimers();
+  try {
+    const opened = harness.tabs.runSessionCommand("one", "s1", {
+      action: "new",
+    });
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(opened).resolves.toEqual({ id: "one" });
+  } finally {
+    vi.useRealTimers();
+    harness.tabs.dispose();
+  }
+});

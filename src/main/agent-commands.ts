@@ -324,7 +324,20 @@ async function runShortcut(
     if (block) throw new AgentApiError("needs-user", NEEDS_USER[block]);
   }
   if (disposed()) throw revoked();
-  const created = await options.act(sessionId, shortcut.command, signal);
+  const created = await options
+    .act(sessionId, shortcut.command, signal)
+    .catch((error: unknown) => {
+      if (
+        shortcut.command.action === "split" &&
+        error instanceof AgentApiError &&
+        error.code === "unavailable"
+      )
+        throw new AgentApiError(
+          "unavailable",
+          "The window can't split that pane now. A split needs room for two panes.",
+        );
+      throw error;
+    });
   return { action, pane: sessionId, ...(created ? { created } : {}) };
 }
 

@@ -123,10 +123,7 @@ export function settleAction(
     request.reject(
       result.error === "unknown-pane"
         ? new AgentApiError("unknown-pane", "No such pane in this window.")
-        : new AgentApiError(
-            "unavailable",
-            "The window can't run that now: a dialog is over it, or the pane has no room to split.",
-          ),
+        : new AgentApiError("unavailable", "The window can't run that now."),
     );
   else request.resolve(result.created);
 }

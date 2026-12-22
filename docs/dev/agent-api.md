@@ -560,7 +560,7 @@ omxterm-ctl keys                           # slice 4: chords press runs
   instance part this OMXTerm process's, or the pane "belongs to another window".
 - `press` takes the keys as arguments after the pane (`--keys` with a
   comma-separated list works too) and prints nothing for keys; a shortcut
-  prints the action and the pane, tab-separated. `--json` prints the result.
+  prints the action, the pane and any pane it opened, tab-separated. `--json` prints the result.
 - `read` prints the text and nothing else, so it pipes.
 - `--command` on `wait` or `send` waits for `commandEnd` and prints
   `command-end <code>` (or `command-end` without one). The command's own
