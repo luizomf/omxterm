@@ -56,7 +56,41 @@
  #endif
  
  struct DelBuf {
-@@ -390,22 +394,27 @@
+@@ -299,7 +303,9 @@
+   Napi::Env napiEnv(info.Env());
+   Napi::HandleScope scope(napiEnv);
+ 
+-  if (info.Length() != 11 ||
++  // OMXTerm appends the pixel size so the child's first TIOCGWINSZ has it.
++  const bool pixels = info.Length() == 13;
++  if ((info.Length() != 11 && !pixels) ||
+       !info[0].IsString() ||
+       !info[1].IsArray() ||
+       !info[2].IsArray() ||
+@@ -310,8 +316,9 @@
+       !info[7].IsNumber() ||
+       !info[8].IsBoolean() ||
+       !info[9].IsString() ||
+-      !info[10].IsFunction()) {
+-    throw Napi::Error::New(napiEnv, "Usage: pty.fork(file, args, env, cwd, cols, rows, uid, gid, utf8, helperPath, onexit)");
++      !info[10].IsFunction() ||
++      (pixels && (!info[11].IsNumber() || !info[12].IsNumber()))) {
++    throw Napi::Error::New(napiEnv, "Usage: pty.fork(file, args, env, cwd, cols, rows, uid, gid, utf8, helperPath, onexit[, pixelWidth, pixelHeight])");
+   }
+ 
+   // file
+@@ -338,8 +345,8 @@
+   struct winsize winp;
+   winp.ws_col = info[4].As<Napi::Number>().Int32Value();
+   winp.ws_row = info[5].As<Napi::Number>().Int32Value();
+-  winp.ws_xpixel = 0;
+-  winp.ws_ypixel = 0;
++  winp.ws_xpixel = pixels ? info[11].As<Napi::Number>().Int32Value() : 0;
++  winp.ws_ypixel = pixels ? info[12].As<Napi::Number>().Int32Value() : 0;
+ 
+ #if !defined(__APPLE__)
+   // uid / gid
+@@ -390,22 +397,27 @@
  
    pid_t pid;
    int master = -1;
@@ -89,7 +123,7 @@
    if (!err.empty()) {
      if (master != -1) {
        close(master);
-@@ -457,19 +466,16 @@
+@@ -457,19 +469,16 @@
      case 0:
        if (strlen(cwd_.c_str())) {
          if (chdir(cwd_.c_str()) == -1) {
@@ -112,7 +146,7 @@
          }
        }
  
-@@ -481,8 +487,7 @@
+@@ -481,8 +490,7 @@
          environ = env;
          execvp(argv[0], argv);
          environ = old;
@@ -122,7 +156,7 @@
        }
      default:
        if (pty_nonblock(master) == -1) {
-@@ -498,7 +503,8 @@
+@@ -498,7 +506,8 @@
  
    // Set up process exit callback.
    Napi::Function cb = info[10].As<Napi::Function>();
@@ -132,7 +166,7 @@
    return obj;
  }
  
-@@ -741,7 +747,7 @@
+@@ -741,7 +750,7 @@
                  const struct winsize *winp,
                  int* master,
                  pid_t* pid,
@@ -141,7 +175,7 @@
    int low_fds[3];
    size_t count = 0;
    int res = 0;
-@@ -814,6 +820,8 @@
+@@ -814,6 +823,8 @@
      }
    }
  
@@ -150,6 +184,15 @@
    posix_spawn_file_actions_adddup2(&acts, slave, STDIN_FILENO);
    posix_spawn_file_actions_adddup2(&acts, slave, STDOUT_FILENO);
    posix_spawn_file_actions_adddup2(&acts, slave, STDERR_FILENO);
+@@ -870,6 +881,8 @@
+   exports.Set("open",    Napi::Function::New(env, PtyOpen));
+   exports.Set("resize",  Napi::Function::New(env, PtyResize));
+   exports.Set("process", Napi::Function::New(env, PtyGetProc));
++  // Lets the runtime pass pixels only to a fork that takes them.
++  exports.Set("forkTakesPixels", Napi::Boolean::New(env, true));
+   return exports;
+ }
+ 
 --- a/spawn-helper.cc
 +++ b/spawn-helper.cc
 @@ -1,23 +1,28 @@

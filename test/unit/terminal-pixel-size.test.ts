@@ -65,17 +65,13 @@ function ptyHarness(start?: object) {
   };
 }
 
-function startSession(
-  platform: string,
-  resize: (...args: unknown[]) => void = () => {},
-) {
+function startSession(platform: string) {
   const pty = {
-    resize: vi.fn(resize),
+    resize: vi.fn(),
     onData: () => ({ dispose() {} }),
     onExit: () => ({ dispose() {} }),
   };
   const spawn = vi.fn(() => pty as unknown as IPty);
-  const onResizeFailure = vi.fn();
   createLocalTerminalSession(spawn, {
     shell: "/bin/example-shell",
     platform,
@@ -85,29 +81,39 @@ function startSession(
     initialSize: { cols: 118, rows: 37, pixelWidth: 944, pixelHeight: 592 },
     onOutput: vi.fn(),
     onExit: vi.fn(),
-    onResizeFailure,
   });
-  return { pty, spawn, onResizeFailure };
+  return { pty, spawn };
 }
 
 describe("terminal pixel size", () => {
-  it("starts a Windows session at the grid without a pixel resize ConPTY ignores", () => {
+  it("starts a Windows session at the grid without pixels ConPTY ignores", () => {
     const h = startSession("win32");
     expect(h.spawn).toHaveBeenCalledExactlyOnceWith(
       "/bin/example-shell",
       [],
       expect.objectContaining({ cols: 118, rows: 37 }),
     );
+    expect(h.spawn.mock.calls[0]?.at(2)).not.toHaveProperty("pixelWidth");
     expect(h.pty.resize).not.toHaveBeenCalled();
   });
 
-  it("reports a failed post-spawn pixel resize and keeps the session", () => {
-    const h = startSession("linux", () => {
-      throw new Error("native resize failed");
-    });
-    expect(h.pty.resize).toHaveBeenCalledOnce();
-    expect(h.onResizeFailure).toHaveBeenCalledExactlyOnceWith("native-failure");
-  });
+  it.each(["linux", "darwin"])(
+    "spawns a %s session at the pixel size, with no resize racing the child",
+    (platform) => {
+      const h = startSession(platform);
+      expect(h.spawn).toHaveBeenCalledExactlyOnceWith(
+        "/bin/example-shell",
+        ["-l"],
+        expect.objectContaining({
+          cols: 118,
+          rows: 37,
+          pixelWidth: 944,
+          pixelHeight: 592,
+        }),
+      );
+      expect(h.pty.resize).not.toHaveBeenCalled();
+    },
+  );
 
   it("starts the PTY at the Surface's size so a program that runs at once reads it", () => {
     const h = ptyHarness({
@@ -116,13 +122,14 @@ describe("terminal pixel size", () => {
     expect(h.spawn).toHaveBeenCalledExactlyOnceWith(
       "/bin/example-shell",
       ["-l"],
-      expect.objectContaining({ cols: 118, rows: 37 }),
+      expect.objectContaining({
+        cols: 118,
+        rows: 37,
+        pixelWidth: 944,
+        pixelHeight: 592,
+      }),
     );
-    // Spawning leaves winsize pixels at 0×0; they're set before start returns.
-    expect(h.pty.resize).toHaveBeenCalledExactlyOnceWith(118, 37, {
-      width: 944,
-      height: 592,
-    });
+    expect(h.pty.resize).not.toHaveBeenCalled();
   });
 
   it("starts at 80×24 when the Surface hasn't measured a grid", () => {

@@ -130,6 +130,24 @@ describe("node-pty postinstall preparation", () => {
     expect(rebuild).toHaveBeenCalledOnce();
   });
 
+  it("upgrades an exec-status runtime to fork at the pixel size", async () => {
+    const prepared = await readFile(unixRuntimePath, "utf8");
+    const execStatusOnly = prepared.replace(
+      /^ {8}var forkArgs = (\[.*\]);\n.*\n.*\n.*\n {8}var term = pty\.fork\.apply\(pty, forkArgs\);$/mu,
+      (_line, args: string) =>
+        `        var term = pty.fork(${args.slice(1, -1)});`,
+    );
+    expect(execStatusOnly).not.toContain("forkTakesPixels");
+    await writeFile(unixRuntimePath, execStatusOnly);
+    await prepareNodePtyRuntime({
+      platform: "linux",
+      arch: "arm64",
+      unixRuntimePath,
+      rebuild: vi.fn().mockResolvedValue(undefined),
+    });
+    expect(await readFile(unixRuntimePath, "utf8")).toBe(prepared);
+  });
+
   it("rejects unreviewed node-pty Unix runtime bytes", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "omxterm-node-pty-drift-"));
     try {
