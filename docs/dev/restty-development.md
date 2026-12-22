@@ -240,7 +240,15 @@ pane being shown take over the canvas and context the budget just released for i
 dropped on reuse) and `restore(handed)` draws on them. Whoever holds a released
 context passes it on in the same call or frees it, so none is ever kept spare. The
 integration test above also checks that a moved canvas has only its new pane's
-listeners and draws the pixels of a pane that never gave its context up.
+listeners and draws the pixels of a pane that never gave its context up, also
+between panes of different sizes, with an image and scrolled into their history.
+
+A release also replaces the native scroll host, so `paneResizeCorrections`
+(`scripts/restty-pane-resize-corrections.mjs`) makes Restty's resize observer watch
+the pane around it; the same test resizes a restored pane. A context can now
+outlive many zooms and font changes, so `glyphTextureCorrections`
+(`scripts/restty-glyph-texture-corrections.mjs`) deletes the glyph textures they
+replace.
 
 ### Idle rendering
 
@@ -362,7 +370,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `cc81c8efa0541146a54ce3a1c6f2d9d200975a02408e1da3742316f2ea450ad8` |
+| Restty JavaScript runtime | `e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

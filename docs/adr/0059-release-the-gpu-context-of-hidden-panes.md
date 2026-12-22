@@ -74,6 +74,8 @@ is never reported as one.
   The next restore drops what the screen no longer uses.
 - **The canvas element changes.** Restty's native scroll host wraps the new
   canvas again, the pane focus target follows it (a second, checksum-guarded
-  correction), and the Surface moves its link and loss listeners to it.
+  correction), and the Surface moves its link and loss listeners to it. Restty's
+  resize observer watches the pane, which outlives both the canvas and its scroll
+  host.
 - **One budget per window, not per app.** Each window is its own renderer
   process, which is what Chromium counts.

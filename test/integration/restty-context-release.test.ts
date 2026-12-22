@@ -56,4 +56,20 @@ it("draws a released pane from its kept glyphs, with the pixels of a fresh one",
   expect(result.kept.pixels).toEqual(result.untouched);
   expect(result.listeners.untouched).not.toEqual([]);
   expect(result.listeners.handed).toEqual(result.listeners.untouched);
+  // A restored pane follows its box as one that never released does.
+  const [shown, smaller, again] = result.resized.kept;
+  expect(smaller!.canvas).toEqual(smaller!.box);
+  for (const axis of [0, 1])
+    expect(smaller!.grid[axis]).toBeLessThan(shown!.grid[axis]!);
+  expect(again).toEqual(shown);
+  expect.soft(result.resized.released).toEqual(result.resized.kept);
+  // Panes of different sizes, scrolled into their history, trading a canvas.
+  const { big, bigKept, small, smallKept } = result.traded;
+  if (!created) expect([big.handed, small.handed]).toEqual([1, 1]);
+  expect({ ...big, handed: 0 }).toEqual(bigKept);
+  expect({ ...small, handed: 0 }).toEqual(smallKept);
+  expect(big.fit.canvas).not.toEqual(small.fit.canvas);
+  expect(big.magenta).toBeGreaterThan(0);
+  expect(small.magenta).toBe(0);
+  for (const { scroll } of [big, small]) expect(scroll[0]).toBeGreaterThan(0);
 }, 90_000);
