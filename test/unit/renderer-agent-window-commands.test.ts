@@ -67,3 +67,66 @@ it("answers unavailable when the title bar can't change", async () => {
   ).resolves.toEqual({ id: "one", error: "unavailable" });
   harness.tabs.dispose();
 });
+
+it("answers a new tab or split with the pane it opened, once that pane takes input", async () => {
+  let start!: () => void;
+  const started = new Promise<void>((resolve) => (start = resolve));
+  const harness = createTabsHarness({
+    beforeStart: (mount) => (mount === 2 ? started : Promise.resolve()),
+  });
+  await harness.tabs.ready;
+  harness.sessionAdapters[0]!.resize({ cols: 120, rows: 40 });
+  let answered = false;
+  const opened = harness.tabs
+    .runSessionCommand("one", "s1", { action: "split", direction: "right" })
+    .finally(() => (answered = true));
+  await vi.waitFor(() => expect(harness.mount).toHaveBeenCalledTimes(2));
+  expect(answered).toBe(false);
+  start();
+  await expect(opened).resolves.toEqual({ id: "one", created: "s2" });
+
+  await expect(
+    harness.tabs.runSessionCommand("two", "s2", { action: "new" }),
+  ).resolves.toEqual({ id: "two", created: "s3" });
+  harness.tabs.dispose();
+});
+
+it("answers unavailable when a split has no room or its shell doesn't start", async () => {
+  const narrow = createTabsHarness({ tabSize: { width: 300, height: 800 } });
+  await narrow.tabs.ready;
+  narrow.sessionAdapters[0]!.resize({ cols: 30, rows: 40 });
+  await expect(
+    narrow.tabs.runSessionCommand("one", "s1", {
+      action: "split",
+      direction: "right",
+    }),
+  ).resolves.toEqual({ id: "one", error: "unavailable" });
+  expect(narrow.mount).toHaveBeenCalledOnce();
+  narrow.tabs.dispose();
+
+  const failing = createTabsHarness({ failMountAt: 2 });
+  await failing.tabs.ready;
+  await expect(
+    failing.tabs.runSessionCommand("two", "s1", { action: "new" }),
+  ).resolves.toEqual({ id: "two", error: "unavailable" });
+  failing.tabs.dispose();
+});
+
+it("answers without the pane when it is slow to start", async () => {
+  const harness = createTabsHarness({
+    beforeStart: (mount) =>
+      mount === 2 ? new Promise<void>(() => {}) : Promise.resolve(),
+  });
+  await harness.tabs.ready;
+  vi.useFakeTimers();
+  try {
+    const opened = harness.tabs.runSessionCommand("one", "s1", {
+      action: "new",
+    });
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(opened).resolves.toEqual({ id: "one" });
+  } finally {
+    vi.useRealTimers();
+    harness.tabs.dispose();
+  }
+});

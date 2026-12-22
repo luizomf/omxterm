@@ -391,6 +391,8 @@ elsewhere), as accelerators do: `Cmd+T`, `Ctrl+Shift+]`, `Cmd+Ctrl+=`,
 ```json
 { "id": 8, "cmd": "press", "args": { "pane": "s3", "keys": ["Cmd+Alt+W"] } }
 { "id": 8, "ok": true, "result": { "action": "closePane", "pane": "s3" } }
+{ "id": 9, "cmd": "press", "args": { "pane": "s1", "keys": ["Cmd+D"] } }
+{ "id": 9, "ok": true, "result": { "action": "splitRight", "pane": "s1", "created": "s4" } }
 ```
 
 - A tab or pane action (`newTab`, `closeTab`, `nextTab`, `previousTab`,
@@ -407,6 +409,10 @@ elsewhere), as accelerators do: `Cmd+T`, `Ctrl+Shift+]`, `Cmd+Ctrl+=`,
   the action and the pane; nothing is written to the PTY. The chord must be
   the press's only key (`invalid-request` otherwise). A window that can't take
   it now (a dialog or preview over it) answers `unavailable`.
+- `newTab`, `splitRight` and `splitDown` answer once the new pane takes input,
+  with its id in `created`. A pane slower than about 2 s leaves `created` out:
+  `list` shows it when it's ready. A split with no room for two panes, or a
+  shell that can't start, answers `unavailable` and opens nothing.
 - `toggleFullScreen`, `closeWindow` and `quit` act on the granted window
   from main, whichever window is selected. `toggleFullScreen` runs only while
   the user is in the granted window; from another window it answers
@@ -472,10 +478,10 @@ ends the grant.
 | `invalid-request`  | Not JSON, too long, unknown command, or a wrong argument shape.         |
 | `revoked`          | The grant ended. The connection closes after this response.             |
 | `unknown-pane`     | No such pane in this window (also used for another window's ids).       |
-| `not-live`         | The pane's program has ended or the pane is still starting.             |
+| `not-live`         | The pane's program has ended or isn't accepting input.                  |
 | `unsupported-key`  | A key name this version can't encode.                                   |
-| `too-large`        | The text to send or the text to return is over its limit.               |
-| `limit`            | Too many tabs, panes, connections or pending waits.                     |
+| `too-large`        | The text to send is over its limit.                                     |
+| `limit`            | Too many requests in flight on this connection.                         |
 | `unavailable`      | The window couldn't answer in time (a read, a press or a tree request). |
 | `refused`          | The press named the grant toggle's shortcut; only the user toggles it.  |
 | `not-yet`          | UI agents can't use yet, or an action past the window.                  |
@@ -554,7 +560,7 @@ omxterm-ctl keys                           # slice 4: chords press runs
   instance part this OMXTerm process's, or the pane "belongs to another window".
 - `press` takes the keys as arguments after the pane (`--keys` with a
   comma-separated list works too) and prints nothing for keys; a shortcut
-  prints the action and the pane, tab-separated. `--json` prints the result.
+  prints the action, the pane and any pane it opened, tab-separated. `--json` prints the result.
 - `read` prints the text and nothing else, so it pipes.
 - `--command` on `wait` or `send` waits for `commandEnd` and prints
   `command-end <code>` (or `command-end` without one). The command's own
@@ -591,7 +597,7 @@ as Codex does). It offers tools only.
   the next call.
 - The result is one text block with what the CLI would print. `send` without
   `wait` answers its receipt as JSON, for the `offset`, and `press` its
-  receipt or the action and pane it ran, as JSON. A `wait` timeout is a
+  receipt or the action, its pane and the pane it opened, as JSON. A `wait` timeout is a
   normal result (`timeout`).
 - No grant, an API error or a bad argument is a tool error (`isError`) whose
   text is the CLI's message; without a grant that's the `status` sentence. An

@@ -1353,7 +1353,8 @@ and CLI in the [Agent API reference](dev/agent-api.md)).
   holding `s3` and Copy takes `s3`'s selection. Full Screen, Close Window and
   Quit act on the granted window from main. Full Screen runs only while the
   user is in that window, so it never pulls the user away from another one.
-  The press answers the action and the pane, and must hold that one chord. A
+  The press answers the action and the pane, plus the pane a new tab or split
+  opened once that takes input, and must hold that one chord. A
   close or quit that would ask to confirm a Busy Session (with `confirmClose`
   on), that comes while the user is confirming a close or quit or while a
   native dialog is open over the window, a quit while other windows are open,

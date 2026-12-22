@@ -94,7 +94,8 @@ in.
   programs. Only a new copy counts, not one already on screen. Run the
   command and wait in one call (`send … --match`): a separate `wait` counts
   from when it starts unless you pass the offset `send --json` printed as
-  `--after`. Pick text the command line itself doesn't contain, since its
+  `--after`. To wait for text another program prints in a pane, start the wait
+  first, or `read` the pane before you wait: it may be there already. Pick text the command line itself doesn't contain, since its
   echo is on the screen too, and text that stays on screen, such as a final
   line: text that scrolls off quickly can be missed. For a command you
   write, end it with a computed marker, new each time:
@@ -146,8 +147,9 @@ in.
   `Cmd+1` … on macOS and `Ctrl+Shift+T`, `Ctrl+Shift+W`, `Ctrl+Shift+O`,
   `Ctrl+Shift+E`, `Ctrl+Shift+K`, `Alt+1` … on Linux, unless the user rebound
   them. Don't guess: run `keys`. Press a shortcut on its own; it prints the
-  action and the pane. Then `list` to see the result. A new tab or pane
-  starts the user's shell.
+  action and the pane, and for a new tab or split the id of the pane it opened,
+  ready to use. Then `list` to see the result. A new tab or pane starts the
+  user's shell.
 - `keys` lists the shortcuts `press` runs, with the user's rebinds: the chord
   (`-` when they unbound it), the action, and `refused` or `not-yet` when
   `press` won't run it (`--json` for the list). Only what it lists runs.

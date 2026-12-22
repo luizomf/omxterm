@@ -112,13 +112,13 @@ export interface AgentCommandsOptions {
   readonly keybinds?: () => TerminalKeybinds;
   /**
    * Focuses the pane in the window, selecting its tab, then runs the
-   * command; rejects with an AgentApiError.
+   * command; rejects with an AgentApiError. Answers the pane it opened.
    */
   readonly act?: (
     sessionId: TerminalSessionId,
     command: AgentWindowCommand,
     signal: AbortSignal,
-  ) => Promise<void>;
+  ) => Promise<TerminalSessionId | undefined | void>;
   /** Why closing these sessions is the user's to do, if it is (ADR 0017). */
   readonly closeNeedsUser?: (
     sessionIds: readonly TerminalSessionId[],
@@ -324,8 +324,21 @@ async function runShortcut(
     if (block) throw new AgentApiError("needs-user", NEEDS_USER[block]);
   }
   if (disposed()) throw revoked();
-  await options.act(sessionId, shortcut.command, signal);
-  return { action, pane: sessionId };
+  const created = await options
+    .act(sessionId, shortcut.command, signal)
+    .catch((error: unknown) => {
+      if (
+        shortcut.command.action === "split" &&
+        error instanceof AgentApiError &&
+        error.code === "unavailable"
+      )
+        throw new AgentApiError(
+          "unavailable",
+          "The window can't split that pane now. A split needs room for two panes.",
+        );
+      throw error;
+    });
+  return { action, pane: sessionId, ...(created ? { created } : {}) };
 }
 
 // The panes a close would take: the named one, or every pane of its tab.

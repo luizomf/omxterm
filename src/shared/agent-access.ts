@@ -358,8 +358,9 @@ export interface AgentActionRequest {
   readonly command: AgentWindowCommand;
 }
 
+/** `created` is the pane a new tab or split opened, once it takes input. */
 export type AgentActionResult =
-  | { readonly id: string }
+  | { readonly id: string; readonly created?: TerminalSessionId }
   | { readonly id: string; readonly error: "unknown-pane" | "unavailable" };
 
 export function isAgentActionCancel(value: unknown): value is { id: string } {
@@ -387,7 +388,8 @@ export function isAgentActionResult(
   return "error" in value
     ? hasOnlyKeys(value, ["id", "error"]) &&
         (value.error === "unknown-pane" || value.error === "unavailable")
-    : hasOnlyKeys(value, ["id"]);
+    : hasOnlyKeys(value, ["id"], ["created"]) &&
+        (!("created" in value) || isTerminalSessionId(value.created));
 }
 
 const trimmedRows = (text: string) =>
