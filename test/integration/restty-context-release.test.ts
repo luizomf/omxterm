@@ -1,0 +1,53 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { expect, it } from "vitest";
+import { skipWithoutHostFixtureFonts } from "../fixtures/native-fixture-fonts";
+import {
+  buildContextReleaseFixture,
+  resultPrefix,
+} from "../fixtures/restty-context-release-build";
+import type { ContextReleaseResult } from "../fixtures/restty-context-release-renderer";
+import { runNativeFixture } from "../fixtures/run-native-fixture";
+import { supportedFixtureChromiumArguments } from "../fixtures/supported-fixture-chromium-arguments";
+
+skipWithoutHostFixtureFonts();
+
+// Set to a file to also time tab switches (docs/dev/restty-development.md).
+const evidence = process.env.OMXTERM_CONTEXT_RELEASE_EVIDENCE;
+const uncached = process.env.OMXTERM_CONTEXT_RELEASE_VARIANT === "uncached";
+
+it("draws a released pane from its kept glyphs, with the pixels of a fresh one", async (testContext) => {
+  const root = await mkdtemp(path.join(tmpdir(), "omxterm-context-release-"));
+  const run = await runNativeFixture({
+    executable: createRequire(import.meta.url)("electron") as string,
+    args: [...supportedFixtureChromiumArguments(), root],
+    root,
+    timeout: 60_000,
+    testContext,
+    prepare: () =>
+      buildContextReleaseFixture(root, { runs: evidence ? 12 : 0, uncached }),
+  });
+  const line = run.stdout
+    .split("\n")
+    .find((entry) => entry.startsWith(resultPrefix));
+  expect(line, run.stderr).toBeDefined();
+  const result = JSON.parse(
+    line!.slice(resultPrefix.length),
+  ) as ContextReleaseResult;
+  if (evidence) await writeFile(evidence, JSON.stringify(result));
+
+  expect(run.exitCode, run.stderr).toBe(0);
+  expect(run.cleanupErrors).toEqual([]);
+  expect(result.failures).toEqual([]);
+  // Same content, first draw ever against a draw after a release.
+  expect(result.cold.probe.rasterized).toBeGreaterThan(0);
+  expect(result.kept.pixels).toEqual(result.cold.pixels);
+  // Text and zoom that changed while the pane was released.
+  expect(result.newGlyphs.pixels).toEqual(result.newGlyphsCold.pixels);
+  expect(result.newGlyphs.pixels).not.toEqual(result.kept.pixels);
+  expect(result.zoomed.pixels).toEqual(result.zoomedCold.pixels);
+  expect(result.zoomed.pixels).not.toEqual(result.newGlyphs.pixels);
+  if (!uncached) expect(result.kept.probe.rasterized).toBe(0);
+}, 90_000);

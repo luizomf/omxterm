@@ -1,0 +1,175 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createResttyRuntime, loadResttyWasm } from "restty/internal";
+import { Font } from "text-shaper";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { PatchedResttyPane } from "../../src/terminal-surface/restty-runtime-contract";
+
+type Runtime = PatchedResttyPane["runtime"] & {
+  readonly lifecycle: { destroy(): void };
+};
+
+// A WebGL2 context that accepts everything and keeps the atlases uploaded.
+function fakeContext(uploads: Uint8Array[]) {
+  const answers: Record<string, unknown> = {
+    getShaderParameter: () => true,
+    getProgramParameter: () => true,
+    getExtension: () => ({ loseContext() {} }),
+    texImage2D: (...args: unknown[]) => {
+      const pixels = args.at(-1);
+      if (pixels instanceof Uint8Array) uploads.push(pixels.slice());
+    },
+  };
+  return new Proxy(
+    {},
+    {
+      get: (_target, name) =>
+        answers[String(name)] ??
+        (/^[A-Z0-9_]+$/u.test(String(name)) ? 1 : () => ({})),
+      has: () => true,
+    },
+  );
+}
+
+const bytes = readFileSync(
+  path.resolve(import.meta.dirname, "../../assets/fonts/DejaVuSansMono.ttf"),
+);
+let uploads: Uint8Array[];
+let outlines: number;
+let runtime: Runtime;
+let write: (text: string) => void;
+
+beforeEach(async () => {
+  uploads = [];
+  outlines = 0;
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", () => undefined);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
+    kind: string,
+  ) =>
+    kind === "webgl2"
+      ? fakeContext(uploads)
+      : null) as unknown as HTMLCanvasElement["getContext"]);
+  vi.spyOn(
+    HTMLCanvasElement.prototype,
+    "getBoundingClientRect",
+  ).mockReturnValue({ width: 640, height: 320 } as DOMRect);
+
+  const font = Font.load(new Uint8Array(bytes).buffer);
+  // Rasterizing a glyph reads its outline; drawing a kept one doesn't.
+  const readOutline = font.getGlyph.bind(font);
+  font.getGlyph = (glyph) => {
+    outlines += 1;
+    return readOutline(glyph);
+  };
+  const canvas = document.createElement("canvas");
+  document.body.append(canvas);
+  let connected = false;
+  runtime = createResttyRuntime({
+    terminal: {
+      renderer: "webgl2",
+      fonts: [{ data: new Uint8Array(bytes).buffer }],
+      fontSize: 16,
+      autoResize: false,
+      attachWindowEvents: false,
+      attachCanvasEvents: false,
+    },
+    services: {
+      ptyTransport: {
+        isConnected: () => connected,
+        connect({
+          callbacks,
+        }: {
+          callbacks: { onConnect(): void; onData(text: string): void };
+        }) {
+          connected = true;
+          write = (text) => callbacks.onData(text);
+          callbacks.onConnect();
+        },
+        disconnect() {},
+        sendInput: () => true,
+        resize: () => true,
+        destroy() {},
+      },
+    },
+    mount: {
+      canvas,
+      session: {
+        getFontResourceStore: () => ({
+          acquire: async () => ({
+            faces: [{ font, label: "Fixture" }],
+            release() {},
+          }),
+        }),
+        getWasm: () => loadResttyWasm(),
+        getWebGPUCore: async () => null,
+        addWasmLogListener() {},
+        removeWasmLogListener() {},
+      },
+    },
+  } as unknown as Parameters<
+    typeof createResttyRuntime
+  >[0]) as unknown as Runtime;
+  await runtime.lifecycle.init();
+  runtime.io.connectPty();
+  write("\u001b[?25lHello, glyphs");
+  draw();
+});
+
+afterEach(() => {
+  runtime.lifecycle.destroy();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function draw() {
+  uploads.length = 0;
+  outlines = 0;
+  runtime.render.refresh();
+  return { uploads: [...uploads], outlines };
+}
+function releaseAndRestore(whileReleased?: () => void) {
+  expect(runtime.render.release()).toBe(true);
+  whileReleased?.();
+  expect(runtime.render.restore()).toBe(true);
+  return draw();
+}
+// The atlas a pane builds from nothing for what it shows now.
+function rebuilt() {
+  runtime.terminal.setFontSize(40);
+  draw();
+  runtime.terminal.setFontSize(16);
+  return draw();
+}
+
+it("uploads the kept glyphs to the new context without rasterizing them again", () => {
+  const first = rebuilt();
+  expect(first.outlines).toBeGreaterThan(0);
+  expect(first.uploads).toHaveLength(1);
+  // Live, an unchanged screen has nothing to upload.
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+
+  for (let visit = 0; visit < 2; visit += 1) {
+    const restored = releaseAndRestore();
+    expect(restored.outlines).toBe(0);
+    expect(restored.uploads).toEqual(first.uploads);
+  }
+});
+
+it("draws what changed while the context was released", () => {
+  const before = releaseAndRestore();
+  const grown = releaseAndRestore(() => write(" ÑΩ"));
+  expect(grown.outlines).toBeGreaterThan(0);
+  expect(grown.uploads).toHaveLength(1);
+  expect(grown.uploads).not.toEqual(before.uploads);
+  expect(releaseAndRestore()).toEqual({
+    uploads: grown.uploads,
+    outlines: 0,
+  });
+
+  const zoomed = releaseAndRestore(() => runtime.terminal.setFontSize(24));
+  expect(zoomed.outlines).toBeGreaterThan(0);
+  expect(zoomed.uploads).toHaveLength(1);
+});
