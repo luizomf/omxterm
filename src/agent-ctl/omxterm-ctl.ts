@@ -37,7 +37,8 @@ Commands:
                                Space, with any of Ctrl+, Alt+ and Shift+
                                (Ctrl+Shift+Right). A shortcut of the window
                                (Cmd+T) runs on that pane instead, on its
-                               own, and prints the action and pane.
+                               own, and prints the action, the pane and, for
+                               a new tab or split, the pane it opened.
   keys                         List the window's shortcuts that press runs,
                                as the user set them (chord, action), with
                                refused or not-yet marked. Look here, don't guess.

@@ -401,6 +401,35 @@ export function createTerminalTabs(
     }
   };
 
+  // A tab or split an agent opens: answers once the new pane takes input, with
+  // its id, so the agent's next request can use it. A split with no room, or a
+  // shell that didn't start, opened nothing.
+  const openAgentPane = async (
+    id: string,
+    command: AgentWindowCommand & { action: "new" | "split" },
+    deadline: number,
+  ): Promise<AgentActionResult> => {
+    const unavailable = { id, error: "unavailable" } as const;
+    const before = new Set(terminalTabs().flatMap(tabPanes));
+    commands.handle(command);
+    const pane = terminalTabs()
+      .flatMap(tabPanes)
+      .find((candidate) => !before.has(candidate));
+    if (!pane) return unavailable;
+    const page = elements.container.ownerDocument.defaultView!;
+    let timer: number | undefined;
+    await Promise.race([
+      mounts.get(pane)?.catch(() => {}),
+      new Promise<void>((resolve) => {
+        timer = page.setTimeout(resolve, Math.max(0, deadline - Date.now()));
+      }),
+    ]);
+    page.clearTimeout(timer);
+    if (disposed || pane.removed) return unavailable;
+    const created = pane.surface && pane.adapter.sessionId();
+    return created ? { id, created } : { id };
+  };
+
   let agentSelection = false;
   // Agent commands waiting for their tab's content to show.
   const activated = new Map<string, { shown(): void; cancel(): void }>();
@@ -529,9 +558,12 @@ export function createTerminalTabs(
     onAttention: (pane) => attention.progress(pane, false),
   });
   // Every pane gets the window's marks from the start, wherever it opens.
+  const mounts = new WeakMap<TerminalPane, Promise<void>>();
   const mountPane = (pane: TerminalPane) => {
     marks.attach(pane);
-    return mountPaneSurface(pane);
+    const mounted = mountPaneSurface(pane);
+    mounts.set(pane, mounted);
+    return mounted;
   };
 
   const panes = createPaneOperations({
@@ -734,7 +766,8 @@ export function createTerminalTabs(
       }
       // A dialog over the window keeps its selection and takes the user's
       // keys; never act elsewhere, or behind it, or once the grant ended.
-      const run = (): AgentActionResult => {
+      const deadline = Date.now() + AGENT_ACTIVATION_MS;
+      const run = (): AgentActionResult | Promise<AgentActionResult> => {
         if (
           disposed ||
           closing ||
@@ -747,6 +780,8 @@ export function createTerminalTabs(
           return unavailable;
         agentSelection = true;
         try {
+          if (command.action === "new" || command.action === "split")
+            return openAgentPane(id, command, deadline);
           return runAgentCommand(pane, command) ? { id } : unavailable;
         } finally {
           agentSelection = false;
@@ -759,7 +794,9 @@ export function createTerminalTabs(
       const page = elements.container.ownerDocument.defaultView!;
       return new Promise((resolve) => {
         // Settles once: the command may select again, which activates again.
-        const finish = (result: () => AgentActionResult) => {
+        const finish = (
+          result: () => AgentActionResult | Promise<AgentActionResult>,
+        ) => {
           activated.delete(id);
           page.clearTimeout(timer);
           resolve(result());

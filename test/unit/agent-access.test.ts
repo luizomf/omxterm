@@ -455,11 +455,12 @@ it("runs a tab shortcut on the pane the client names, and a stop fails one in fl
       setImmediate(() =>
         ipc.listeners.get(agentIpc.actionResult)!(event, {
           id: (payload as { id: string }).id,
+          created: "s3",
         }),
       );
   });
   const ran = await ctl(profile, ["press", "s2", "Cmd+T"], pane);
-  expect(ran).toMatchObject({ code: 0, stdout: "newTab\ts2\n" });
+  expect(ran).toMatchObject({ code: 0, stdout: "newTab\ts2\ts3\n" });
   expect(
     contents.send.mock.calls.filter(([channel]) => channel === agentIpc.action),
   ).toEqual([

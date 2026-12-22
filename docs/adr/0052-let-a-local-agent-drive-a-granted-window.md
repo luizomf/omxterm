@@ -251,6 +251,8 @@ matching lands, every chord goes to the pane.
   main first focuses that pane in the granted window (selecting its tab if
   needed), then runs the action, the way the user clicks a pane and presses,
   so `press s3 Cmd+W` closes `s3`. The result names the action and the pane.
+  A new tab or split answers once the pane it opened takes input, with that
+  pane's id, so the agent's next request can use it.
   Presses never type into the selected window or through the user's keyboard
   handling. Today every catalog action takes the selected window, so slice 4
   gives the actions it covers an explicit window.

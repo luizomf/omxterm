@@ -509,13 +509,17 @@ async function run(
     const result = (await client.request("press", { pane, keys })) as {
       action?: string;
       pane?: string;
+      created?: string;
     };
-    // A shortcut says which action ran on which pane; keys print nothing.
+    // A shortcut says which action ran on which pane, and the pane it opened;
+    // keys print nothing.
     return done(
       options.json
         ? JSON.stringify(result)
         : result.action
-          ? `${result.action}\t${result.pane}`
+          ? [result.action, result.pane, result.created]
+              .filter((part) => part !== undefined)
+              .join("\t")
           : "",
       result,
     );

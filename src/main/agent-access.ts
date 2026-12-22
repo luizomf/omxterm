@@ -196,7 +196,11 @@ function commandsFor(
         }
       : {}),
     act: (sessionId, command, signal) =>
-      ask<void>(agentIpc.action, { sessionId, command }, signal),
+      ask<TerminalSessionId | undefined>(
+        agentIpc.action,
+        { sessionId, command },
+        signal,
+      ),
     read: (sessionId, read, signal) =>
       ask<AgentPaneText>(agentIpc.read, { sessionId, ...read }, signal),
     encode: (sessionId, keys, signal) =>
