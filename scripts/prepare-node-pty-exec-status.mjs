@@ -64,7 +64,7 @@ export async function prepareNodePtyExecStatus({
     );
     for (const [file, expected] of Object.entries({
       "pty.cc":
-        "73c161abda7425778368b69ddaf33f8d8c364c17e0c8ea07f44d50663c7e57ba",
+        "473a8c6fd30664656184d479aa8cb34a5fea2fac481e67e5657ee52d6767a742",
       "spawn-helper.cc":
         "c7151b1be942b0a111afae4e2d81bd2bc7b00ea66fdd043fece687607c696748",
     })) {

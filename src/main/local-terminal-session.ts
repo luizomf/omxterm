@@ -109,10 +109,17 @@ function withAgentEnvironment(
   return agent ? { ...result, ...agent } : result;
 }
 
+// The prepared Unix runtime forwards the pixels to its rebuilt fork, so the
+// child's first TIOCGWINSZ already has them (#1043).
+export type PtySpawnOptions = IPtyForkOptions & {
+  pixelWidth?: number;
+  pixelHeight?: number;
+};
+
 export type SpawnPty = (
   file: string,
   args: string[],
-  options: IPtyForkOptions,
+  options: PtySpawnOptions,
 ) => IPty;
 
 export function createLocalTerminalSession(
@@ -152,6 +159,15 @@ export function createLocalTerminalSession(
       },
       cols: initialSize.cols,
       rows: initialSize.rows,
+      // ConPTY has no pixel size.
+      ...(options.platform !== "win32" &&
+      initialSize.pixelWidth !== undefined &&
+      initialSize.pixelHeight !== undefined
+        ? {
+            pixelWidth: initialSize.pixelWidth,
+            pixelHeight: initialSize.pixelHeight,
+          }
+        : {}),
       // The OS-provided ConPTY can consume Kitty APCs before they reach Restty.
       // Use the already-packaged ConPTY runtime that preserves this payload.
       ...(options.platform === "win32" ? { useConptyDll: true } : {}),
@@ -167,25 +183,6 @@ export function createLocalTerminalSession(
       `Failed to start the Default Shell at ${options.shell}`,
       { cause: error },
     );
-  }
-
-  // node-pty spawns with 0×0 pixels, so set them in the same tick (#1038). On
-  // Linux a child that reads TIOCGWINSZ at once can still miss them (#1043).
-  // ConPTY has no pixel size.
-  if (
-    initialSize.pixelWidth !== undefined &&
-    initialSize.pixelHeight !== undefined &&
-    options.platform !== "win32"
-  ) {
-    try {
-      pty.resize(initialSize.cols, initialSize.rows, {
-        width: initialSize.pixelWidth,
-        height: initialSize.pixelHeight,
-      });
-    } catch (error) {
-      // The Surface's first resize carries the same size again.
-      options.onResizeFailure?.(resizeFailure(error, options.platform));
-    }
   }
 
   let closed = false;

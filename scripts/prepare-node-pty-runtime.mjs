@@ -32,8 +32,10 @@ const correctedUnixRuntimeDigest =
   "e3dbb7aeb8018d428f8d395ac1cadc1c85b8f17548862e284c22e02a7f106e2d";
 const foregroundUnixRuntimeDigest =
   "7c31a3faeee52ad6f76d36a103ebbf47a1512dda567c90cdcb2bf78e6231a885";
-const finalUnixRuntimeDigest =
+const execStatusUnixRuntimeDigest =
   "a8ee8107e9d1a26c133e6d450149d2712facce0e97db12b57500e869bbab6578";
+const finalUnixRuntimeDigest =
+  "98218c13c756388f6b51bd5dab68fe2ae9d4bd34d2267eaf4d908e7b1d16aa76";
 
 // Exact unmodified official beta.18 archive artifacts, not local Windows builds.
 const windowsNativeDigests = {
@@ -69,14 +71,18 @@ async function prepareUnixRuntime(runtimePath) {
   let source = await readFile(runtimePath, "utf8");
   const sourceDigest = digest(source);
   if (sourceDigest === finalUnixRuntimeDigest) return;
+  if (sourceDigest === execStatusUnixRuntimeDigest) {
+    await writeFile(runtimePath, forkAtPixelSize(source));
+    return;
+  }
   if (sourceDigest === foregroundUnixRuntimeDigest) {
-    await writeFile(runtimePath, forwardExecStatus(source));
+    await writeFile(runtimePath, forkAtPixelSize(forwardExecStatus(source)));
     return;
   }
   if (sourceDigest === correctedUnixRuntimeDigest) {
     await writeFile(
       runtimePath,
-      forwardExecStatus(preserveUnavailableForeground(source)),
+      forkAtPixelSize(forwardExecStatus(preserveUnavailableForeground(source))),
     );
     return;
   }
@@ -111,7 +117,7 @@ async function prepareUnixRuntime(runtimePath) {
     );
   await writeFile(
     runtimePath,
-    forwardExecStatus(preserveUnavailableForeground(source)),
+    forkAtPixelSize(forwardExecStatus(preserveUnavailableForeground(source))),
   );
 }
 
@@ -177,8 +183,29 @@ function forwardExecStatus(source) {
       "_this.emit('exit', code, signal)",
       "_this.emit('exit', code, signal, execFailed)",
     );
-  if (digest(source) !== finalUnixRuntimeDigest)
+  if (digest(source) !== execStatusUnixRuntimeDigest)
     throw new Error("node-pty exec forwarding did not produce reviewed bytes");
+  return source;
+}
+
+// node-pty's fork leaves the winsize pixels at 0×0, and a resize after the
+// spawn can lose the race with a child that reads TIOCGWINSZ at once (#1043).
+// The rebuilt fork takes the pixels; an upstream one keeps its 11 arguments.
+function forkAtPixelSize(source) {
+  const original =
+    "        var term = pty.fork(file, args, parsedEnv, cwd, _this._cols, _this._rows, uid, gid, (encoding === 'utf8'), helperPath, onexit);";
+  const corrected = `        var forkArgs = [file, args, parsedEnv, cwd, _this._cols, _this._rows, uid, gid, (encoding === 'utf8'), helperPath, onexit];
+        // OMXTerm spawns at the measured pixel size when the native fork takes it.
+        if (pty.forkTakesPixels === true && opt.pixelWidth !== undefined && opt.pixelHeight !== undefined)
+            forkArgs.push(opt.pixelWidth, opt.pixelHeight);
+        var term = pty.fork.apply(pty, forkArgs);`;
+  if (source.split(original).length !== 2)
+    throw new Error("node-pty pixel fork did not match reviewed source");
+  source = source.replace(original, corrected);
+  if (digest(source) !== finalUnixRuntimeDigest)
+    throw new Error(
+      `node-pty pixel fork did not produce reviewed bytes: ${digest(source)}`,
+    );
   return source;
 }
 

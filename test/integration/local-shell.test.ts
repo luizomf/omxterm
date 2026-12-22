@@ -198,47 +198,54 @@ describe.skipIf(!supportedEnvironment)("real local PTY", () => {
     25_000,
   );
 
-  // Without pixels nothing resizes after the spawn, so this pins the spawn grid.
+  // Nothing resizes after the spawn, so the probe reads the spawn's winsize:
+  // pixels show up only if the fork itself carried them (#1043).
   it.each([
-    ["cells only", { cols: 118, rows: 37 }],
+    ["cells only", { cols: 118, rows: 37 }, "118x37 0x0"],
     [
       "cells and pixels",
       { cols: 118, rows: 37, pixelWidth: 1_888, pixelHeight: 1_184 },
+      "118x37 1888x1184",
     ],
-  ])("starts a command at the measured size (%s)", async (_label, size) => {
-    let terminalPayload = "";
-    const exited = new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("Initial size check timed out")),
-        10_000,
-      );
-      createLocalTerminalSession(nodePty.spawn, {
-        shell: "/bin/sh",
-        launchRequest: {
-          kind: "explicit-command",
-          executable: process.execPath,
-          arguments: [
-            "-e",
-            "process.stdout.write(`__SIZE__${process.stdout.columns}x${process.stdout.rows}__`)",
-          ],
-        },
-        initialSize: size,
-        platform: process.platform,
-        homeDirectory: process.cwd(),
-        applicationVersionProvider: { getVersion: () => "size-test" },
-        environment: process.env,
-        onOutput(data) {
-          terminalPayload += data;
-        },
-        onExit() {
-          clearTimeout(timer);
-          resolve();
-        },
+  ])(
+    "starts a command at the measured size (%s)",
+    async (_label, size, read) => {
+      let terminalPayload = "";
+      const exited = new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("Initial size check timed out")),
+          10_000,
+        );
+        createLocalTerminalSession(nodePty.spawn, {
+          shell: "/bin/sh",
+          launchRequest: {
+            kind: "explicit-command",
+            executable: "python3",
+            arguments: [
+              "-c",
+              "import fcntl, struct, sys, termios\n" +
+                "r, c, x, y = struct.unpack('HHHH', fcntl.ioctl(1, termios.TIOCGWINSZ, bytes(8)))\n" +
+                "sys.stdout.write(f'__SIZE__{c}x{r} {x}x{y}__')",
+            ],
+          },
+          initialSize: size,
+          platform: process.platform,
+          homeDirectory: process.cwd(),
+          applicationVersionProvider: { getVersion: () => "size-test" },
+          environment: process.env,
+          onOutput(data) {
+            terminalPayload += data;
+          },
+          onExit() {
+            clearTimeout(timer);
+            resolve();
+          },
+        });
       });
-    });
-    await exited;
-    expect(terminalPayload).toContain("__SIZE__118x37__");
-  });
+      await exited;
+      expect(terminalPayload).toContain(`__SIZE__${read}__`);
+    },
+  );
 
   it.skipIf(process.platform !== "darwin")(
     "owns a disposable macOS PTY through startup, resize, and clean exit",

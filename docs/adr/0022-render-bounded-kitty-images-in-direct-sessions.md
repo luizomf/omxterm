@@ -40,9 +40,9 @@ enabled so `CSI 16 t` returns the dimensions image-producing applications need,
 and each resize gives the PTY the grid's size in device pixels (columns × cell
 width, padding excluded), the same cell size. A visible pane's PTY also starts
 at that size. A background tab's pane starts at the size the window's
-terminal area would give it and refits when shown (#1041), Windows gets no
-pixels, and on Linux a program that reads the size in its first instant can
-still see 0×0 pixels (#1043). File,
+terminal area would give it and refits when shown (#1041), and Windows gets no
+pixels. The PTY is created with the pixels, so a program that reads the size
+in its first instant already sees them (#1043). File,
 temporary-file and shared-memory media stay refused, so main never reads local
 files or shared memory on behalf of output that may come from SSH. Image
 rendering uses no JavaScript eval, remote fetch, object source, renderer Node
