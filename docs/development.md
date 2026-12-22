@@ -60,6 +60,7 @@ Remove the directory when you're done. Don't remount `/tmp` or change system pol
 2. Clone with Git for Windows defaults. `.gitattributes` keeps text files LF whatever `core.autocrlf` says. Make sure symbolic links are enabled (Developer Mode plus `core.symlinks=true`, the Git for Windows default when it can create them).
 3. Install the Microsoft Visual C++ Redistributable that matches your machine (**ARM64** or **x64**). Without it, `npm ci` fails while loading native modules.
 4. Run desktop development and graphical tests as a normal (non-Administrator) user in an interactive desktop session, not a headless SSH session.
+5. On a test machine, turn off **Settings → System → Notifications → Additional settings → Suggest ways to get the most out of Windows and finish setting up this device**. That full-screen reminder opens by itself above every window, even always-on-top ones. While it's up, the native drag test fails with `Owned window is not under pointer; on top: ShellUXFrameWindowClass (ShellHost)` ([#1161](https://github.com/luizomf/omxterm/issues/1161)). In a script, set the DWORD `ScoobeSystemSettingEnabled` to `0` under `HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement`; a reminder that's already open still has to be dismissed.
 
 `npm run build` (and so `npm run dev` and `check:portable`) compiles the extension lease and Files addons on both ARM64 and x64. That needs:
 
