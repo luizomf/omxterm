@@ -52,12 +52,11 @@ is never reported as one.
 ## Tradeoffs
 
 - **Showing a released tab still rebuilds its context.** Per pane that is about
-  17 ms on the macOS test VM and 10 ms on an M4 Max, GPU work included, and it
-  adds up with the panes shown. Creating the context and compiling its shaders
-  is the largest part (about 7 ms and 4 ms). Keeping the glyphs saves about
-  1 ms per pane: 4 panes went from 57 to 52 ms on the VM and from 35 to 30 ms on
-  the M4 Max. Handing a released context to the pane being shown could save
-  more; nobody has tried it.
+  15 ms on the macOS test VM and 10 ms on an M4 Max, GPU work included, and it
+  adds up with the panes shown. Keeping the glyphs cut their share from about
+  1.7 to 0.7 ms per pane, roughly a tenth of a 4-pane switch. The largest part
+  is creating the context and compiling its shaders (6–7 ms on the VM);
+  [#1227](https://github.com/luizomf/omxterm/issues/1227) tracks reusing one.
 - **Kept glyphs use memory.** A released pane holds the bitmaps a live one
   already did: about 0.2 MB for a screen of ASCII, bold, symbols and an emoji at
   13 px.
