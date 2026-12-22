@@ -1764,9 +1764,9 @@ authority; OMXTerm adds no second parser.
   520 MiB. Images just over a power of two cost up to twice their size, and
   freed memory only serves later allocations of the same size class, so a
   stream of many different sizes can take one pane past 2 GiB. Writes and
-  rendering keep working above 2 GiB. At 4 GiB, new images are dropped, and
-  a resize can trap the core
-  ([#1040](https://github.com/luizomf/omxterm/issues/1040)).
+  rendering keep working above 2 GiB. At the ceiling, new images are
+  dropped, and a resize that runs out of memory keeps the pane's grid and
+  clears that screen.
 
 **Unsupported**
 
