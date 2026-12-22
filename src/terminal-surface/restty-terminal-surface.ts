@@ -288,6 +288,28 @@ export async function mountResttyTerminalSurface(
     // The canvas is blank: draw it before this frame is presented.
     if (restoring) current.runtime.render.refresh();
   };
+  const adoptSettledFonts = async (
+    { runtime: { terminal } }: PatchedResttyPane,
+    { fonts: opened, settled }: TerminalFontInputLease,
+  ) => {
+    if (!settled) return;
+    let swapping = false;
+    try {
+      const fonts = await settled;
+      if (isInactive()) return;
+      swapping = true;
+      await terminal.setFonts([...fonts]);
+      container.dataset.resttyFont =
+        initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
+    } catch (cause) {
+      if (isInactive()) return;
+      options.onFontError?.(errorDetail(cause));
+      if (!swapping) return;
+      // Restty dropped the old faces first: put back the ones that worked.
+      await terminal.setFonts([...opened]);
+    }
+    refit();
+  };
   const geometry = createSurfaceGeometry(container, isSurfaceVisible, refit);
   const applyConfiguration = (configuration: TerminalSurfaceConfiguration) => {
     const nextBaseline = resolveFontSize(configuration.appearance.fontSize);
@@ -417,13 +439,17 @@ export async function mountResttyTerminalSurface(
     showRefit = refitWhenShown(container, refit);
     container.dataset.resttyBackend = "webgl2";
     container.dataset.resttyFont =
-      initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
+      (fontLease.settled ? undefined : initialFamily) ??
+      DEFAULT_TERMINAL_FONT_FAMILY;
     container.addEventListener("contextmenu", contextMenu.handle);
     // Ready now: Surfaces that were still starting may release.
     lease?.use();
 
     // Allow parser replies before startup output can replay synchronously.
     ready = true;
+    void adoptSettledFonts(pane, fontLease).catch((cause: unknown) =>
+      fail({ kind: "initialization", detail: errorDetail(cause) }),
+    );
     await start({
       onOutput(data) {
         if (!isInactive() && !ended) {
@@ -614,13 +640,16 @@ function resolveTheme(theme = DEFAULT_TERMINAL_THEME): TerminalTheme {
   return theme;
 }
 
+function errorDetail(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
 function throwInitializationFailure(
   cause: unknown,
   fail: (failure: TerminalSurfaceFailure) => void,
 ): never {
-  const detail = cause instanceof Error ? cause.message : String(cause);
   try {
-    fail({ kind: "initialization", detail });
+    fail({ kind: "initialization", detail: errorDetail(cause) });
   } catch (cleanupError) {
     throw new AggregateError(
       [cause, cleanupError],

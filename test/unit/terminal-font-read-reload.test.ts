@@ -278,6 +278,7 @@ function fixture(initialFamily?: string) {
     status: string;
     error?: string;
   }> = [];
+  const onSurfaceFailure = vi.fn();
   const mounts: Promise<unknown>[] = [];
   const requests: Promise<unknown>[] = [];
   const request = (family?: string) => {
@@ -319,6 +320,7 @@ function fixture(initialFamily?: string) {
         return result;
       },
       userFileErrorBanner: banner,
+      onSurfaceFailure,
       loadFontData: request,
       subscribeToTabCommands(listener) {
         command = listener;
@@ -346,6 +348,7 @@ function fixture(initialFamily?: string) {
     load,
     request,
     outcomes,
+    onSurfaceFailure,
     handlers,
     event,
     banner,
@@ -470,8 +473,16 @@ it("keeps a genuine bounded-read validation failure visible across reload instea
     status: "rejected",
     error: expect.stringContaining("unsupported or corrupt format") as unknown,
   });
-  expect(app.createSession).toHaveBeenCalledTimes(1);
-  expect(runtime.instances).toHaveLength(1);
+  // The tab opens with the bundled fonts, never B's, and says why.
+  expect(app.onSurfaceFailure).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/bundled.*unsupported or corrupt format/),
+  );
+  expect(app.createSession).toHaveBeenCalledTimes(2);
+  expect(runtime.instances).toHaveLength(2);
+  expect(app.load.mock.calls).toEqual([[undefined], [A]]);
+  expect(runtime.instances[1]!.options.terminal.fonts![0]).toEqual(
+    runtime.instances[0]!.options.terminal.fonts![0],
+  );
   expect(io.open).toBe(1);
   expect(io.closed).toBe(1);
 });

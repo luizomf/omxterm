@@ -63,6 +63,7 @@ interface HostResult extends ResttyLinkGestureEvidence {
     readonly cjk: number;
     readonly emojiAndSymbol: number;
   };
+  readonly fontWhileListing: string;
   readonly reloadState: {
     readonly fonts: readonly string[];
     readonly notice: string;
@@ -272,6 +273,7 @@ describe.skipIf(
       expect(result.renderedPixels.emojiAndSymbol).toBeGreaterThan(
         result.renderedPixels.cjk,
       );
+      expect(result.fontWhileListing).toBe("FiraCode Nerd Font Mono");
       expect(result.reloadState.fonts).toEqual(
         process.platform === "darwin"
           ? ["Helvetica", "Times New Roman"]

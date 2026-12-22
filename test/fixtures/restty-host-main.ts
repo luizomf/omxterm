@@ -404,22 +404,24 @@ app
         waitFor,
       });
 
-    const { reloadState, linkEvidence } = await exerciseExplicitResttyTab({
-      window,
-      root,
-      launchKinds,
-      resizes,
-      outputs,
-      inputs,
-      deliverOutputs,
-      externalLinks,
-      localImageRequests,
-      titleEvents,
-      bellSessionIds,
-      ended,
-      reload: () => reloader.reload(),
-      waitFor,
-    });
+    const { fontWhileListing, reloadState, linkEvidence } =
+      await exerciseExplicitResttyTab({
+        window,
+        root,
+        launchKinds,
+        resizes,
+        outputs,
+        inputs,
+        deliverOutputs,
+        externalLinks,
+        localImageRequests,
+        titleEvents,
+        bellSessionIds,
+        ended,
+        reload: () => reloader.reload(),
+        beginFontLoad: fontLoads.begin,
+        waitFor,
+      });
     const completedImages = await resttyImages.completeResttyImageEvidence(
       window,
       initialImageEvidence,
@@ -490,6 +492,7 @@ app
       configuredFontFamily,
       renderedFontFamily,
       renderedPixels,
+      fontWhileListing,
       reloadState,
       clipboardReads,
       clipboardWrites,

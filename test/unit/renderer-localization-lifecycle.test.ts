@@ -5,6 +5,7 @@ import { mountTerminalWindowPage } from "../../src/renderer/terminal-window-host
 import { mountResttyTerminalSurface } from "../../src/terminal-surface/restty-terminal-surface";
 import { DEFAULT_TERMINAL_THEME } from "../../src/shared/terminal-theme";
 import type { TerminalRendererConfiguration } from "../../src/shared/user-configuration";
+import type { TerminalFontData } from "../../src/shared/terminal-font-data";
 import type { TerminalTabCommand } from "../../src/shared/terminal-contract";
 
 const configuration: TerminalRendererConfiguration = {
@@ -29,7 +30,10 @@ afterEach(() => {
   harness.setInitError(undefined);
   document.body.replaceChildren();
 });
-function fixture(initial = configuration) {
+function fixture(
+  initial = configuration,
+  loadFontData?: () => Promise<TerminalFontData>,
+) {
   document.documentElement.lang = "en";
   document.body.innerHTML =
     '<nav id="tab-strip" aria-label="Tabs"></nav><div id="terminal-tabs"></div><section id="user-file-errors" role="alert" aria-label="File errors" hidden></section><section id="terminal-surface-failure" role="alert" aria-label="Terminal error" hidden></section>';
@@ -45,6 +49,7 @@ function fixture(initial = configuration) {
       page: window,
       configuration: initial,
       onSurfaceFailure,
+      ...(loadFontData ? { loadFontData } : {}),
       userFileErrorBanner:
         document.querySelector<HTMLElement>("#user-file-errors")!,
       surfaceFailureBanner: document.querySelector<HTMLElement>(
@@ -370,5 +375,27 @@ describe("window localization lifecycle", () => {
         expect(adapter.close).not.toHaveBeenCalled();
       }
     },
+  );
+});
+
+it("shows a font failure beside a running terminal and relabels it", async () => {
+  const f = fixture({ ...configuration, fontFamily: "Slow" }, async () => {
+    throw new Error("listing timed out");
+  });
+  await f.host.ready;
+  const banner = document.querySelector<HTMLElement>(
+    "#terminal-surface-failure",
+  )!;
+  await vi.waitFor(() =>
+    expect(banner.textContent).toBe(
+      "Couldn't load the terminal font, so the bundled one is in use: listing timed out",
+    ),
+  );
+  expect(banner.hidden).toBe(false);
+  expect(f.adapters[0]!.start).toHaveBeenCalledOnce();
+  expect(f.adapters[0]!.close).not.toHaveBeenCalled();
+  f.update({ ...configuration, fontFamily: "Slow", language: "pt-BR" });
+  expect(banner.textContent).toBe(
+    "Não foi possível carregar a fonte do terminal; usando a fonte incluída no app: listing timed out",
   );
 });

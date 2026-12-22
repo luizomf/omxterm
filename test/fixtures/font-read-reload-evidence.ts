@@ -6,7 +6,6 @@ export const readReloadEvidence = {
     lineHeight: number | undefined;
     status: "pending" | "mounted" | "failed";
     cancelled: boolean;
-    fontName?: string | undefined;
   }>,
 };
 Object.assign(globalThis, { readReloadEvidence });

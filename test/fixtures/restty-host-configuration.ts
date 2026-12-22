@@ -4,10 +4,7 @@ import { terminalRendererConfiguration } from "../../src/main/active-user-config
 import type { TerminalIpcRouter } from "../../src/main/terminal-ipc-controller";
 import { HOST_IMAGE_THEME_B } from "./restty-image-theme";
 import { nativeFixturePlatform } from "./restty-host-platform";
-import {
-  installedFontData,
-  installedFallbackFontData,
-} from "../../src/main/installed-font-family";
+import { loadTerminalFontData } from "../../src/main/terminal-font-data";
 
 export async function loadResttyHostFont(
   family: string | undefined,
@@ -17,12 +14,7 @@ export async function loadResttyHostFont(
   const { configuredFontFamily, reloadedFontFamily } = nativeFixturePlatform;
   if (family !== configuredFontFamily && family !== reloadedFontFamily)
     throw new Error("Unexpected configured font request");
-  const data = await installedFontData(family);
-  if (!data) throw new Error("Configured native fixture font is missing");
-  return {
-    configured: { family, data },
-    fallbacks: await installedFallbackFontData(),
-  };
+  return loadTerminalFontData(family);
 }
 
 export function initialResttyHostConfiguration(focusedImage = false) {

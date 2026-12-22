@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import type { TerminalBridge } from "../../src/shared/terminal-bridge";
 
-export function deferred() {
-  let resolve!: () => void;
+export function deferred<T = void>() {
+  let resolve!: (value: T) => void;
   let reject!: (error: Error) => void;
-  const promise = new Promise<void>((done, fail) => {
+  const promise = new Promise<T>((done, fail) => {
     resolve = done;
     reject = fail;
   });

@@ -175,6 +175,8 @@ export const englishMessages = {
   "terminal.userFileErrors": "File errors",
   "terminal.surfaceFailure": "Terminal error",
   "terminal.initializationFailure": "Couldn't start the terminal: {detail}",
+  "terminal.fontError":
+    "Couldn't load the terminal font, so the bundled one is in use: {detail}",
   "terminal.backendLost": "The terminal's renderer stopped",
   "palette.title": "Command Palette",
   "palette.query": "Search actions…",

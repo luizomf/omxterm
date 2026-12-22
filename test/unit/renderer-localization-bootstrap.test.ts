@@ -22,6 +22,7 @@ const configuration: TerminalRendererConfiguration = {
 afterEach(() => {
   window.dispatchEvent(new Event("pagehide"));
   harness.instances.length = 0;
+  harness.setInitError(undefined);
   document.body.replaceChildren();
   vi.unstubAllGlobals();
 });
@@ -35,12 +36,11 @@ it("keeps the production failure notice subscribed until page teardown after ini
   const removed = vi.fn();
   const subscribe = () => () => {};
   const start = vi.fn();
+  harness.setInitError(new Error("renderer lookup failed"));
   vi.stubGlobal("omxterm", {
     terminal: {
       configuration: async () => configuration,
-      fontData: async () => {
-        throw new Error("font lookup failed");
-      },
+      fontData: async () => ({ fallbacks: [] }),
       onConfigurationUpdate(listener: typeof update) {
         update = listener;
         return removed;
@@ -67,16 +67,16 @@ it("keeps the production failure notice subscribed until page teardown after ini
   // Surface callback that publishes the notice.
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();
   expect(banner.textContent).toBe(
-    "Não foi possível iniciar o terminal: font lookup failed",
+    "Não foi possível iniciar o terminal: renderer lookup failed",
   );
   expect(removed).not.toHaveBeenCalled();
   update({ ...configuration, language: "en-US" });
   expect(banner.textContent).toBe(
-    "Couldn't start the terminal: font lookup failed",
+    "Couldn't start the terminal: renderer lookup failed",
   );
   update(configuration);
   expect(banner.textContent).toBe(
-    "Não foi possível iniciar o terminal: font lookup failed",
+    "Não foi possível iniciar o terminal: renderer lookup failed",
   );
   expect(start).not.toHaveBeenCalled();
   window.dispatchEvent(new Event("pagehide"));
@@ -84,6 +84,6 @@ it("keeps the production failure notice subscribed until page teardown after ini
   update({ ...configuration, language: "en-US" });
   expect(document.documentElement.lang).toBe("pt-BR");
   expect(banner.textContent).toBe(
-    "Não foi possível iniciar o terminal: font lookup failed",
+    "Não foi possível iniciar o terminal: renderer lookup failed",
   );
 });

@@ -49,7 +49,7 @@ export type PatchedResttyRuntime = {
     };
   readonly terminal: Pick<
     UpstreamRuntime["terminal"],
-    "applyTheme" | "setFontSize" | "setLigatures"
+    "applyTheme" | "setFonts" | "setFontSize" | "setLigatures"
   > & {
     isBracketedPasteEnabled(): boolean;
     // The keymap's bytes for one press (and its release when Kitty reports

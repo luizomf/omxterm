@@ -346,7 +346,6 @@ async function run(step: FontReadStep) {
       await observe("true", "pending A Surface owners");
       return router.activeTerminalSurfaceFontConfigurations().length === 3;
     }, "both pending A Surface owners retained");
-    assert.equal(sessions.length, 1, "No PTY before actual read completes");
     assert.deepEqual(loads, [undefined, A]);
     assert.deepEqual(router.activeTerminalSurfaceFontConfigurations(), [
       { fontLineHeight: 1 },
@@ -424,11 +423,10 @@ async function run(step: FontReadStep) {
         [B, 1],
       ],
     );
-    assert.deepEqual(
-      await evaluate(
-        "readReloadEvidence.mounts.slice(1).map(record => record.fontName)",
-      ),
-      [A, A, B],
+    // A read held past the grace period opens the tab first, then swaps (#1243).
+    await wait(
+      `JSON.stringify([...document.querySelectorAll('.restty-terminal-surface')].slice(1).map(surface => surface.dataset.resttyFont)) === ${JSON.stringify(JSON.stringify([A, A, B]))}`,
+      "each Surface shows its creation-time family",
     );
     const sessionIds = (await evaluate(
       "readReloadEvidence.sessionIds",

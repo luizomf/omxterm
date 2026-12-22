@@ -183,6 +183,8 @@ export const brazilianPortugueseMessages: Readonly<
   "terminal.surfaceFailure": "Erro no terminal",
   "terminal.initializationFailure":
     "Não foi possível iniciar o terminal: {detail}",
+  "terminal.fontError":
+    "Não foi possível carregar a fonte do terminal; usando a fonte incluída no app: {detail}",
   "terminal.backendLost": "O renderizador do terminal parou",
   "palette.title": "Paleta de comandos",
   "palette.query": "Buscar ações…",

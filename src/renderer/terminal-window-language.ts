@@ -19,8 +19,9 @@ export function bindTerminalWindowLanguage(
   let disposed = false;
   let failure: TerminalSurfaceFailure | undefined;
   let clipboardFailed = false;
+  let fontError: string | undefined;
   const renderFailure = (t: Translate) => {
-    if (!failure && !clipboardFailed) return;
+    if (!failure && !clipboardFailed && fontError === undefined) return;
     const messages: string[] = [];
     if (failure)
       messages.push(
@@ -28,6 +29,8 @@ export function bindTerminalWindowLanguage(
           ? t("terminal.initializationFailure", { detail: failure.detail })
           : t("terminal.backendLost"),
       );
+    if (fontError !== undefined)
+      messages.push(t("terminal.fontError", { detail: fontError }));
     if (clipboardFailed) messages.push(t("dialog.clipboardError.message"));
     const message = messages.join("\n");
     if (options.surfaceFailureBanner) {
@@ -51,7 +54,7 @@ export function bindTerminalWindowLanguage(
   });
   const surfaceOptions: Pick<
     TerminalSurfaceOptions,
-    "onFatalError" | "onClipboardError"
+    "onFatalError" | "onClipboardError" | "onFontError"
   > =
     options.onSurfaceFailure || options.surfaceFailureBanner
       ? {
@@ -59,6 +62,11 @@ export function bindTerminalWindowLanguage(
             if (disposed) return;
             // A retained fatal notice must not hide another pane's action failure.
             clipboardFailed = true;
+            renderFailure(language.t);
+          },
+          onFontError(detail) {
+            if (disposed) return;
+            fontError = detail;
             renderFailure(language.t);
           },
           onFatalError(value) {
@@ -74,6 +82,7 @@ export function bindTerminalWindowLanguage(
       disposed = true;
       unbind();
       failure = undefined;
+      fontError = undefined;
       clipboardFailed = false;
     },
   };
