@@ -1,3 +1,5 @@
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { loadResttyWasm } from "restty/internal";
 
@@ -7,6 +9,17 @@ const outOfMemory = 2;
 
 type ResizeExport = (handle: number, cols: number, rows: number) => number;
 type RenderExport = (handle: number) => number;
+
+setFlagsFromString("--expose-gc");
+const collectGarbage = runInNewContext("gc") as () => void;
+
+// Windows commits all 4 GiB of a memory grown to the ceiling, so cores that
+// were dropped but not collected use up its commit limit and the next grow
+// fails. Collect them before loading another.
+async function loadCore() {
+  collectGarbage();
+  return loadResttyWasm();
+}
 
 // Out of memory, a read may fail with an error, but the core must not trap.
 function readUnlessOutOfMemory(read: () => string): string | undefined {
@@ -28,7 +41,7 @@ async function resizeAtCeiling(
   cols: number,
   rows: number,
 ): Promise<number> {
-  const wasm = await loadResttyWasm();
+  const wasm = await loadCore();
   const resize = wasm.exports.restty_resize as unknown as ResizeExport;
   const render = wasm.exports.restty_render_update as unknown as RenderExport;
   const pane = wasm.create(80, 24, 10_000_000);
@@ -105,7 +118,7 @@ describe("prepared Restty core at the wasm32 memory ceiling", () => {
         }).join("") + "\u001b[0m",
     ).join("\r\n");
     for (const headroom of [0, 16, 40]) {
-      const wasm = await loadResttyWasm();
+      const wasm = await loadCore();
       const resize = wasm.exports.restty_resize as unknown as ResizeExport;
       const pane = wasm.create(80, 24, 10_000_000);
       const sibling = wasm.create(80, 24, 10_000_000);
@@ -125,7 +138,7 @@ describe("prepared Restty core at the wasm32 memory ceiling", () => {
   });
 
   it("returns no address instead of trapping when the last page fills", async () => {
-    const wasm = await loadResttyWasm();
+    const wasm = await loadCore();
     wasm.memory.grow(
       wasm32Pages - 1 - wasm.memory.buffer.byteLength / wasmPage,
     );
