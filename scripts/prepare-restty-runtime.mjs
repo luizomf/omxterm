@@ -96,9 +96,9 @@ const priorPromptJumpCoreDigest =
 const priorCommandOutputCoreDigest =
   "c61dd249e4e7555ff37b1701680f92d2172309efd4b29a07bf449b2137ac8ad5";
 const correctedCoreDigest =
-  "f98ae3a61234acf1d480666cf6d21995d40fb4aed9762e4cce64316619292ec1";
+  "9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f";
 const correctedCoreWasmDigest =
-  "f0c4c08c00fb5c0db0c5b8ea98d528cbc2365d49ccac7bab4049aad2463db70a";
+  "f9561fbd0c9ebe3efcfbcd143d7df2115ae2f35df80e5cd5234205253e80db75";
 const originalEventTypesDigest =
   "1c9383be2d0377635b3463a5ac2ec31eac3e2b233fc664de751ad3e9f54ea650";
 const correctedEventTypesDigest =

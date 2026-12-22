@@ -91,6 +91,39 @@ describe("prepared Restty core at the wasm32 memory ceiling", () => {
     120_000,
   );
 
+  // Distinct colors overflow a page's style table, so the pane's page moves
+  // to the heap and resetting it gives no page back to the shared pool.
+  // Another pane then takes every free page, so the resize must fail before
+  // touching anything.
+  it("leaves a pane as it was when its resize can't reserve pages to recover", async () => {
+    const colors = Array.from(
+      { length: 22 },
+      (_, row) =>
+        Array.from({ length: 80 }, (_, col) => {
+          const n = row * 80 + col;
+          return `\u001b[38;2;${n & 255};${n >> 8};${(n * 7) & 255}mX`;
+        }).join("") + "\u001b[0m",
+    ).join("\r\n");
+    for (const headroom of [0, 16, 40]) {
+      const wasm = await loadResttyWasm();
+      const resize = wasm.exports.restty_resize as unknown as ResizeExport;
+      const pane = wasm.create(80, 24, 10_000_000);
+      const sibling = wasm.create(80, 24, 10_000_000);
+      wasm.write(pane, `first row\r\n${colors}`);
+      wasm.renderUpdate(pane);
+      wasm.memory.grow(
+        wasm32Pages - 1 - headroom - wasm.memory.buffer.byteLength / wasmPage,
+      );
+      for (let index = 0; index < 400; index += 1)
+        wasm.write(sibling, `${"y".repeat(79)}\r\n`.repeat(200));
+
+      expect(resize(pane, 120, 40)).toBe(outOfMemory);
+      wasm.renderUpdate(pane);
+      wasm.destroy(sibling);
+      expect(wasm.getSelectionText(pane, 0, 0, 0, 8)).toBe("first row");
+    }
+  });
+
   it("returns no address instead of trapping when the last page fills", async () => {
     const wasm = await loadResttyWasm();
     wasm.memory.grow(

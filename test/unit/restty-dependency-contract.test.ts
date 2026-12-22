@@ -138,7 +138,7 @@ describe("Restty dependency contract", () => {
       path.join(packageRoot, "dist", "chunk-6dxqza9q.js"),
     );
     expect(digest(core)).toBe(
-      "f98ae3a61234acf1d480666cf6d21995d40fb4aed9762e4cce64316619292ec1",
+      "9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f",
     );
     expect(core.toString("utf8")).toContain("restty_set_scrollback_limits");
     expect(core.toString("utf8")).toContain("restty_event_consume");

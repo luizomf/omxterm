@@ -1,18 +1,63 @@
 diff --git a/src/terminal/PageList.zig b/src/terminal/PageList.zig
-index 746a6cf8c..abc37eadd 100644
+index 746a6cf8c..99e838558 100644
 --- a/src/terminal/PageList.zig
 +++ b/src/terminal/PageList.zig
-@@ -1248 +1248,6 @@ pub const Resize = struct {
+@@ -1246,0 +1247,42 @@ pub const Resize = struct {
++/// Make sure the pools hold the pages and nodes that reset needs to rebuild
++/// the active area at the current size, so a failed resize can reset
++/// without allocating. A list of heap pages gives none back to the pool,
++/// and other lists may have taken the free ones. Every pool item a resize
++/// takes afterwards returns to the pool or stays in the list reset releases.
++fn reserveResetPages(self: *PageList) Allocator.Error!void {
++    const cap = initialCapacity(self.cols);
++    const count = std.math.divCeil(usize, self.rows, cap.rows) catch unreachable;
++
++    // Hold all of them at once, chained through their first word, then
++    // give them back zeroed.
++    var pages: usize = 0;
++    var nodes: usize = 0;
++    defer {
++        while (pages != 0) {
++            const item: PagePool.ItemPtr = @ptrFromInt(pages);
++            const link: *usize = @ptrCast(@alignCast(item));
++            pages = link.*;
++            link.* = 0;
++            self.pool.pages.destroy(item);
++        }
++        while (nodes != 0) {
++            const item: *List.Node = @ptrFromInt(nodes);
++            const link: *usize = @ptrCast(@alignCast(item));
++            nodes = link.*;
++            link.* = 0;
++            self.pool.nodes.destroy(item);
++        }
++    }
++    for (0..count) |_| {
++        const page = try self.pool.pages.create();
++        const page_link: *usize = @ptrCast(@alignCast(page));
++        page_link.* = pages;
++        pages = @intFromPtr(page);
++
++        const node = try self.pool.nodes.create();
++        const node_link: *usize = @ptrCast(@alignCast(node));
++        node_link.* = nodes;
++        nodes = @intFromPtr(node);
++    }
++}
++
+@@ -1248 +1290,7 @@ pub const Resize = struct {
 -/// TODO: docs
 +///
-+/// If this returns an error, the page list keeps its old size but its
-+/// contents are cleared and every tracked pin moves to the top-left as
-+/// garbage, as after reset. Both resize paths change the size before
-+/// their last allocation, and reflow destroys source pages as it goes,
-+/// so a failure part way can't be undone.
-@@ -1251,0 +1257,10 @@ pub fn resize(self: *PageList, opts: Resize) Allocator.Error!void {
-+    // Runs before the integrity check above. Reset only reuses the pages
-+    // and nodes this list already holds, so it allocates nothing.
++/// If this returns an error, the page list keeps its old size. It is
++/// untouched when the reservation for reset fails; past that, its contents
++/// are cleared and every tracked pin moves to the top-left as garbage, as
++/// after reset. Both resize paths change the size before their last
++/// allocation, and reflow destroys source pages as it goes, so a failure
++/// part way can't be undone.
+@@ -1251,0 +1300,11 @@ pub fn resize(self: *PageList, opts: Resize) Allocator.Error!void {
++    // Runs before the integrity check above. The reservation makes sure the
++    // reset allocates nothing: it only takes pool pages and nodes.
++    try self.reserveResetPages();
 +    const old_cols = self.cols;
 +    const old_rows = self.rows;
 +    errdefer {
@@ -21,9 +66,9 @@ index 746a6cf8c..abc37eadd 100644
 +        self.reset();
 +    }
 +
-@@ -1345,0 +1361 @@ fn resizeCols(
+@@ -1345,0 +1405 @@ fn resizeCols(
 +        active_pin: ?*Pin,
-@@ -1381,0 +1398,10 @@ fn resizeCols(
+@@ -1381,0 +1442,10 @@ fn resizeCols(
 +        const tracked_pin = c.pin orelse try self.trackPin(p);
 +        errdefer if (c.pin == null) self.untrackPin(tracked_pin);
 +
@@ -34,27 +79,27 @@ index 746a6cf8c..abc37eadd 100644
 +        else
 +            null;
 +
-@@ -1383 +1409,2 @@ fn resizeCols(
+@@ -1383 +1453,2 @@ fn resizeCols(
 -            .tracked_pin = c.pin orelse try self.trackPin(p),
 +            .tracked_pin = tracked_pin,
 +            .active_pin = tracked_active,
-@@ -1390,0 +1418 @@ fn resizeCols(
+@@ -1390,0 +1462 @@ fn resizeCols(
 +        if (c.active_pin) |p| self.untrackPin(p);
-@@ -1518 +1546 @@ fn resizeCols(
+@@ -1518 +1590 @@ fn resizeCols(
 -        const active_pin = self.pin(.{ .active = .{} });
 +        const active_pin = c.active_pin orelse break :cursor;
-@@ -1527 +1555 @@ fn resizeCols(
+@@ -1527 +1599 @@ fn resizeCols(
 -            var row_it = c.tracked_pin.rowIterator(.left_up, active_pin);
 +            var row_it = c.tracked_pin.rowIterator(.left_up, active_pin.*);
-@@ -1652,0 +1681,3 @@ const ReflowCursor = struct {
+@@ -1652,0 +1725,3 @@ const ReflowCursor = struct {
 +            // Deferred hard/blank rows and a pending wrap start at column zero,
 +            // not at the preceding destination row's final column.
 +            const dst_x = if (self.new_rows > 0 or self.pending_wrap) 0 else self.x;
-@@ -1667 +1698 @@ const ReflowCursor = struct {
+@@ -1667 +1742 @@ const ReflowCursor = struct {
 -                    self.page.size.cols - 1 - self.x,
 +                    self.page.size.cols - 1 - dst_x,
 diff --git a/src/terminal/Screen.zig b/src/terminal/Screen.zig
-index 208e276a2..0b84b34f0 100644
+index 208e276a2..b43ef41e7 100644
 --- a/src/terminal/Screen.zig
 +++ b/src/terminal/Screen.zig
 @@ -407,0 +408 @@ pub fn reset(self: *Screen) void {
@@ -92,12 +137,17 @@ index 208e276a2..0b84b34f0 100644
 @@ -2082 +2091 @@ pub inline fn resize(
 -    }
 +    };
-@@ -2104 +2113 @@ pub inline fn resize(
+@@ -2104 +2113,2 @@ pub inline fn resize(
 -    try self.pages.resize(.{
++    const page_epoch = self.pages.page_serial_epoch;
 +    self.pages.resize(.{
-@@ -2113 +2122,11 @@ pub inline fn resize(
+@@ -2113 +2123,15 @@ pub inline fn resize(
 -    });
 +    }) catch |err| {
++        // Every page reset starts a new epoch. Without one, the resize failed
++        // before changing anything and the pages are untouched.
++        if (self.pages.page_serial_epoch == page_epoch) return err;
++
 +        // The page list kept its size but was reset, so the cursor's page
 +        // and everything else that pointed into the old pages is gone.
 +        pages_reset = true;
@@ -108,7 +158,7 @@ index 208e276a2..0b84b34f0 100644
 +        self.resetPageState();
 +        return err;
 +    };
-@@ -2130,0 +2150,8 @@ pub inline fn resize(
+@@ -2130,0 +2155,8 @@ pub inline fn resize(
 +    // A pending wrap pins the last printed cell, not the next insertion cell.
 +    // Reflow may move that cell away from the new right edge. Match the saved
 +    // cursor adjustment below, updating the live pin and cached cell together.

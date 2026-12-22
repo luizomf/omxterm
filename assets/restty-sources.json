@@ -26,11 +26,11 @@
       {
         "repository": "ghostty",
         "path": "assets/restty/ghostty-title-events.patch",
-        "sha256": "dfe222a648fe81ba2ced3f0c21b16eaca43d51e6dd32a20e66f4965a57f8b1f3"
+        "sha256": "46286ffbe44567774c8b1b792b6de219dbe7ae81a3846b13bcc984dacbfcd6d3"
       }
     ],
     "artifact": "assets/restty/omxterm-restty-core.wasm",
-    "artifactSha256": "f0c4c08c00fb5c0db0c5b8ea98d528cbc2365d49ccac7bab4049aad2463db70a",
+    "artifactSha256": "f9561fbd0c9ebe3efcfbcd143d7df2115ae2f35df80e5cd5234205253e80db75",
     "zigVersion": "0.16.0",
     "optimize": "ReleaseSafe",
     "target": "wasm32-freestanding",
