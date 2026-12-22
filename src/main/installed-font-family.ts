@@ -100,6 +100,9 @@ export type FontMetricsCommand = (
   options?: FontMetricsCommandOptions,
 ) => Promise<{ readonly stdout: string }>;
 
+/** The lookup gave no answer, which says nothing about the font itself. */
+export class InstalledFontLookupError extends Error {}
+
 const execFileAsync = promisify(execFile);
 export const runFontMetricsCommand: FontMetricsCommand = async (
   file,
@@ -115,7 +118,7 @@ export const runFontMetricsCommand: FontMetricsCommand = async (
       : {}),
   }).catch((cause: Error & { code?: unknown; killed?: boolean }) => {
     // Node's message repeats the whole inline script; users see this one.
-    throw new Error(
+    throw new InstalledFontLookupError(
       cause.killed && cause.code === null
         ? "Installed font lookup timed out"
         : `Installed font lookup failed (${String(cause.code)})`,

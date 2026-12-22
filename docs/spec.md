@@ -2644,6 +2644,11 @@ Startup:
   built-in defaults for everything; an invalid or missing theme uses `omtheme`
   and keeps the rest. Fallback is always built-in defaults, never a cached
   configuration. Files stay unchanged.
+- The first window waits at most 3 seconds for the installed-font check. A check
+  that is still running, times out or can't run says nothing about the font, so
+  the whole configuration stays active and each Surface
+  [loads the font itself](#surface-startup-and-failure). The minimum window size
+  then uses the default cell estimate until the next reload.
 - The exact problem (with the path when relevant) goes to stderr and a
   persistent, non-blocking in-app notice that says which defaults are active.
   The same surface carries warnings for valid configurations, such as control
@@ -2674,7 +2679,7 @@ Live and restart-only settings:
   scrollback (including to zero) uses the selected Surface's in-memory behavior
   from [Terminal behavior](#terminal-behavior).
 - Invalid, missing, unreadable, unsupported or corrupt configured font input
-  rejects the whole reload.
+  rejects the whole reload. A font check that ends without an answer does not.
 - `font.family` and `font.lineHeight` are restart-only for existing Surfaces.
   New tabs and windows use the new values; a persistent notice names each
   deferred setting until every surviving Surface (including one still

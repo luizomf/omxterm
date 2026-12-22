@@ -846,7 +846,7 @@ describe("isolated User Configuration loading", () => {
     expect(await readFile(file)).toEqual(original);
   });
 
-  it("preserves the actionable diagnostic when the targeted AppKit query fails", async () => {
+  it("preserves the actionable diagnostic when the installed font is unusable", async () => {
     const { xdg, home } = await roots();
     const file = path.join(xdg, "omxterm", "config.json");
     await mkdir(path.dirname(file), { recursive: true });
@@ -859,7 +859,7 @@ describe("isolated User Configuration loading", () => {
       environment: { XDG_CONFIG_HOME: xdg },
       homeDirectory: home,
       getInstalledFontFamilyMetrics: vi.fn(async () => {
-        throw Object.assign(new Error("timed out"), { code: "ETIMEDOUT" });
+        throw new Error("corrupt format");
       }),
     });
 
@@ -869,7 +869,7 @@ describe("isolated User Configuration loading", () => {
       error: {
         configurationPath: file,
         location: "font.family",
-        reason: "installed font could not be validated: timed out",
+        reason: "installed font could not be validated: corrupt format",
       },
     });
     expect(await readFile(file)).toEqual(original);
