@@ -47,18 +47,27 @@ when the text or zoom changed while it was hidden, it rasterizes what the
 screen needs and drops the rest
 ([#1206](https://github.com/luizomf/omxterm/issues/1206)).
 
+**A released context goes to the pane being shown.** Past the budget, one pane
+releases exactly when another is shown. The canvas and its context move to that
+pane, with the shaders and buffers, instead of losing one and creating another
+([#1227](https://github.com/luizomf/omxterm/issues/1227)). The release wipes
+them first (textures, pixels, listeners, scroll host), and the move happens
+inside the call that released them: no spare context is kept, and one nobody
+takes is freed as before. A pane that is just opening still creates its own.
+
 **Loss stays fatal.** A context lost without the Surface asking is still a
 rendering failure. Listeners follow the live canvas, so a deliberate release
 is never reported as one.
 
 ## Tradeoffs
 
-- **Showing a released tab still rebuilds its context.** Per pane that is about
-  15 ms on the macOS test VM and 10 ms on an M4 Max, GPU work included, and it
-  adds up with the panes shown. Keeping the glyphs cut their share from about
-  1.7 to 0.7 ms per pane, roughly a tenth of a 4-pane switch. The largest part
-  is creating the context and compiling its shaders (6–7 ms on the VM);
-  [#1227](https://github.com/luizomf/omxterm/issues/1227) tracks reusing one.
+- **Showing a released tab still costs a refit, a glyph upload and a draw.** On
+  an M4 Max, switching between tabs of 12 and 8 panes takes about 21 ms, GPU work
+  included. It took 54 ms when each of the 8 restored panes created its context
+  and compiled its shaders.
+- **A moved canvas has to be left clean.** Losing the context used to do that for
+  free. Whatever a pane adds to its canvas or context from now on must go in the
+  release too; the context-release integration test compares listeners and pixels.
 - **Kept glyphs use memory.** A released pane holds the bitmaps it had while
   live: about 0.2 MB for one full screen at 13 px, more after drawing many
   different glyphs (an atlas stops at 2048×2048, or 4096×4096 for symbol fonts).

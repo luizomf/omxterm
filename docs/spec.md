@@ -454,8 +454,8 @@ are the job of a session manager such as tmux.
   limits. Chromium keeps at most 16 live WebGL contexts per window, so past 12
   live Surfaces, the hidden ones shown least recently give their GPU context
   back before another is created. Their core, scrollback, session and grid stay
-  as they are; showing one again creates a new context and draws it before the
-  first visible frame. Shown Surfaces always keep theirs
+  as they are; showing one again draws it before the first visible frame, on the
+  context another Surface just gave back or on a new one. Shown Surfaces always keep theirs
   ([ADR 0059](adr/0059-release-the-gpu-context-of-hidden-panes.md)).
 - An unchanged Surface stops requesting display frames. It draws at blink phases
   only while something on screen blinks (a blinking cursor, or SGR 5 text while

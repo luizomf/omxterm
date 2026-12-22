@@ -16,7 +16,7 @@ skipWithoutHostFixtureFonts();
 
 // Set to a file to also time tab switches (docs/dev/restty-development.md).
 const evidence = process.env.OMXTERM_CONTEXT_RELEASE_EVIDENCE;
-const uncached = process.env.OMXTERM_CONTEXT_RELEASE_VARIANT === "uncached";
+const created = process.env.OMXTERM_CONTEXT_RELEASE_VARIANT === "created";
 
 it("draws a released pane from its kept glyphs, with the pixels of a fresh one", async (testContext) => {
   const root = await mkdtemp(path.join(tmpdir(), "omxterm-context-release-"));
@@ -27,7 +27,7 @@ it("draws a released pane from its kept glyphs, with the pixels of a fresh one",
     timeout: 60_000,
     testContext,
     prepare: () =>
-      buildContextReleaseFixture(root, { runs: evidence ? 12 : 0, uncached }),
+      buildContextReleaseFixture(root, { runs: evidence ? 12 : 0, created }),
   });
   const line = run.stdout
     .split("\n")
@@ -49,5 +49,11 @@ it("draws a released pane from its kept glyphs, with the pixels of a fresh one",
   expect(result.newGlyphs.pixels).not.toEqual(result.kept.pixels);
   expect(result.zoomed.pixels).toEqual(result.zoomedCold.pixels);
   expect(result.zoomed.pixels).not.toEqual(result.newGlyphs.pixels);
-  if (!uncached) expect(result.kept.probe.rasterized).toBe(0);
+  expect(result.kept.probe.rasterized).toBe(0);
+  // Drawn on the canvas another pane released, the frame is the one a pane
+  // that never gave its context up draws.
+  if (!created) expect(result.kept.probe.handed).toBe(1);
+  expect(result.kept.pixels).toEqual(result.untouched);
+  expect(result.listeners.untouched).not.toEqual([]);
+  expect(result.listeners.handed).toEqual(result.listeners.untouched);
 }, 90_000);

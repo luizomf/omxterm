@@ -7,17 +7,26 @@
 // slack above the budget covers Surfaces still starting.
 export const LIVE_RENDERER_CONTEXTS = 12;
 
+// A context its Surface gave up, wiped. It still counts toward Chromium's cap
+// until another Surface draws on it or it is freed.
+export interface ReleasedRendererContext {
+  free(): void;
+}
+
 export interface RendererContextHolder {
   // Whether the Surface has a layout box; only Surfaces without one release.
   readonly shown: () => boolean;
-  // Gives the context back; false when it can't right now (still starting).
-  readonly release: () => boolean;
+  // Gives the context up; null when it can't right now (still starting).
+  readonly release: () => ReleasedRendererContext | null;
 }
 
 export interface RendererContextLease {
-  // Call before creating or restoring the context, and whenever the Surface is
-  // shown: it becomes the most recent and others release past the budget.
+  // Call before creating the context, and whenever the Surface is shown: it
+  // becomes the most recent and others release past the budget.
   use(): void;
+  // The same before restoring one, handing over a context released for it. The
+  // caller draws on it or frees it.
+  take(): ReleasedRendererContext | undefined;
   dispose(): void;
 }
 
@@ -31,23 +40,32 @@ export function createRendererContextBudget(
   // Live holders, least recently used first.
   const live: RendererContextHolder[] = [];
   const settle = () => {
+    const released: ReleasedRendererContext[] = [];
     for (const holder of [...live]) {
-      if (live.length <= limit) return;
-      if (holder.shown() || !holder.release()) continue;
+      if (live.length <= limit) break;
+      const context = holder.shown() ? null : holder.release();
+      if (!context) continue;
+      released.push(context);
       const index = live.indexOf(holder);
       if (index >= 0) live.splice(index, 1);
     }
+    return released;
   };
   return {
     acquire(holder: RendererContextHolder): RendererContextLease {
       let disposed = false;
       const lease = {
         use() {
-          if (disposed) return;
+          lease.take()?.free();
+        },
+        take() {
+          if (disposed) return undefined;
           const index = live.indexOf(holder);
           if (index >= 0) live.splice(index, 1);
           live.push(holder);
-          settle();
+          const [handed, ...rest] = settle();
+          for (const context of rest) context.free();
+          return handed;
         },
         dispose() {
           disposed = true;
