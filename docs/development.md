@@ -450,9 +450,11 @@ the original delivery are in
 
 Limits: variation between runs is shown, not bounded; a uniform per-tab leak
 isn't flagged; the idle window is about 12 s, so slower growth can hide; the
-workload is fixed; the idle probes read each Surface's geometry, which refits it
-and can add a little resize and draw work to the idle numbers
-([#850](https://github.com/luizomf/omxterm/issues/850)). Run it on a desktop you aren't using (a VM is safest): it
+workload is fixed; the idle probes export the visible grid's text, which costs a
+little renderer time (reported as `observerCostMs`) but never refits the Surface.
+The committed `linux-arm64` baseline predates that observer (its probes refitted
+the Surface), so it reports as not comparable until someone records a new one.
+Run it on a desktop you aren't using (a VM is safest): it
 opens, focuses and blurs real windows repeatedly.
 
 ## Packaging and verification

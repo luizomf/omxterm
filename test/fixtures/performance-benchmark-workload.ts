@@ -78,7 +78,8 @@ const MEASURED_CONSTANTS = {
 // latency) must invalidate a recorded baseline instead of silently
 // comparing new numbers against old semantics.
 export const MEASUREMENT_SEMANTICS = Object.freeze({
-  schema: 4,
+  schema: 5,
+  observer: "negotiated-grid-without-refit-and-whole-probe-cost",
   steady: "retained-floor-of-5-settled-samples-after-explicit-collection",
   peak: "observed-max-at-metric-sampling-cadence",
   idleGrowth: "endpoint-delta-over-the-sampled-window",

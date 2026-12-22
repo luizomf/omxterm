@@ -417,10 +417,10 @@ interface QuiescenceProbe {
 // surface's draw counter and its exported grid text. Window verification uses
 // two probes that bracket the interval being measured.
 async function probeActivity(): Promise<QuiescenceProbe> {
+  const started = performance.now();
   const snapshot = await surfaces();
   const visible = visibleFrame(snapshot);
   if (!visible) throw new Error("No visible Surface to verify quiescence");
-  const started = performance.now();
   const text = await benchmark<{ characters: number; hash: number }>(
     `textHash(${visible.tabIndex})`,
   );
