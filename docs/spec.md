@@ -1427,7 +1427,7 @@ startup, shell exit, tab close and renderer-loss cleanup.
 - A PTY starts only after the bundled Terminal Font Stack TTFs, the Ghostty core
   and a working WebGL2 backend are ready. It never depends on the installed
   fonts: when they take over 3 seconds or can't be loaded, the Surface opens
-  with the bundled ones. Fonts that arrive later are swapped in and refit the
+  with the bundled ones. Tabs waiting on the same lookup share those 3 seconds. Fonts that arrive later are swapped in and refit the
   same Surface and PTY. A failure shows a persistent, non-blocking notice with
   its cause, and the Surface keeps the bundled fonts; the next new tab asks
   again.

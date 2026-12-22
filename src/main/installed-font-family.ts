@@ -113,6 +113,14 @@ export const runFontMetricsCommand: FontMetricsCommand = async (
     ...(options?.environment
       ? { env: { ...process.env, ...options.environment } }
       : {}),
+  }).catch((cause: Error & { code?: unknown; killed?: boolean }) => {
+    // Node's message repeats the whole inline script; users see this one.
+    throw new Error(
+      cause.killed && cause.code === null
+        ? "Installed font lookup timed out"
+        : `Installed font lookup failed (${String(cause.code)})`,
+      { cause },
+    );
   });
 
 export async function installedFontFamilyMetrics(
