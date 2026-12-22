@@ -70,6 +70,26 @@ describe("Terminal Font data request lifetime", () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 
+  it("loads a queued family that a later reload brings back", async () => {
+    let family = "Family A";
+    let generation = 0;
+    const load = vi.fn(async () => ({ fallbacks: [] }));
+    const request = createFontDataRequest({
+      family: () => family,
+      generation: () => generation,
+      isDisposed: () => false,
+      load,
+      reject: vi.fn(),
+    });
+    const first = request(family);
+    family = "Family B";
+    generation += 1;
+    const queued = request(family);
+    generation += 2;
+    await expect(Promise.all([first, queued])).resolves.toHaveLength(2);
+    expect(load.mock.calls).toEqual([["Family A"], ["Family B"]]);
+  });
+
   it("completes a started read with its captured family after reload", async () => {
     let family = "Family A";
     let finish!: (value: { fallbacks: never[] }) => void;

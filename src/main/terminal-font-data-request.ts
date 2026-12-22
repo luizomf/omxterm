@@ -43,13 +43,10 @@ export function createFontDataRequest(options: {
     const promise = (async () => {
       try {
         // A new configuration waits for the previous bounded read, even when
-        // that read fails. Superseded generations never start another read.
+        // that read fails. A replaced family never starts another read.
         if (previous) await previous.catch(() => undefined);
-        if (
-          options.isDisposed() ||
-          options.family() !== family ||
-          options.generation() !== generation
-        )
+        // The family alone decides: after A, B, A a queued A is wanted again.
+        if (options.isDisposed() || options.family() !== family)
           throw new Error(FONT_REQUEST_SUPERSEDED);
         const loaded = await options.load(family);
         // A started read belongs to its existing consumers across reloads.
