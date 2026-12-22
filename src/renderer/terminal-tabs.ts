@@ -557,8 +557,8 @@ export function createTerminalTabs(
     onProgress: (pane, active) => attention.progress(pane, active),
     onAttention: (pane) => attention.progress(pane, false),
   });
-  // Every pane gets the window's marks from the start, wherever it opens.
   const mounts = new WeakMap<TerminalPane, Promise<void>>();
+  // Every pane gets the window's marks from the start, wherever it opens.
   const mountPane = (pane: TerminalPane) => {
     marks.attach(pane);
     const mounted = mountPaneSurface(pane);
