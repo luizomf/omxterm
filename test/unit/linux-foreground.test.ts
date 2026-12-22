@@ -97,7 +97,13 @@ it("keeps unavailable Linux native foreground reads Busy through the pinned publ
       .replaceAll(
         "_this.emit('exit', code, signal, execFailed)",
         "_this.emit('exit', code, signal)",
+      )
+      .replace(
+        /^ {8}var forkArgs = (\[.*\]);\n.*\n.*\n.*\n {8}var term = pty\.fork\.apply\(pty, forkArgs\);$/mu,
+        (_line, args: string) =>
+          `        var term = pty.fork(${args.slice(1, -1)});`,
       );
+    expect(previous).not.toContain("forkTakesPixels");
     const unavailable = () => undefined;
     const fallback = publicForeground(previous, "linux", unavailable);
     expect(fallback()).toBe("/bin/bash");
