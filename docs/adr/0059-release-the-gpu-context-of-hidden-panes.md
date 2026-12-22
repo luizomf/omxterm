@@ -43,7 +43,7 @@ refits and draws in the same task, before the frame is presented.
 The glyph bitmaps stay in memory, and a restore uploads them instead of
 rasterizing them again. An atlas holds every glyph its pane ever drew, so a
 restore keeps one only while at least half of it is on screen. Otherwise, or
-when the text, zoom or fonts changed while it was hidden, it rasterizes what the
+when the text or zoom changed while it was hidden, it rasterizes what the
 screen needs and drops the rest
 ([#1206](https://github.com/luizomf/omxterm/issues/1206)).
 
