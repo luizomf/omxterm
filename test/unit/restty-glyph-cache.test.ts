@@ -173,3 +173,24 @@ it("draws what changed while the context was released", () => {
   expect(zoomed.outlines).toBeGreaterThan(0);
   expect(zoomed.uploads).toHaveLength(1);
 });
+
+it("doesn't upload glyphs the screen mostly stopped using", () => {
+  const ascii = Array.from({ length: 90 }, (_, i) =>
+    String.fromCharCode(33 + i),
+  ).join("");
+  write(`\u001b[2J\u001b[H${ascii}`);
+  const [everything] = draw().uploads;
+  write("\u001b[2J\u001b[H$ ls");
+  // Live, the atlas keeps what it has.
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+
+  const restored = releaseAndRestore();
+  expect(restored.uploads).toHaveLength(1);
+  expect(restored.uploads[0]!.length).toBeLessThan(everything!.length);
+  expect(restored.outlines).toBeGreaterThan(0);
+  // From here the atlas is only what the screen shows, so it is kept.
+  expect(releaseAndRestore()).toEqual({
+    uploads: restored.uploads,
+    outlines: 0,
+  });
+});

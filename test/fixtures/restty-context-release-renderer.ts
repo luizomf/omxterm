@@ -206,11 +206,45 @@ async function behavior() {
   return { cold, kept, newGlyphs, newGlyphsCold, zoomed, zoomedCold };
 }
 
-async function timing(limit: number, counts: [number, number], runs: number) {
+const PROMPT = "\u001b[2J\u001b[3J\u001b[H~/src/\u4e2d $ ";
+// Pages of distinct ideographs, as reading CJK text for a while would draw.
+function* ideographs(pages: number) {
+  for (let page = 0; page < pages; page += 1) {
+    const first = 0x4e00 + page * 600;
+    yield `\u001b[2J\u001b[H${Array.from({ length: 600 }, (_, i) =>
+      String.fromCodePoint(first + i),
+    ).join("")}`;
+  }
+}
+
+// `history` is drawn page by page in each pane before it is cleared to a
+// prompt: glyphs a pane once drew but no longer shows.
+async function timing(
+  limit: number,
+  counts: [number, number],
+  runs: number,
+  history?: () => Iterable<string>,
+) {
   const budget = createRendererContextBudget(limit);
   const first = await openTab(budget, counts[0], true);
   const second = await openTab(budget, counts[1], false);
   await frame();
+  if (history) {
+    for (const [tab, other] of [
+      [first, second],
+      [second, first],
+    ] as const) {
+      show(other, tab);
+      for (const page of history()) {
+        for (const pane of tab.panes) pane.output(page);
+        await frame();
+      }
+      for (const pane of tab.panes) pane.output(PROMPT);
+      await frame();
+    }
+    show(second, first);
+    await frame();
+  }
   const restores: Restore[] = [];
   for (let run = -2; run < runs; run += 1) {
     const there = show(first, second);
@@ -237,6 +271,10 @@ globalThis.__contextRelease = async (runs) => {
     timings["4 panes"] = await timing(0, [4, 4], runs);
     // The app's own budget: 20 panes never fit, so each switch restores some.
     timings["12 + 8 panes"] = await timing(12, [12, 8], Math.ceil(runs / 2));
+    timings["screen cleared"] = await timing(0, [1, 1], runs, () => []);
+    timings["ideographs cleared"] = await timing(0, [1, 1], runs, () =>
+      ideographs(5),
+    );
   }
   return { ...checked, timings, failures };
 };

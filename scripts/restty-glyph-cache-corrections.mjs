@@ -1,7 +1,10 @@
 // A released pane keeps the glyph atlases it rasterized (#1206): only their
 // textures belong to the lost context. The next draw uploads the kept bitmaps
-// to the new context, and rasterizes only what changed while it was hidden
-// (new glyphs, zoom, fonts). Swapping backends still starts from nothing.
+// to the new context. An atlas holds every glyph its pane ever drew, so one the
+// screen mostly doesn't use costs more to upload than its few glyphs cost to
+// rasterize: then, or when glyphs, zoom or fonts changed while hidden, the
+// atlas is built again for the screen alone, as before. Swapping backends also
+// starts from nothing.
 export const glyphCacheCorrections = [
   {
     original: `  function replaceCanvas() {
@@ -46,6 +49,8 @@ export const glyphCacheCorrections = [
     };
   }`,
     corrected: `  const atlasPadding = isSymbol ? Math.max(constants.atlasPadding, constants.symbolAtlasPadding) : constants.atlasPadding;
+  if (!uploaded && entry.glyphIds.size > 2 * neededGlyphIds.size)
+    needsRebuild = true;
   if (!needsRebuild) {
     const kept = uploaded ? null : atlasBitmapToRGBA(entry.atlas);
     return {
@@ -56,6 +61,12 @@ export const glyphCacheCorrections = [
       preferNearest: Boolean(kept) && resolvePreferNearest({ fontIndex, isSymbol, atlasScale })
     };
   }`,
+  },
+  {
+    original: `  const union = new Set(entry.glyphIds);
+  for (const glyphId of neededGlyphIds)`,
+    corrected: `  const union = new Set(uploaded ? entry.glyphIds : []);
+  for (const glyphId of neededGlyphIds)`,
   },
   {
     original: `  const useHinting = hinting;

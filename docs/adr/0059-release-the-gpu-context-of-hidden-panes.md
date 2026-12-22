@@ -40,9 +40,11 @@ ResizeObserver that sees the layout box come back) restores the context,
 refits and draws in the same task, before the frame is presented.
 
 **A released pane keeps its glyphs.** Only the textures belong to the context.
-The glyph bitmaps stay in memory, so a restore uploads them instead of
-rasterizing them again, and rasterizes only when the text needs new glyphs or
-the zoom or fonts changed while it was hidden
+The glyph bitmaps stay in memory, and a restore uploads them instead of
+rasterizing them again. An atlas holds every glyph its pane ever drew, so a
+restore keeps one only while at least half of it is on screen. Otherwise, or
+when the text, zoom or fonts changed while it was hidden, it rasterizes what the
+screen needs and drops the rest
 ([#1206](https://github.com/luizomf/omxterm/issues/1206)).
 
 **Loss stays fatal.** A context lost without the Surface asking is still a
@@ -57,9 +59,10 @@ is never reported as one.
   1.7 to 0.7 ms per pane, roughly a tenth of a 4-pane switch. The largest part
   is creating the context and compiling its shaders (6–7 ms on the VM);
   [#1227](https://github.com/luizomf/omxterm/issues/1227) tracks reusing one.
-- **Kept glyphs use memory.** A released pane holds the bitmaps a live one
-  already did: about 0.2 MB for a screen of ASCII, bold, symbols and an emoji at
-  13 px.
+- **Kept glyphs use memory.** A released pane holds the bitmaps it had while
+  live: about 0.2 MB for one full screen at 13 px, more after drawing many
+  different glyphs (an atlas stops at 2048×2048 per font). The next restore drops
+  what the screen no longer uses.
 - **The canvas element changes.** Restty's native scroll host wraps the new
   canvas again, the pane focus target follows it (a second, checksum-guarded
   correction), and the Surface moves its link and loss listeners to it.
