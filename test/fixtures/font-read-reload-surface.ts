@@ -22,18 +22,7 @@ export const mountResttyTerminalSurface: typeof mountReal = async (
     { once: true },
   );
   try {
-    const surface = await mountReal(container, adapter, {
-      ...options,
-      ...(options?.acquireFontInputs
-        ? {
-            acquireFontInputs: async (...args) => {
-              const lease = await options.acquireFontInputs!(...args);
-              record.fontName = lease.fonts[0]?.name;
-              return lease;
-            },
-          }
-        : {}),
-    });
+    const surface = await mountReal(container, adapter, options);
     record.status = "mounted";
     return surface;
   } catch (error) {
