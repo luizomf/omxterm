@@ -27,6 +27,7 @@ const harness = vi.hoisted(() => {
     readonly focus = vi.fn();
     readonly sendInput = vi.fn();
     readonly setFontSize = vi.fn();
+    readonly setFonts = vi.fn(async (_fonts: readonly unknown[]) => {});
     readonly setLigatures = vi.fn();
     readonly setOptionKeyMode = vi.fn();
     readonly setScrollbackLines = vi.fn();
@@ -137,6 +138,7 @@ const harness = vi.hoisted(() => {
           encodeKeyPress: this.encodeKeyPress,
           isAltScreen: this.isAltScreen,
           setFontSize: this.setFontSize,
+          setFonts: this.setFonts,
           setLigatures: this.setLigatures,
           setOptionKeyMode: this.setOptionKeyMode,
           setScrollbackLines: this.setScrollbackLines,

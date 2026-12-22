@@ -123,6 +123,9 @@ export interface TerminalSurfaceConfiguration {
 
 export interface TerminalFontInputLease {
   readonly fonts: readonly TerminalFontInput[];
+  // Better fonts still loading when the Surface had to open; undefined when
+  // they can't be loaded. The Surface swaps them in live.
+  readonly settled?: Promise<readonly TerminalFontInput[] | undefined>;
   release(): void;
 }
 

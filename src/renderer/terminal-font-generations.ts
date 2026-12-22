@@ -4,8 +4,17 @@ import {
   type TerminalFontInput,
 } from "../terminal-surface/terminal-font-stack";
 
+// Installed fonts usually answer well within this. Past it a tab opens with the
+// bundled ones instead of waiting for a slow machine (#1243).
+const FONT_GRACE_MS = 3_000;
+
 export interface TerminalFontGenerationLease {
   readonly fonts: readonly TerminalFontInput[];
+  /**
+   * Present when |fonts| are only the bundled ones: the generation's own fonts
+   * once they load, or undefined when they can't. Never rejects.
+   */
+  readonly settled?: Promise<readonly TerminalFontInput[] | undefined>;
   release(): void;
 }
 
@@ -101,20 +110,35 @@ export function createTerminalFontGenerationOwner(
     };
 
     const pendingCancellation = cancellation([abortSignal, disposal.signal]);
+    let graceTimer: ReturnType<typeof setTimeout> | undefined;
     try {
+      const loading = load(generation);
       const fonts = await Promise.race([
-        load(generation),
+        loading.catch(() => undefined),
+        new Promise<undefined>((resolve) => {
+          graceTimer = setTimeout(resolve, FONT_GRACE_MS, undefined);
+        }),
         pendingCancellation.promise,
       ]);
       if (disposed || abortSignal?.aborted) {
         release();
         throw new Error("Terminal Font generation acquisition was cancelled");
       }
-      return { fonts, release };
+      if (fonts) return { fonts, release };
+      const settled = loading
+        .catch(() =>
+          // One more try: a listing that timed out once often answers next time.
+          disposed || referenceReleased || generation.retired
+            ? undefined
+            : load(generation),
+        )
+        .catch(() => undefined);
+      return { fonts: terminalFontInputs({ fallbacks: [] }), settled, release };
     } catch (error) {
       release();
       throw error;
     } finally {
+      clearTimeout(graceTimer);
       pendingCancellation.dispose();
     }
   };

@@ -288,6 +288,23 @@ export async function mountResttyTerminalSurface(
     // The canvas is blank: draw it before this frame is presented.
     if (restoring) current.runtime.render.refresh();
   };
+  const adoptSettledFonts = async (
+    current: PatchedResttyPane,
+    { fonts: opened, settled }: TerminalFontInputLease,
+  ) => {
+    const fonts = await settled;
+    if (!fonts || isInactive()) return;
+    const { terminal } = current.runtime;
+    try {
+      await terminal.setFonts([...fonts]);
+      container.dataset.resttyFont =
+        initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
+    } catch {
+      // Restty dropped the old faces first: put back the ones that worked.
+      if (!isInactive()) await terminal.setFonts([...opened]);
+    }
+    if (!isInactive()) refit();
+  };
   const geometry = createSurfaceGeometry(container, isSurfaceVisible, refit);
   const applyConfiguration = (configuration: TerminalSurfaceConfiguration) => {
     const nextBaseline = resolveFontSize(configuration.appearance.fontSize);
@@ -417,13 +434,17 @@ export async function mountResttyTerminalSurface(
     showRefit = refitWhenShown(container, refit);
     container.dataset.resttyBackend = "webgl2";
     container.dataset.resttyFont =
-      initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
+      (fontLease.settled ? undefined : initialFamily) ??
+      DEFAULT_TERMINAL_FONT_FAMILY;
     container.addEventListener("contextmenu", contextMenu.handle);
     // Ready now: Surfaces that were still starting may release.
     lease?.use();
 
     // Allow parser replies before startup output can replay synchronously.
     ready = true;
+    void adoptSettledFonts(pane, fontLease).catch((cause: unknown) =>
+      fail({ kind: "initialization", detail: String(cause) }),
+    );
     await start({
       onOutput(data) {
         if (!isInactive() && !ended) {
