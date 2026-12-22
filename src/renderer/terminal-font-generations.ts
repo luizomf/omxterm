@@ -32,6 +32,8 @@ interface FontGeneration {
   retired: boolean;
   references: number;
   attempt: Promise<readonly TerminalFontInput[]> | undefined;
+  // When the attempt's grace period ends; every tab waiting on it shares it.
+  graceEnds: number;
   fonts: readonly TerminalFontInput[] | undefined;
 }
 
@@ -85,6 +87,7 @@ export function createTerminalFontGenerationOwner(
       throw error;
     });
     generation.attempt = published;
+    generation.graceEnds = performance.now() + FONT_GRACE_MS;
     return published;
   };
 
@@ -113,12 +116,14 @@ export function createTerminalFontGenerationOwner(
     let graceTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const loading = load(generation);
-      // The Surface reads the failure from `settled`, unless it is gone by then.
-      loading.catch(() => {});
       const fonts = await Promise.race([
         loading.catch(() => undefined),
         new Promise<undefined>((resolve) => {
-          graceTimer = setTimeout(resolve, FONT_GRACE_MS, undefined);
+          graceTimer = setTimeout(
+            resolve,
+            Math.max(0, generation.graceEnds - performance.now()),
+            undefined,
+          );
         }),
         pendingCancellation.promise,
       ]);
@@ -168,6 +173,7 @@ function createGeneration(family: string | undefined): FontGeneration {
     retired: false,
     references: 0,
     attempt: undefined,
+    graceEnds: 0,
     fonts: undefined,
   };
 }

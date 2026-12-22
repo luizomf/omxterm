@@ -21,6 +21,10 @@ describe("renderer Terminal Font generations", () => {
 
     const lease = await acquired;
     expect(lease.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
+    // A tab opened during the same listing doesn't wait all over again.
+    const second = owner.acquire("Slow");
+    await vi.advanceTimersByTimeAsync(0);
+    expect((await second).settled).toBeDefined();
     answer.resolve({
       configured: { family: "Slow", data: new Uint8Array([7]) },
       fallbacks: [],
