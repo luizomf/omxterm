@@ -22,7 +22,7 @@ import {
   MIN_TERMINAL_PADDING,
   MIN_TERMINAL_FONT_SIZE,
 } from "../shared/user-configuration";
-import { answeredFontCheck } from "./answered-font-check";
+import { answeredFontCheck, type FontCheckAnswer } from "./answered-font-check";
 import type { InstalledFontFamilyMetrics } from "./installed-font-family";
 import { isTerminalFontFamily } from "../shared/terminal-font-data";
 import { DEFAULT_TERMINAL_THEME } from "../shared/terminal-theme";
@@ -259,8 +259,7 @@ export async function loadUserConfiguration(
     }
   }
   if (preliminary.fontFamily !== undefined) {
-    let configuredFontMetrics:
-      InstalledFontFamilyMetrics | "unanswered" | undefined;
+    let configuredFontMetrics: FontCheckAnswer;
     try {
       configuredFontMetrics = await answeredFontCheck(
         options.getInstalledFontFamilyMetrics(

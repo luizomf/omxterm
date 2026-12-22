@@ -1,10 +1,16 @@
-import { InstalledFontLookupError } from "./installed-font-family";
+import {
+  InstalledFontLookupError,
+  type InstalledFontFamilyMetrics,
+} from "./installed-font-family";
+
+export type FontCheckAnswer =
+  InstalledFontFamilyMetrics | "unanswered" | undefined;
 
 /** Settles as "unanswered" when the lookup fails to run or outlasts `graceMs`. */
-export async function answeredFontCheck<Answer>(
-  check: Promise<Answer>,
+export async function answeredFontCheck(
+  check: Promise<InstalledFontFamilyMetrics | undefined>,
   graceMs: number | undefined,
-): Promise<Answer | "unanswered"> {
+): Promise<FontCheckAnswer> {
   const answer = check.catch((cause: unknown) => {
     if (cause instanceof InstalledFontLookupError) return "unanswered" as const;
     throw cause;
