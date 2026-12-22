@@ -14,8 +14,9 @@ other validated preferences. The persistent non-blocking error surface reports
 the problem. This is not a guessed repair or persisted last-good cache.
 
 Only an answer rejects a font. An operating-system lookup that is slow, times out
-or can't run leaves the document valid: startup, reload and Settings keep it, and
-each Surface reports a font it can't load. A slow machine must not cost the user
+or can't run leaves the document valid: startup and reload keep it, and each
+Surface reports a font it can't load. Settings still saves other fields then, but
+refuses to write a font family nobody could check. A slow machine must not cost the user
 their theme and shortcuts.
 
 Manual User Configuration Reload reuses complete startup validation and

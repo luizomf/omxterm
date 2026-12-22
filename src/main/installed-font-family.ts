@@ -524,6 +524,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isPositiveFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
-function invalidFontResult(): Error {
-  return new Error("Installed font family lookup returned invalid data");
+function invalidFontResult(): InstalledFontLookupError {
+  return new InstalledFontLookupError(
+    "Installed font family lookup returned invalid data",
+  );
 }
