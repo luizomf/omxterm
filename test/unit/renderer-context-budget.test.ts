@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { createRendererContextBudget } from "../../src/terminal-surface/renderer-context-budget";
 
-function holder(name: string, released: string[]) {
+function holder(name: string, released: string[], freed: string[] = []) {
   const state = { shown: false, canRelease: true };
   return {
     state,
     holder: {
       shown: () => state.shown,
       release: () => {
-        if (!state.canRelease) return false;
+        if (!state.canRelease) return null;
         released.push(name);
-        return true;
+        return { free: () => freed.push(name) };
       },
     },
   };
 }
+
+type Holder = ReturnType<typeof holder>;
 
 describe("renderer context budget", () => {
   it("releases the hidden holders shown least recently once past the limit", () => {
@@ -74,5 +76,43 @@ describe("renderer context budget", () => {
     b.state.shown = true;
     leaseB.use();
     expect(released).toEqual(["b", "c"]);
+  });
+
+  it("hands one released context to the holder restoring and frees the others", () => {
+    const released: string[] = [];
+    const freed: string[] = [];
+    const budget = createRendererContextBudget(3);
+    const [a, b, c, d] = ["a", "b", "c", "d"].map((name) =>
+      holder(name, released, freed),
+    ) as [Holder, Holder, Holder, Holder];
+    const leaseA = budget.acquire(a.holder);
+    // Within the budget nothing is released, so there is nothing to hand over.
+    expect(leaseA.take()).toBeUndefined();
+    budget.acquire(b.holder);
+    budget.acquire(c.holder);
+    // A new Surface creates its own context, so the released one is freed.
+    budget.acquire(d.holder);
+    expect(released).toEqual(["a"]);
+    expect(freed).toEqual(["a"]);
+
+    a.state.shown = true;
+    const handed = leaseA.take();
+    expect(released).toEqual(["a", "b"]);
+    expect(freed).toEqual(["a"]);
+    handed?.free();
+    expect(freed).toEqual(["a", "b"]);
+
+    // Two were still starting: only one goes to the Surface being restored.
+    const small = createRendererContextBudget(1);
+    const late = [holder("x", released, freed), holder("y", released, freed)];
+    const shown = holder("z", released, freed);
+    for (const { state } of late) state.canRelease = false;
+    for (const { holder } of late) small.acquire(holder);
+    shown.state.shown = true;
+    const leaseShown = small.acquire(shown.holder);
+    for (const { state } of late) state.canRelease = true;
+    expect(leaseShown.take()).toBeDefined();
+    expect(released.slice(2)).toEqual(["x", "y"]);
+    expect(freed.slice(2)).toEqual(["y"]);
   });
 });

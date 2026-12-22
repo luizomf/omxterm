@@ -4,9 +4,15 @@ import type {
   PatchedResttyConfig,
   PatchedResttyPane,
 } from "../../src/terminal-surface/restty-runtime-contract";
+import type { ReleasedRendererContext } from "../../src/terminal-surface/renderer-context-budget";
 
 const harness = vi.hoisted(() => {
   const instances: FakeRestty[] = [];
+  // The canvas each released context moves with.
+  const releasedCanvases = new WeakMap<
+    ReleasedRendererContext,
+    HTMLCanvasElement
+  >();
   let initError: Error | undefined;
   let initGate: Promise<void> | undefined;
   // Like Restty, connecting reports a grid it already measured. Without
@@ -63,15 +69,23 @@ const harness = vi.hoisted(() => {
           refresh: vi.fn(),
           release: vi.fn(() => {
             if (this.state !== "ready" || this.backend !== "webgl2")
-              return false;
+              return null;
+            const released = this.canvas;
             const fresh = document.createElement("canvas");
             this.canvas.replaceWith(fresh);
             this.canvas = fresh;
             this.backend = "none";
-            return true;
+            const context = { free: vi.fn() };
+            releasedCanvases.set(context, released);
+            return context;
           }),
-          restore: vi.fn(() => {
+          restore: vi.fn((handed?: ReleasedRendererContext) => {
             if (this.state !== "ready") return false;
+            const moved = handed && releasedCanvases.get(handed);
+            if (moved) {
+              this.canvas.replaceWith(moved);
+              this.canvas = moved;
+            }
             this.backend = "webgl2";
             return true;
           }),

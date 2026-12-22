@@ -233,6 +233,15 @@ guards that headless through the prepared runtime, and
 `test/integration/restty-context-release.test.ts` compares the pixels with a pane
 that never drew before.
 
+Creating a context and compiling its shaders is most of a restore, so
+`gpuHandoverCorrections` (`scripts/restty-gpu-handover-corrections.mjs`) lets the
+pane being shown take over the canvas and context the budget just released for it:
+`release()` returns them wiped (textures deleted, canvas cleared, inline style
+dropped on reuse) and `restore(handed)` draws on them. Whoever holds a released
+context passes it on in the same call or frees it, so none is ever kept spare. The
+integration test above also checks that a moved canvas has only its new pane's
+listeners and draws the pixels of a pane that never gave its context up.
+
 ### Idle rendering
 
 The pinned loop requested a display frame on every vsync, even for an unchanged
@@ -335,7 +344,7 @@ These opt-in diagnostic runs inspect specific rendering and memory boundaries in
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hidden Surface rendering | `OMXTERM_HIDDEN_EVIDENCE="$PWD/.scratch/hidden-rendering.json" npx vitest run test/integration/restty-scrollback-rendering.test.ts`                                                                             |
 | WebGL depth attachment   | `OMXTERM_DEPTH_VARIANT=disabled OMXTERM_DEPTH_EVIDENCE="$PWD/.scratch/depth-disabled.json" npx vitest run test/integration/restty-scrollback-rendering.test.ts` (compare with `OMXTERM_DEPTH_VARIANT=original`) |
-| Showing a released pane  | `OMXTERM_CONTEXT_RELEASE_EVIDENCE="$PWD/.scratch/context-release.json" npx vitest run test/integration/restty-context-release.test.ts` (compare with `OMXTERM_CONTEXT_RELEASE_VARIANT=uncached`)                |
+| Showing a released pane  | `OMXTERM_CONTEXT_RELEASE_EVIDENCE="$PWD/.scratch/context-release.json" npx vitest run test/integration/restty-context-release.test.ts` (compare with `OMXTERM_CONTEXT_RELEASE_VARIANT=created`)                 |
 
 ## Pinned inputs and WASM core rebuild
 
@@ -353,7 +362,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `fdbcb6aeaad73e39b30a3914d22430cae8eb688fd2b595fd9e3e09efe005ed0a` |
+| Restty JavaScript runtime | `cc81c8efa0541146a54ce3a1c6f2d9d200975a02408e1da3742316f2ea450ad8` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

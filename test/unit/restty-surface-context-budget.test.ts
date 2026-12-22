@@ -37,6 +37,10 @@ describe("Restty Surface GPU context budget", () => {
     );
     const a = harness.instances[0]!;
     const releasedCanvas = a.canvas;
+    const contextOf = (restty: typeof a) => {
+      const [result] = restty.pane.runtime.render.release.mock.results;
+      return result!.value as { readonly free: ReturnType<typeof vi.fn> };
+    };
 
     // A second Surface needs a context: the hidden first one gives its back.
     await mountResttyTerminalSurface(
@@ -48,7 +52,9 @@ describe("Restty Surface GPU context budget", () => {
     expect(a.pane.runtime.render.release).toHaveBeenCalledOnce();
     expect(b.pane.runtime.render.release).not.toHaveBeenCalled();
     expect(a.canvas).not.toBe(releasedCanvas);
-    // The deliberate loss arrives later on the old canvas; nothing fails.
+    // b creates its own context, so a's is freed; that deliberate loss arrives
+    // later on the old canvas and nothing fails.
+    expect(contextOf(a).free).toHaveBeenCalledOnce();
     releasedCanvas.dispatchEvent(
       new Event("webglcontextlost", { cancelable: true }),
     );
@@ -56,15 +62,19 @@ describe("Restty Surface GPU context budget", () => {
     expect(first.adapter.close).not.toHaveBeenCalled();
     expect(a.destroy).not.toHaveBeenCalled();
 
-    // Shown again: a new context, drawn in the same task; b, hidden, releases.
+    // Shown again: b, hidden, hands its canvas over, drawn in the same task.
     shownBox.width = 100;
     a.pane.runtime.render.refresh.mockClear();
+    const handedCanvas = b.canvas;
     surface.focus();
     expect(a.pane.runtime.render.restore).toHaveBeenCalledOnce();
     expect(a.pane.runtime.render.refresh).toHaveBeenCalled();
     expect(b.pane.runtime.render.release).toHaveBeenCalledOnce();
+    expect(a.pane.runtime.render.restore).toHaveBeenCalledWith(contextOf(b));
+    expect(contextOf(b).free).not.toHaveBeenCalled();
+    expect(a.canvas).toBe(handedCanvas);
 
-    // A real loss on the restored canvas still fails only this Surface.
+    // A real loss on the handed canvas fails only the Surface drawing on it.
     a.canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
     expect(onFatalError).toHaveBeenCalledExactlyOnceWith({
       kind: "backend-loss",

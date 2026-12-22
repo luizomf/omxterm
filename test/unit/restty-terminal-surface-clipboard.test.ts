@@ -38,7 +38,7 @@ const harness = vi.hoisted(() => {
         render: {
           getBackend: () => "webgl2",
           refresh: vi.fn(),
-          release: () => false,
+          release: () => null,
           restore: () => true,
         },
         io: {

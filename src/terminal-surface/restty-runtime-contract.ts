@@ -6,6 +6,7 @@ import {
 } from "restty";
 import type { ResttyRuntime as UpstreamRuntime } from "restty/internal/runtime";
 import type { OptionKeyMode } from "../shared/user-configuration";
+import type { ReleasedRendererContext } from "./renderer-context-budget";
 import type { TerminalKeyPress } from "./terminal-surface";
 import type { ResttyVisibleLinkInteraction } from "./restty-visible-links";
 import type { VisibleLinkMatch } from "./visible-links";
@@ -18,11 +19,12 @@ export type PatchedResttyRuntime = {
   readonly render: {
     getBackend(): string | null;
     refresh(): void;
-    // Gives a ready pane's WebGL context back and swaps in a blank canvas; the
-    // core keeps its state. False when there is no context to give back.
-    release(): boolean;
-    // A new context on the current canvas; false when none can be created.
-    restore(): boolean;
+    // Gives up a ready pane's canvas and WebGL context, wiped, and swaps in a
+    // blank canvas; the core keeps its state. Null when there is none to give.
+    release(): ReleasedRendererContext | null;
+    // Draws on the context another pane released (the canvas moves here), or on
+    // a new one without it; false when none can be created.
+    restore(handed?: ReleasedRendererContext): boolean;
   };
   readonly io: Pick<UpstreamRuntime["io"], "connectPty">;
   readonly interaction: Pick<

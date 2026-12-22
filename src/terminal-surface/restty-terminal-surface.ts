@@ -6,7 +6,10 @@ import {
   type PatchedResttyTerminalConfig,
 } from "./restty-runtime-contract";
 import { createSurfaceGeometry } from "./surface-geometry";
-import type { RendererContextLease } from "./renderer-context-budget";
+import type {
+  ReleasedRendererContext,
+  RendererContextLease,
+} from "./renderer-context-budget";
 import type { TerminalSize } from "../shared/terminal-contract";
 import {
   createSemanticInputDelivery,
@@ -235,27 +238,38 @@ export async function mountResttyTerminalSurface(
         options.linkHoverAvailability,
       );
   };
-  // Only a hidden, drawing Surface gives its context back; the core keeps
-  // every cell, and showing it draws again on a fresh canvas.
+  // Only a hidden, drawing Surface gives its context up; the core keeps every
+  // cell, and showing it draws again on another canvas.
   const releaseContext = () => {
-    if (!canvas || isInactive()) return false;
+    if (!canvas || isInactive()) return null;
+    let context: ReleasedRendererContext | null | undefined;
     try {
-      if (!pane?.runtime.render.release()) return false;
+      context = pane?.runtime.render.release();
     } catch {
       // A half-swapped renderer can't draw again: end only this Surface.
       fail({ kind: "backend-loss" });
-      return false;
+      return null;
     }
+    if (!context) return null;
+    // The canvas may move to another Surface, which then answers for it.
+    canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas = undefined;
     released = true;
     showRefit?.rearm();
     visibleLinkController?.dispose();
     visibleLinkController = undefined;
-    return true;
+    return context;
   };
   const restoreContext = (current: PatchedResttyPane) => {
-    lease?.use();
-    if (!current.runtime.render.restore()) {
+    const handed = lease?.take();
+    let restored = false;
+    try {
+      restored = current.runtime.render.restore(handed);
+    } catch {
+      // Half-swapped, as above.
+    }
+    if (!restored) {
+      handed?.free();
       fail({ kind: "backend-loss" });
       return false;
     }
@@ -271,7 +285,7 @@ export async function mountResttyTerminalSurface(
     if (!restoring && !released && shown()) lease?.use();
     visibleLinkController?.invalidate();
     current.runtime.interaction.updateSize(true);
-    // The fresh canvas is blank: draw it before this frame is presented.
+    // The canvas is blank: draw it before this frame is presented.
     if (restoring) current.runtime.render.refresh();
   };
   const geometry = createSurfaceGeometry(container, isSurfaceVisible, refit);

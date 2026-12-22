@@ -24,6 +24,12 @@ interface Restore {
   readonly pixels: readonly string[];
 }
 export interface ContextReleaseResult {
+  // The same content in a pane that always kept its first context.
+  readonly untouched: readonly string[];
+  readonly listeners: {
+    readonly untouched: readonly string[];
+    readonly handed: readonly string[];
+  };
   readonly cold: Restore;
   readonly kept: Restore;
   readonly newGlyphs: Restore;
@@ -36,6 +42,44 @@ export interface ContextReleaseResult {
 
 const root = document.querySelector<HTMLElement>("#terminal-tabs")!;
 const failures: string[] = [];
+
+// The listeners on each canvas: one that moved between panes must have only
+// those of the pane it is in.
+const canvasListeners = new WeakMap<EventTarget, Map<string, Set<unknown>>>();
+const listenersOf = (target: EventTarget, type: string, options: unknown) => {
+  const capture =
+    typeof options === "object"
+      ? Boolean((options as AddEventListenerOptions | null)?.capture)
+      : Boolean(options);
+  const all = canvasListeners.get(target) ?? new Map<string, Set<unknown>>();
+  canvasListeners.set(target, all);
+  const key = `${type}${capture ? " (capture)" : ""}`;
+  const listeners = all.get(key) ?? new Set<unknown>();
+  all.set(key, listeners);
+  return listeners;
+};
+const { addEventListener, removeEventListener } = EventTarget.prototype;
+HTMLCanvasElement.prototype.addEventListener = function (
+  this: HTMLCanvasElement,
+  ...args: Parameters<EventTarget["addEventListener"]>
+) {
+  listenersOf(this, args[0], args[2]).add(args[1]);
+  addEventListener.apply(this, args);
+};
+HTMLCanvasElement.prototype.removeEventListener = function (
+  this: HTMLCanvasElement,
+  ...args: Parameters<EventTarget["removeEventListener"]>
+) {
+  listenersOf(this, args[0], args[2]).delete(args[1]);
+  removeEventListener.apply(this, args);
+};
+function listeners({ panes }: Tab): string[] {
+  const canvas = panes[0]!.container.querySelector("canvas")!;
+  return [...(canvasListeners.get(canvas) ?? [])]
+    .filter(([, { size }]) => size > 0)
+    .map(([type, { size }]) => `${type}: ${size}`)
+    .toSorted();
+}
 const frame = () =>
   new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -198,12 +242,27 @@ async function behavior() {
   tab.panes[0]!.surface.zoom("in");
   const zoomed = await visit(tab);
   const zoomedCold = await visit(zoomReference);
-  const tabs = [other, tab, reference, later, zoomReference];
+  // Mounted hidden like the others, for the same size, but within its budget.
+  const first = await openTab(createRendererContextBudget(), 1, false);
+  show(other, first);
+  await frame();
+  const { pixels: untouched } = show(other, first);
+  const listening = { untouched: listeners(first), handed: listeners(other) };
+  const tabs = [other, tab, reference, later, zoomReference, first];
   for (const { panes, element } of tabs) {
     for (const pane of panes) pane.surface.dispose();
     element.remove();
   }
-  return { cold, kept, newGlyphs, newGlyphsCold, zoomed, zoomedCold };
+  return {
+    untouched,
+    listeners: listening,
+    cold,
+    kept,
+    newGlyphs,
+    newGlyphsCold,
+    zoomed,
+    zoomedCold,
+  };
 }
 
 const PROMPT = "\u001b[2J\u001b[3J\u001b[H~/src/\u4e2d $ ";

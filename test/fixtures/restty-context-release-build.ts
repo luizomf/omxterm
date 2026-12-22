@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
 import { applyChromiumGpuPolicy } from "../../src/main/chromium-gpu-policy";
 import { installedFallbackFontData } from "../../src/main/installed-font-family";
-import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-corrections.mjs";
 import { prepareFixture } from "./prepare-fixture";
 
 const projectRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -25,11 +24,13 @@ export interface ContextReleaseProbe {
   uploads: number;
   // Bytes of the atlases uploaded, as the runtime keeps them in memory.
   atlasBytes: number;
+  // Contexts taken over from the pane that released them.
+  handed: number;
 }
 
 // Counts work inside the prepared runtime. Exact seams fail on a changed one.
-// "uncached" undoes the glyph cache in this build only, to measure against it.
-function probe(uncached: boolean): Plugin {
+// "created" makes every restore create its context, to measure against it.
+function probe(created: boolean): Plugin {
   return {
     name: "restty-context-release-probe",
     setup(api) {
@@ -40,9 +41,13 @@ function probe(uncached: boolean): Plugin {
             throw new Error(`Context release probe seam drift: ${needle}`);
           contents = contents.replace(needle, () => replacement);
         };
-        if (uncached)
-          for (const { original, corrected } of glyphCacheCorrections)
-            replace(corrected, original);
+        replace(
+          "    const usable = handed && !handed.state.gl.isContextLost();",
+          created
+            ? "    handed?.free();\n    const usable = false;"
+            : `    const usable = handed && !handed.state.gl.isContextLost();
+    if (usable) contextReleaseProbe.handed += 1;`,
+        );
         const timed = (declaration: string, name: string, key: string) =>
           replace(
             declaration,
@@ -82,7 +87,7 @@ ${declaration.replace(name, `${name}Probed`)}`,
 
 export async function buildContextReleaseFixture(
   root: string,
-  options: { readonly runs: number; readonly uncached: boolean },
+  options: { readonly runs: number; readonly created: boolean },
 ): Promise<void> {
   return prepareFixture(root, async (start) => {
     const imports: string[] = [];
@@ -99,7 +104,7 @@ export async function buildContextReleaseFixture(
       injected,
       `${imports.join("\n")}
 export const contextReleaseFallbacks = [${entries.join(",")}];
-export const contextReleaseProbe = { context: 0, shaders: 0, wait: 0, atlas: 0, rasterized: 0, uploads: 0, atlasBytes: 0 };`,
+export const contextReleaseProbe = { context: 0, shaders: 0, wait: 0, atlas: 0, rasterized: 0, uploads: 0, atlasBytes: 0, handed: 0 };`,
     );
     void start(() => mkdir(path.join(root, "home"), { recursive: true }));
     void start(() =>
@@ -108,7 +113,7 @@ export const contextReleaseProbe = { context: 0, shaders: 0, wait: 0, atlas: 0, 
         bundle: true,
         entryPoints: ["test/fixtures/restty-context-release-renderer.ts"],
         inject: [injected],
-        plugins: [probe(options.uncached)],
+        plugins: [probe(options.created)],
         format: "iife",
         loader: { ".ttf": "binary" },
         logLevel: "silent",

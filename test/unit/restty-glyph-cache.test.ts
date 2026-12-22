@@ -12,10 +12,20 @@ type Runtime = PatchedResttyPane["runtime"] & {
 
 // A WebGL2 context that accepts everything and keeps the atlases uploaded.
 function fakeContext(uploads: Uint8Array[]) {
+  const textures = new Set<object>();
   const answers: Record<string, unknown> = {
     getShaderParameter: () => true,
     getProgramParameter: () => true,
-    getExtension: () => ({ loseContext() {} }),
+    getExtension: () => ({ loseContext: () => (lost += 1) }),
+    isContextLost: () => false,
+    createProgram: () => ((programs += 1), {}),
+    createTexture: () => {
+      const texture = {};
+      textures.add(texture);
+      return texture;
+    },
+    deleteTexture: (texture: object) => textures.delete(texture),
+    liveTextures: () => textures.size,
     texImage2D: (...args: unknown[]) => {
       const pixels = args.at(-1);
       if (pixels instanceof Uint8Array) uploads.push(pixels.slice());
@@ -37,12 +47,16 @@ const bytes = readFileSync(
 );
 let uploads: Uint8Array[];
 let outlines: number;
+let programs: number;
+let lost: number;
 let runtime: Runtime;
 let write: (text: string) => void;
 
 beforeEach(async () => {
   uploads = [];
   outlines = 0;
+  programs = 0;
+  lost = 0;
   vi.stubGlobal("requestAnimationFrame", () => 1);
   vi.stubGlobal("cancelAnimationFrame", () => undefined);
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
@@ -131,7 +145,9 @@ function draw() {
   return { uploads: [...uploads], outlines };
 }
 function releaseAndRestore(whileReleased?: () => void) {
-  expect(runtime.render.release()).toBe(true);
+  const released = runtime.render.release();
+  expect(released).not.toBeNull();
+  released!.free();
   whileReleased?.();
   expect(runtime.render.restore()).toBe(true);
   return draw();
@@ -156,6 +172,44 @@ it("uploads the kept glyphs to the new context without rasterizing them again", 
     expect(restored.outlines).toBe(0);
     expect(restored.uploads).toEqual(first.uploads);
   }
+});
+
+it("draws on a handed-over canvas without another context, cleaned of its last pane", () => {
+  const first = releaseAndRestore();
+  const handed = runtime.render.release() as unknown as {
+    canvas: HTMLCanvasElement;
+    state: { gl: { liveTextures(): number } };
+    free(): void;
+  };
+  expect(handed.state.gl.liveTextures()).toBe(0);
+  expect(handed.canvas.isConnected).toBe(false);
+  handed.canvas.style.transform = "translate3d(0, 4px, 0)";
+  programs = 0;
+  lost = 0;
+
+  expect(runtime.render.restore(handed)).toBe(true);
+  expect(document.querySelector("canvas")).toBe(handed.canvas);
+  expect(document.querySelectorAll("canvas")).toHaveLength(1);
+  expect(handed.canvas.style.transform).toBe("");
+  expect(draw()).toEqual({ uploads: first.uploads, outlines: 0 });
+  expect(programs).toBe(0);
+  expect(lost).toBe(0);
+});
+
+it("creates its own context when the handed-over one was lost", () => {
+  const handed = runtime.render.release() as unknown as {
+    canvas: HTMLCanvasElement;
+    state: { gl: object };
+    free(): void;
+  };
+  handed.state = {
+    ...handed.state,
+    gl: { isContextLost: () => true },
+  };
+  programs = 0;
+  expect(runtime.render.restore(handed)).toBe(true);
+  expect(programs).toBeGreaterThan(0);
+  expect(document.querySelector("canvas")).not.toBe(handed.canvas);
 });
 
 it("draws what changed while the context was released", () => {
