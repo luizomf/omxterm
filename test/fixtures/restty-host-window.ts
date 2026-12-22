@@ -78,6 +78,9 @@ export function createResttyHostWindows(
       backgroundThrottling: false,
     },
   });
+  // Every pointer event here is injected into webContents. A real move over the
+  // window carries no modifier, so it would clear a link hover mid-capture.
+  window.setIgnoreMouseEvents(true);
   window.webContents.setWindowOpenHandler(() => {
     onWindowOpen();
     return { action: "deny" };
