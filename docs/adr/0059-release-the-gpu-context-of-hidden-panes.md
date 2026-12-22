@@ -61,8 +61,8 @@ is never reported as one.
   [#1227](https://github.com/luizomf/omxterm/issues/1227) tracks reusing one.
 - **Kept glyphs use memory.** A released pane holds the bitmaps it had while
   live: about 0.2 MB for one full screen at 13 px, more after drawing many
-  different glyphs (an atlas stops at 2048×2048 per font). The next restore drops
-  what the screen no longer uses.
+  different glyphs (an atlas stops at 2048×2048, or 4096×4096 for symbol fonts).
+  The next restore drops what the screen no longer uses.
 - **The canvas element changes.** Restty's native scroll host wraps the new
   canvas again, the pane focus target follows it (a second, checksum-guarded
   correction), and the Surface moves its link and loss listeners to it.

@@ -194,3 +194,14 @@ it("doesn't upload glyphs the screen mostly stopped using", () => {
     outlines: 0,
   });
 });
+
+it("keeps glyphs through a visit to a blank screen", () => {
+  const shown = releaseAndRestore();
+  // Nothing on screen needs an atlas, so nothing is uploaded or drawn.
+  expect(releaseAndRestore(() => write("\u001b[2J\u001b[H"))).toEqual({
+    uploads: [],
+    outlines: 0,
+  });
+  write("Hello, glyphs");
+  expect(draw()).toEqual({ uploads: shown.uploads, outlines: 0 });
+});
