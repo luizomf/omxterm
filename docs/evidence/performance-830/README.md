@@ -5,7 +5,12 @@ class `linux-arm64-4cpu-virtualized`, Electron 43.8.1, Chromium 150.0.7871.250,
 virtualized GPU). The host is not identified further on purpose; see
 [the benchmark contract](../../development.md#performance-benchmark).
 
-The current baseline recording measured clean source
+These files describe the recordings made for #830. The committed baseline is newer:
+it was recorded again after the idle probes stopped refitting the Surface (#1231)
+and under the current default padding, which gives a slightly smaller grid. Its
+numbers can't be set beside the ones here.
+
+The #830 baseline recording measured clean source
 `573eb96de4a620b2106ad1eb00d98aa163682b6e` with schema 5. It replaces the
 schema-4 baseline, which was measured from
 `7612bedfb663e1802cb1286b665c1ffdb3522948` and recorded in commit
@@ -24,7 +29,7 @@ The baseline records three fresh repetitions per variant; the negative test uses
 one. Each stream axis prints three stream repetitions. Steady memory reads start
 after explicit renderer collection (`--js-flags=--expose-gc`).
 
-For the current recording, from the clean source above:
+For that recording, from the clean source above:
 
 ```sh
 npm run build

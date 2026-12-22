@@ -1,9 +1,9 @@
 {
   "schema": 5,
   "profileKey": "linux-arm64",
-  "protocol": "application-tabs-scrollback-idle-input-attribution:6359733f8ead",
-  "recordedAtUtc": "2026-11-09T12:19:38.128Z",
-  "sourceCommit": "573eb96de4a620b2106ad1eb00d98aa163682b6e",
+  "protocol": "application-tabs-scrollback-idle-input-attribution:6c4667fbfec9",
+  "recordedAtUtc": "2026-12-22T16:27:34.423Z",
+  "sourceCommit": "68ab5b728e8d36499577252ed536cc809aa7a92c",
   "metric": {
     "name": "pss",
     "source": "linux /proc/<pid>/smaps_rollup Pss",
@@ -37,40 +37,40 @@
     "devicePixelRatio": 1,
     "grid": {
       "tab-0": {
-        "columns": 118,
-        "rows": 37,
+        "columns": 117,
+        "rows": 36,
         "cellWidth": 8,
         "cellHeight": 16
       },
       "tab-1": {
-        "columns": 118,
-        "rows": 35,
+        "columns": 117,
+        "rows": 34,
         "cellWidth": 8,
-        "cellHeight": 16.011484098939928
+        "cellHeight": 16.01181818181818
       },
       "tab-2": {
-        "columns": 118,
-        "rows": 35,
+        "columns": 117,
+        "rows": 34,
         "cellWidth": 8,
-        "cellHeight": 16.011484098939928
+        "cellHeight": 16.01181818181818
       },
       "tab-3": {
-        "columns": 118,
-        "rows": 35,
+        "columns": 117,
+        "rows": 34,
         "cellWidth": 8,
-        "cellHeight": 16.011484098939928
+        "cellHeight": 16.01181818181818
       },
       "tab-4": {
-        "columns": 118,
-        "rows": 35,
+        "columns": 117,
+        "rows": 34,
         "cellWidth": 8,
-        "cellHeight": 16.011484098939928
+        "cellHeight": 16.01181818181818
       },
       "tab-5": {
-        "columns": 118,
-        "rows": 35,
+        "columns": 117,
+        "rows": 34,
         "cellWidth": 8,
-        "cellHeight": 16.011484098939928
+        "cellHeight": 16.01181818181818
       }
     },
     "settingsSha256": "da58202e19b33e3ec91c3c12a14bb95a79b8aadf6185267f97a120f53875d9ad",
@@ -82,21 +82,21 @@
       "fontFamily": null,
       "scrollbackLines": 10000,
       "terminalPadding": {
-        "top": 0,
-        "right": 8,
-        "bottom": 8,
-        "left": 8
+        "top": 12,
+        "right": 12,
+        "bottom": 12,
+        "left": 12
       }
     },
     "build": {
-      "main": "353be67b3c668f6d4bd0fe6b16da2c1b4f6cd603855e6ecee33588352e9e41d6",
-      "preload": "13897f4da9366a4c57fdee31fd61f9d6b64209f6e27e1a25b59bdea523515530",
-      "rendererHtml": "dbf9e99cdbda32308e3c94a01559c2f80979d0aa1eef8f1882514df22e996e42",
-      "rendererCss": "01d066ac729604ad1854f2dfe34a79677a588955d1a16e18b533e9645adea575",
-      "rendererBundle": "df7c7ddc16405307a4a52abd37430c81c578cf95e5b79cb6dd3b77bd81e9284c",
-      "extensionIndex": "3a028677fbbe0f9875a38b220b9446cc031166c1ceaba84f8b437ebb920342fe",
-      "extensionPackages": "95f0b1705f7a013a541cde669823fbaa1d2dcd6a76397cac39df35899d84a226",
-      "extensionBootstrap": "9bfc2021f88fc8fe2b9f51b469c0442c64a625e146bf9e292ec742aa339d81b0",
+      "main": "2213f93c24b5cb5e1b0d52d73b19c7948eff22681f5120179c14be001be66c69",
+      "preload": "fac9d3e7046a416779673cba8945f4f10984095413c0b7cfe193dcab4ffb8b85",
+      "rendererHtml": "31b614d51b302d5e14a3e86ae177c067571bc0d86a27d06f2342d0e2a2e78da6",
+      "rendererCss": "a37a1cadb801491aa859d304e2016abe6a0e720b901b934a7a38b30c69ebeeec",
+      "rendererBundle": "ec514cc1a5f0ac02b2598c0aff1a4a96bfbcda646a89088525a6ac0ac2acf698",
+      "extensionIndex": "adca575481dbb559c6052fcc38c8d37afedaf5da7d0fd6c674e940f831f2e85c",
+      "extensionPackages": "0b6656426f6629687bc939051d6d021b110df4b17fcaeaf9d9be3496f5fb8402",
+      "extensionBootstrap": "e0b68876e92213859d87319564bc8ea88e4ead93441893878ed1444fa4a7c5da",
       "extensionLeases": "fe5239919c41aada2bcce52ce6e707c416ff1777401feb38434f4946729132c5"
     }
   },
@@ -115,139 +115,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108692480,
-                  "peakBytes": 108788736
+                  "steadyBytes": 109966336,
+                  "peakBytes": 110087168
                 },
                 "renderer": {
-                  "steadyBytes": 222237696,
-                  "peakBytes": 228483072
+                  "steadyBytes": 243328000,
+                  "peakBytes": 243382272
                 },
                 "gpu": {
-                  "steadyBytes": 57445376,
-                  "peakBytes": 57500672
+                  "steadyBytes": 59928576,
+                  "peakBytes": 60026880
                 },
                 "utility": {
-                  "steadyBytes": 25830400,
-                  "peakBytes": 25878528
+                  "steadyBytes": 26038272,
+                  "peakBytes": 26086400
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 5814272,
-                  "peakBytes": 5918720
+                  "steadyBytes": 3948544,
+                  "peakBytes": 4051968
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 414368768
+              "totalBytes": 439352320
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 109966336,
-                  "peakBytes": 110056448
+                  "steadyBytes": 112300032,
+                  "peakBytes": 112311296
                 },
                 "renderer": {
-                  "steadyBytes": 234006528,
-                  "peakBytes": 235937792
+                  "steadyBytes": 247006208,
+                  "peakBytes": 247049216
                 },
                 "gpu": {
-                  "steadyBytes": 58278912,
-                  "peakBytes": 58303488
+                  "steadyBytes": 61042688,
+                  "peakBytes": 61065216
                 },
                 "utility": {
-                  "steadyBytes": 25865216,
-                  "peakBytes": 25880576
+                  "steadyBytes": 26072064,
+                  "peakBytes": 26084352
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 12408832,
-                  "peakBytes": 12476416
+                  "steadyBytes": 12212224,
+                  "peakBytes": 12282880
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 428242944
+              "totalBytes": 446423040
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 106988544,
-                  "peakBytes": 107000832
+                  "steadyBytes": 107067392,
+                  "peakBytes": 107078656
                 },
                 "renderer": {
-                  "steadyBytes": 237711360,
-                  "peakBytes": 238649344
+                  "steadyBytes": 256111616,
+                  "peakBytes": 256246784
                 },
                 "gpu": {
-                  "steadyBytes": 59836416,
-                  "peakBytes": 59849728
+                  "steadyBytes": 62934016,
+                  "peakBytes": 62939136
                 },
                 "utility": {
-                  "steadyBytes": 25868288,
-                  "peakBytes": 25879552
+                  "steadyBytes": 26072064,
+                  "peakBytes": 26083328
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 28641280,
-                  "peakBytes": 28684288
+                  "steadyBytes": 27103232,
+                  "peakBytes": 27146240
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 430433280
+              "totalBytes": 452193280
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 636928,
-                "renderer": 5884416,
-                "gpu": 416768
+                "main": 1166848,
+                "renderer": 1839104,
+                "gpu": 557056
               },
-              "total": 6937088
+              "total": 3535360
             },
             "threeToSix": {
               "perTab": {
-                "main": -992597.3333333334,
-                "renderer": 1234944,
-                "gpu": 519168
+                "main": -1744213.3333333333,
+                "renderer": 3035136,
+                "gpu": 630442.6666666666
               },
-              "total": 730112
+              "total": 1923413.3333333333
             }
           },
           "idle": {
-            "windowMs": 12209.451256,
+            "windowMs": 12196.465839999997,
             "growthBytes": {
-              "main": -2736128,
-              "renderer": 413696,
-              "gpu": 16384,
+              "main": -2682880,
+              "renderer": -49836032,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -2306048,
+            "totalGrowthBytes": -52518912,
             "cpuPercentOneCore": {
-              "main": 1.7199790195059048,
-              "renderer": 6.552301026689155,
-              "gpu": 2.129497833673976,
+              "main": 1.8038012231254692,
+              "renderer": 3.3616295521883743,
+              "gpu": 1.393846399687863,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -257,237 +257,239 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4050.5244600000005,
+              "windowMs": 4048.8571269999957,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -114688,
-                "renderer": -90112,
-                "gpu": 4096,
+                "main": -57344,
+                "renderer": 139264,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -200704,
+              "totalGrowthBytes": 81920,
               "cpuPercentOneCore": {
-                "main": 0.7406448299783882,
-                "renderer": 7.406448299783871,
-                "gpu": 2.221934489935162,
+                "main": 0.987933106684801,
+                "renderer": 1.728882936698402,
+                "gpu": 0.987933106684801,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.369027619697423,
-              "draws": 54,
+              "totalCpuPercentOneCore": 3.7047491500679874,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 4.557748999999603,
+              "observerCostMs": 2.507292000002053,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4074.8469609999956,
+              "windowMs": 4065.049751999999,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": 2048,
-                "renderer": 434176,
-                "gpu": 4096,
-                "utility": 0,
+                "main": 9216,
+                "renderer": 135168,
+                "gpu": 0,
+                "utility": -4096,
                 "extension-runtime": null,
-                "shell": 0,
+                "shell": -43008,
                 "other": null
               },
-              "totalGrowthBytes": 440320,
+              "totalGrowthBytes": 140288,
               "cpuPercentOneCore": {
-                "main": 1.7178559261234525,
-                "renderer": 7.362239683386237,
-                "gpu": 2.4540798944620827,
+                "main": 0.9839977968368059,
+                "renderer": 1.721996144464405,
+                "gpu": 1.2299972460460045,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 11.53417550397175,
-              "draws": 54,
+              "totalCpuPercentOneCore": 3.9359911873472235,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 5.870667000002868,
+              "observerCostMs": 2.7564999999958673,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4068.2758350000004,
+              "windowMs": 4065.2010019999943,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -143360,
-                "renderer": 466944,
-                "gpu": 8192,
+                "main": -40960,
+                "renderer": 3987456,
+                "gpu": 6144,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 331776,
+              "totalGrowthBytes": 3952640,
               "cpuPercentOneCore": {
-                "main": 1.7206306268070453,
-                "renderer": 6.390913756711871,
-                "gpu": 2.212239377323338,
+                "main": 1.2299514827286735,
+                "renderer": 4.6738156343689745,
+                "gpu": 1.7219320758201477,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.323783760842238,
-              "draws": 37,
+              "totalCpuPercentOneCore": 7.625699192917816,
+              "draws": 15,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 1.1407919999983278,
+              "observerCostMs": 2.5749160000050324,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-unfocused",
-              "windowMs": 4063.6724190000023,
+              "windowMs": 4065.9263349999965,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -57344,
-                "renderer": 1171456,
+                "main": -73728,
+                "renderer": 919552,
                 "gpu": 2048,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 1116160,
+              "totalGrowthBytes": 847872,
               "cpuPercentOneCore": {
-                "main": 1.4764969666222503,
-                "renderer": 6.39815352202974,
-                "gpu": 2.214745449933375,
+                "main": 1.4756784815187725,
+                "renderer": 3.6891962037969503,
+                "gpu": 1.475678481518778,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.08939593858537,
-              "draws": 48,
+              "totalCpuPercentOneCore": 6.640553166834506,
+              "draws": 15,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 5.951165999998921,
+              "observerCostMs": 2.836875000000873,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4091.1980440000043,
+            "windowMs": 4072.3020019999967,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -225280,
-              "renderer": 3145728,
-              "gpu": 4096,
+              "main": -671744,
+              "renderer": -1032192,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": 2924544,
+            "totalGrowthBytes": -1703936,
             "cpuPercentOneCore": {
-              "main": 1.9554174385990686,
-              "renderer": 8.554951293870909,
-              "gpu": 2.6886989780737136,
+              "main": 1.7189294891592348,
+              "renderer": 1.9644908447534064,
+              "gpu": 1.2278067779708859,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 13.199067710543723,
-            "draws": 51,
+            "totalCpuPercentOneCore": 4.911227111883521,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 3.6594590000022436,
+            "observerCostMs": 3.3774589999957243,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 1.5971764463728513,
-            "renderer": 6.880196602707988,
-            "gpu": 2.2183399699342683,
+            "main": 1.1089422947067373,
+            "renderer": 2.7090395702476764,
+            "gpu": 1.3528378637823912,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 10.34640569026983,
+          "idleCpuTotalMedianPercent": 5.288272177090865,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
               "rates": [
-                11632695.034231627, 12764280.154161848, 12194869.892529018
+                12814062.500011655, 14018803.41878947, 14843438.913964598
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 106683392,
-                "renderer": 242383872,
-                "gpu": 60084224
+                "main": 106933248,
+                "renderer": 235301888,
+                "gpu": 63027200
               },
               "retained": {
-                "main": -1626112,
-                "renderer": -16384,
-                "gpu": -377856
+                "main": -2486272,
+                "renderer": 4491264,
+                "gpu": -1277952
               },
-              "cpuPercentOneCore": 98.19155699896972
+              "cpuPercentOneCore": 100.45124911027831
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
               "rates": [
-                2570893.416747762, 21440915.036856137, 14201125.535629094
+                2818247.4226798485, 10826534.653490303, 21724768.21195403
               ],
-              "bytes": [328046, 328046, 328046],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 115745792,
-                "renderer": 259445760,
-                "gpu": 59704320
+                "main": 115883008,
+                "renderer": 261865472,
+                "gpu": 61779968
               },
               "retained": {
-                "main": 9959424,
-                "renderer": 36132864,
-                "gpu": -16384
+                "main": 9908224,
+                "renderer": 26547200,
+                "gpu": 4096
               },
-              "cpuPercentOneCore": 154.77480201468745
+              "cpuPercentOneCore": 175.9786381338463
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
-              "rates": [26888688.51802176, 17925792.352646064, 20502625],
-              "bytes": [328042, 328042, 328042],
+              "rates": [
+                13899999.999945147, 22468493.15072076, 8962841.530060347
+              ],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 115991552,
-                "renderer": 282326016,
-                "gpu": 59692032
+                "main": 116161536,
+                "renderer": 275609600,
+                "gpu": 61784064
               },
               "retained": {
-                "main": -959488,
-                "renderer": 1885184,
-                "gpu": -11264
+                "main": -704512,
+                "renderer": -1058816,
+                "gpu": -3072
               },
-              "cpuPercentOneCore": 148.2085870610246
+              "cpuPercentOneCore": 160.82767496898174
             }
           ],
           "latency": {
-            "medianMs": 13.200000002980232,
-            "medianCorrectedMs": 13.200000002980232,
+            "medianMs": 14.099999999976717,
+            "medianCorrectedMs": 14,
             "failures": 0,
-            "medianGridToDrawMs": 506
+            "medianGridToDrawMs": 16.600000000034925
           }
         },
         {
@@ -497,139 +499,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108940288,
-                  "peakBytes": 108989440
+                  "steadyBytes": 110186496,
+                  "peakBytes": 110272512
                 },
                 "renderer": {
-                  "steadyBytes": 217055232,
-                  "peakBytes": 217259008
+                  "steadyBytes": 244526080,
+                  "peakBytes": 244548608
                 },
                 "gpu": {
-                  "steadyBytes": 57040896,
-                  "peakBytes": 57067520
+                  "steadyBytes": 60051456,
+                  "peakBytes": 60116992
                 },
                 "utility": {
-                  "steadyBytes": 25931776,
-                  "peakBytes": 25979904
+                  "steadyBytes": 25929728,
+                  "peakBytes": 25977856
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 2914304,
-                  "peakBytes": 3018752
+                  "steadyBytes": 3117056,
+                  "peakBytes": 3220480
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 409042944
+              "totalBytes": 440713216
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 110396416,
-                  "peakBytes": 110572544
+                  "steadyBytes": 112620544,
+                  "peakBytes": 112640000
                 },
                 "renderer": {
-                  "steadyBytes": 223912960,
-                  "peakBytes": 224568320
+                  "steadyBytes": 249492480,
+                  "peakBytes": 249582592
                 },
                 "gpu": {
-                  "steadyBytes": 58442752,
-                  "peakBytes": 58458112
+                  "steadyBytes": 60950528,
+                  "peakBytes": 61320192
                 },
                 "utility": {
                   "steadyBytes": 25965568,
-                  "peakBytes": 25981952
+                  "peakBytes": 25976832
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 11024384,
-                  "peakBytes": 11091968
+                  "steadyBytes": 9299968,
+                  "peakBytes": 9370624
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 418917376
+              "totalBytes": 449048576
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 107119616,
-                  "peakBytes": 107193344
+                  "steadyBytes": 107462656,
+                  "peakBytes": 107479040
                 },
                 "renderer": {
-                  "steadyBytes": 227974144,
-                  "peakBytes": 228443136
+                  "steadyBytes": 253798400,
+                  "peakBytes": 253913088
                 },
                 "gpu": {
-                  "steadyBytes": 60150784,
-                  "peakBytes": 60166144
+                  "steadyBytes": 62484480,
+                  "peakBytes": 62489600
                 },
                 "utility": {
-                  "steadyBytes": 25969664,
-                  "peakBytes": 25980928
+                  "steadyBytes": 25965568,
+                  "peakBytes": 25976832
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 23406592,
-                  "peakBytes": 23449600
+                  "steadyBytes": 21831680,
+                  "peakBytes": 21874688
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 421310464
+              "totalBytes": 449735680
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 728064,
-                "renderer": 3428864,
-                "gpu": 700928
+                "main": 1217024,
+                "renderer": 2483200,
+                "gpu": 449536
               },
-              "total": 4937216
+              "total": 4167680
             },
             "threeToSix": {
               "perTab": {
-                "main": -1092266.6666666667,
-                "renderer": 1353728,
-                "gpu": 569344
+                "main": -1719296,
+                "renderer": 1435306.6666666667,
+                "gpu": 511317.3333333333
               },
-              "total": 797696
+              "total": 229034.66666666666
             }
           },
           "idle": {
-            "windowMs": 12124.320921999999,
+            "windowMs": 12184.14084,
             "growthBytes": {
-              "main": -2666496,
-              "renderer": 1857536,
-              "gpu": 18432,
+              "main": -2912256,
+              "renderer": -47026176,
+              "gpu": 4096,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -790528,
+            "totalGrowthBytes": -49934336,
             "cpuPercentOneCore": {
-              "main": 1.3196615384015002,
-              "renderer": 5.773519230506556,
-              "gpu": 2.556844230652905,
+              "main": 1.6414780707672776,
+              "renderer": 2.9546605273811006,
+              "gpu": 1.3131824566138226,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -639,239 +641,239 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4071.044584999996,
+              "windowMs": 4073.6752940000006,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -57344,
-                "renderer": 694272,
-                "gpu": 6144,
+                "main": -16384,
+                "renderer": 73728,
+                "gpu": 5120,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 643072,
+              "totalGrowthBytes": 62464,
               "cpuPercentOneCore": {
-                "main": 1.4738232104132094,
-                "renderer": 7.6147532538015765,
-                "gpu": 3.1932836225619483,
+                "main": 1.2273928674100114,
+                "renderer": 1.9638285878560269,
+                "gpu": 1.227392867410014,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 12.281860086776733,
-              "draws": 54,
+              "totalCpuPercentOneCore": 4.4186143226760715,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 1.1737500000017462,
+              "observerCostMs": 3.0143329999991693,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4050.2392929999987,
+              "windowMs": 4071.389252000001,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": 0,
-                "renderer": -47104,
-                "gpu": 4096,
+                "main": 1024,
+                "renderer": 147456,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -43008,
+              "totalGrowthBytes": 148480,
               "cpuPercentOneCore": {
-                "main": 0.9875959691846298,
-                "renderer": 8.394565738069353,
-                "gpu": 3.950383876738519,
+                "main": 1.228082035522356,
+                "renderer": 1.7193148497312931,
+                "gpu": 1.4736984426268274,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 13.332545583992513,
-              "draws": 51,
+              "totalCpuPercentOneCore": 4.421095327880471,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 0.9538749999992433,
+              "observerCostMs": 2.911292000004323,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4114.475627,
+              "windowMs": 4062.842834999996,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -118784,
-                "renderer": 393216,
-                "gpu": 4096,
-                "utility": 0,
-                "extension-runtime": null,
-                "shell": 0,
-                "other": null
-              },
-              "totalGrowthBytes": 278528,
-              "cpuPercentOneCore": {
-                "main": 2.187399031103802,
-                "renderer": 9.23568479799382,
-                "gpu": 3.4026207150503587,
-                "utility": 0,
-                "extension-runtime": null,
-                "shell": 0,
-                "other": null
-              },
-              "totalCpuPercentOneCore": 14.825704544147985,
-              "draws": 42,
-              "quiescenceVerified": true,
-              "quiescenceScope": "sampled-window",
-              "observerCostMs": 1.1745829999999842,
-              "documentHasFocus": true,
-              "visibilityState": "visible"
-            },
-            {
-              "name": "blink-on-unfocused",
-              "windowMs": 4053.1222519999938,
-              "sampleTimesValid": true,
-              "applicationMemoryComplete": true,
-              "growthBytes": {
-                "main": 12288,
-                "renderer": 200704,
+                "main": -86016,
+                "renderer": 1263616,
                 "gpu": 2048,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 215040,
+              "totalGrowthBytes": 1179648,
               "cpuPercentOneCore": {
-                "main": 1.2336168733950121,
-                "renderer": 6.908254491012077,
-                "gpu": 2.4672337467900296,
+                "main": 1.2306653747289265,
+                "renderer": 4.184262274078344,
+                "gpu": 1.7229315246204973,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.60910511119709,
-              "draws": 38,
+              "totalCpuPercentOneCore": 7.137859173427747,
+              "draws": 18,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 1.0125830000033602,
+              "observerCostMs": 3.120042000002286,
+              "documentHasFocus": true,
+              "visibilityState": "visible"
+            },
+            {
+              "name": "blink-on-unfocused",
+              "windowMs": 4063.243252,
+              "sampleTimesValid": true,
+              "applicationMemoryComplete": true,
+              "growthBytes": {
+                "main": 110592,
+                "renderer": 649216,
+                "gpu": 6144,
+                "utility": 0,
+                "extension-runtime": null,
+                "shell": 0,
+                "other": null
+              },
+              "totalGrowthBytes": 765952,
+              "cpuPercentOneCore": {
+                "main": 0.9844352779103571,
+                "renderer": 3.691632292163834,
+                "gpu": 1.722761736343122,
+                "utility": 0,
+                "extension-runtime": null,
+                "shell": 0,
+                "other": null
+              },
+              "totalCpuPercentOneCore": 6.39882930641731,
+              "draws": 17,
+              "quiescenceVerified": true,
+              "quiescenceScope": "sampled-window",
+              "observerCostMs": 2.919458999989729,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4025.4540860000125,
+            "windowMs": 4063.7964190000057,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -208896,
-              "renderer": 1558528,
-              "gpu": 6144,
-              "utility": 1024,
-              "extension-runtime": null,
-              "shell": 0,
-              "other": null
-            },
-            "totalGrowthBytes": 1356800,
-            "cpuPercentOneCore": {
-              "main": 0.7452575376362077,
-              "renderer": 7.452575376362121,
-              "gpu": 2.7326109713327873,
+              "main": -258048,
+              "renderer": 69632,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 10.930443885331107,
-            "draws": 51,
+            "totalGrowthBytes": -188416,
+            "cpuPercentOneCore": {
+              "main": 1.2303765948074614,
+              "renderer": 1.968602551691936,
+              "gpu": 1.230376594807467,
+              "utility": 0,
+              "extension-runtime": null,
+              "shell": 0,
+              "other": null
+            },
+            "totalCpuPercentOneCore": 4.429355741306848,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 0.9070409999840194,
+            "observerCostMs": 3.0752920000086306,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 1.3537200419041109,
-            "renderer": 8.004659495935465,
-            "gpu": 3.2979521688061535,
+            "main": 1.2277374514661838,
+            "renderer": 2.8277304400099306,
+            "gpu": 1.5982300894849746,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 12.807202835384622,
+          "idleCpuTotalMedianPercent": 5.40996231714889,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
               "rates": [
-                12016190.470943438, 15401032.866004633, 22016241.62394903
+                12714728.682147594, 13841350.210929671, 12814062.500011655
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 107248640,
-                "renderer": 235462656,
-                "gpu": 60253184
+                "main": 107116544,
+                "renderer": 234235904,
+                "gpu": 62500864
               },
               "retained": {
-                "main": 146432,
-                "renderer": 7999488,
-                "gpu": -586752
+                "main": -1872896,
+                "renderer": 4739072,
+                "gpu": -644096
               },
-              "cpuPercentOneCore": 93.51155676961181
+              "cpuPercentOneCore": 93.9172116291154
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
               "rates": [
-                2609753.38131353, 10187763.978926945, 10093723.076923078
+                2542976.744186046, 19072325.581317894, 19881454.545454543
               ],
-              "bytes": [328046, 328046, 328046],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 116577280,
-                "renderer": 262832128,
-                "gpu": 59666432
+                "main": 116178944,
+                "renderer": 264591360,
+                "gpu": 61875200
               },
               "retained": {
-                "main": 8411136,
-                "renderer": 36321280,
-                "gpu": -10240
+                "main": 9336832,
+                "renderer": 23678976,
+                "gpu": 0
               },
-              "cpuPercentOneCore": 171.98791191970005
+              "cpuPercentOneCore": 172.97023646297242
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
               "rates": [
-                21440653.59894759, 15401032.866004633, 16320497.505178278
+                24480597.014882836, 14910909.09090909, 10826402.640247388
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 116289536,
-                "renderer": 284944384,
-                "gpu": 59660288
+                "main": 115855360,
+                "renderer": 267403264,
+                "gpu": 61871104
               },
               "retained": {
-                "main": -634880,
-                "renderer": 20955136,
-                "gpu": -12288
+                "main": -730112,
+                "renderer": 3170304,
+                "gpu": -4096
               },
-              "cpuPercentOneCore": 96.3087208346829
+              "cpuPercentOneCore": 135.09141942295062
             }
           ],
           "latency": {
-            "medianMs": 13.700000002980232,
-            "medianCorrectedMs": 13.700000002980232,
+            "medianMs": 14.699999999953434,
+            "medianCorrectedMs": 14.699999999953434,
             "failures": 0,
-            "medianGridToDrawMs": 512.6000000089407
+            "medianGridToDrawMs": 16
           }
         },
         {
@@ -881,139 +883,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108635136,
-                  "peakBytes": 108797952
+                  "steadyBytes": 109382656,
+                  "peakBytes": 109428736
                 },
                 "renderer": {
-                  "steadyBytes": 226128896,
-                  "peakBytes": 227341312
+                  "steadyBytes": 241849344,
+                  "peakBytes": 241900544
                 },
                 "gpu": {
-                  "steadyBytes": 57328640,
-                  "peakBytes": 57383936
+                  "steadyBytes": 59817984,
+                  "peakBytes": 59882496
                 },
                 "utility": {
-                  "steadyBytes": 25857024,
-                  "peakBytes": 25905152
+                  "steadyBytes": 25792512,
+                  "peakBytes": 25840640
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 4249600,
-                  "peakBytes": 4354048
+                  "steadyBytes": 4513792,
+                  "peakBytes": 4617216
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 418125824
+              "totalBytes": 436903936
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 110901248,
-                  "peakBytes": 110953472
+                  "steadyBytes": 111777792,
+                  "peakBytes": 111789056
                 },
                 "renderer": {
-                  "steadyBytes": 232980480,
-                  "peakBytes": 233338880
+                  "steadyBytes": 247291904,
+                  "peakBytes": 247341056
                 },
                 "gpu": {
-                  "steadyBytes": 58172416,
-                  "peakBytes": 58179584
+                  "steadyBytes": 61422592,
+                  "peakBytes": 61427712
                 },
                 "utility": {
-                  "steadyBytes": 25893888,
-                  "peakBytes": 25909248
+                  "steadyBytes": 25827328,
+                  "peakBytes": 25838592
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 11909120,
-                  "peakBytes": 11976704
+                  "steadyBytes": 12531712,
+                  "peakBytes": 12602368
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 427996160
+              "totalBytes": 446319616
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 107117568,
-                  "peakBytes": 107128832
+                  "steadyBytes": 107439104,
+                  "peakBytes": 107524096
                 },
                 "renderer": {
-                  "steadyBytes": 243621888,
-                  "peakBytes": 243914752
+                  "steadyBytes": 260602880,
+                  "peakBytes": 260701184
                 },
                 "gpu": {
-                  "steadyBytes": 60059648,
-                  "peakBytes": 60209152
+                  "steadyBytes": 62737408,
+                  "peakBytes": 62742528
                 },
                 "utility": {
-                  "steadyBytes": 25890816,
-                  "peakBytes": 25901056
+                  "steadyBytes": 25826304,
+                  "peakBytes": 25837568
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 23713792,
-                  "peakBytes": 23756800
+                  "steadyBytes": 21565440,
+                  "peakBytes": 21608448
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 436849664
+              "totalBytes": 456667136
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 1133056,
-                "renderer": 3425792,
-                "gpu": 421888
+                "main": 1197568,
+                "renderer": 2721280,
+                "gpu": 802304
               },
-              "total": 4935168
+              "total": 4707840
             },
             "threeToSix": {
               "perTab": {
-                "main": -1261226.6666666667,
-                "renderer": 3547136,
-                "gpu": 629077.3333333334
+                "main": -1446229.3333333333,
+                "renderer": 4436992,
+                "gpu": 438272
               },
-              "total": 2951168
+              "total": 3449173.3333333335
             }
           },
           "idle": {
-            "windowMs": 12230.942672999998,
+            "windowMs": 12200.834047,
             "growthBytes": {
-              "main": -2496512,
-              "renderer": -3985408,
-              "gpu": -51200,
-              "utility": -3072,
+              "main": -2662400,
+              "renderer": -47415296,
+              "gpu": 0,
+              "utility": 0,
               "extension-runtime": null,
-              "shell": -43008,
+              "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -6536192,
+            "totalGrowthBytes": -50077696,
             "cpuPercentOneCore": {
-              "main": 2.0439961717086534,
-              "renderer": 7.521905911887845,
-              "gpu": 2.8615946403921146,
+              "main": 1.8851170265409314,
+              "renderer": 3.196502784134624,
+              "gpu": 1.229424147744086,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -1023,239 +1025,237 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4120.505084999997,
+              "windowMs": 4072.5772520000028,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -65536,
-                "renderer": 735232,
-                "gpu": 6144,
+                "main": 98304,
+                "renderer": 139264,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 675840,
+              "totalGrowthBytes": 237568,
               "cpuPercentOneCore": {
-                "main": 1.4561321673505494,
-                "renderer": 8.979481698661704,
-                "gpu": 4.125707807493218,
+                "main": 1.2277237951826527,
+                "renderer": 1.9643580722922531,
+                "gpu": 1.2277237951826554,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 14.561321673505494,
-              "draws": 54,
+              "totalCpuPercentOneCore": 4.419805662657558,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 0.9312089999948512,
+              "observerCostMs": 3.198291999993671,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4034.277627000003,
+              "windowMs": 4070.9358349999966,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": 5120,
-                "renderer": 333824,
-                "gpu": 6144,
+                "main": 1024,
+                "renderer": 98304,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 345088,
+              "totalGrowthBytes": 99328,
               "cpuPercentOneCore": {
-                "main": 0.4957517020183996,
-                "renderer": 15.12042691156116,
-                "gpu": 5.45326872220239,
+                "main": 1.228218818143079,
+                "renderer": 1.719506345400316,
+                "gpu": 0.9825750545144633,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 21.069447335781977,
-              "draws": 51,
+              "totalCpuPercentOneCore": 3.9303002180578748,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 6.072458999995433,
+              "observerCostMs": 2.6497489999965183,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4052.5124189999988,
+              "windowMs": 4062.720169,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -110592,
-                "renderer": 225280,
-                "gpu": 4096,
+                "main": -69632,
+                "renderer": 1738752,
+                "gpu": 10240,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 118784,
+              "totalGrowthBytes": 1679360,
               "cpuPercentOneCore": {
-                "main": 1.2338025113896596,
-                "renderer": 11.844504109340763,
-                "gpu": 4.194928538724856,
+                "main": 1.2307025322964114,
+                "renderer": 3.938248103348516,
+                "gpu": 1.7229835452149729,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 17.27323515945528,
-              "draws": 37,
+              "totalCpuPercentOneCore": 6.891934180859903,
+              "draws": 18,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 0.9504999999990105,
+              "observerCostMs": 2.81720900000073,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-unfocused",
-              "windowMs": 4051.4243769999957,
+              "windowMs": 4058.364794000001,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": 4096,
-                "renderer": -1224704,
-                "gpu": 4096,
+                "main": -12288,
+                "renderer": 456704,
+                "gpu": 1024,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -1216512,
+              "totalGrowthBytes": 445440,
               "cpuPercentOneCore": {
-                "main": 0.7404803152765366,
-                "renderer": 9.873070870353821,
-                "gpu": 2.4682677175884553,
+                "main": 1.2320233034231336,
+                "renderer": 3.696069910269379,
+                "gpu": 1.7248326247923766,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 13.081818903218785,
-              "draws": 48,
+              "totalCpuPercentOneCore": 6.652925838484898,
+              "draws": 17,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 1.1309590000018943,
+              "observerCostMs": 2.5975410000028205,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4080.877376999997,
+            "windowMs": 4084.0501270000095,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -229376,
-              "renderer": -673792,
-              "gpu": 6144,
+              "main": -245760,
+              "renderer": 131072,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -897024,
+            "totalGrowthBytes": -114688,
             "cpuPercentOneCore": {
-              "main": 1.9603627506889467,
-              "renderer": 8.0864963465919,
-              "gpu": 3.185589469869533,
+              "main": 1.4691298621271776,
+              "renderer": 1.9588398161695701,
+              "gpu": 1.2242748851059813,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 13.232448567150357,
-            "draws": 51,
+            "totalCpuPercentOneCore": 4.6522445634027125,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 1.1308339999959571,
+            "observerCostMs": 3.4365820000093663,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 0.987141413333098,
-            "renderer": 10.858787489847291,
-            "gpu": 4.160318173109037,
+            "main": 1.2294606752197452,
+            "renderer": 2.830213991280816,
+            "gpu": 1.4753536701988141,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 15.917278416480386,
+          "idleCpuTotalMedianPercent": 5.536365750571228,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
               "rates": [
-                14451189.42541551, 18429325.84578223, 19643233.546956025
+                15047706.421986206, 23431428.57142857, 16484422.110629912
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 106913792,
-                "renderer": 240247808,
-                "gpu": 60240896
+                "main": 107104256,
+                "renderer": 232351744,
+                "gpu": 62769152
               },
               "retained": {
-                "main": 475136,
-                "renderer": 731136,
-                "gpu": -689152
+                "main": -1277952,
+                "renderer": -2830336,
+                "gpu": -784384
               },
-              "cpuPercentOneCore": 89.2313833943625
+              "cpuPercentOneCore": 115.11119143953859
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
               "rates": [
-                2413877.851520101, 18853218.400492005, 10414158.73015873
+                2637009.646301757, 12915118.110224381, 12764357.976676825
               ],
-              "bytes": [328046, 328046, 328046],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 116859904,
-                "renderer": 258324480,
-                "gpu": 59551744
+                "main": 116162560,
+                "renderer": 274595840,
+                "gpu": 62005248
               },
               "retained": {
-                "main": 8071168,
-                "renderer": 38051840,
-                "gpu": -8192
+                "main": 9730048,
+                "renderer": 48872448,
+                "gpu": 0
               },
-              "cpuPercentOneCore": 150.8603640150201
+              "cpuPercentOneCore": 160.58799913529643
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
-              "rates": [
-                13611701.248179754, 13841434.597415581, 12966086.958049089
-              ],
-              "bytes": [328042, 328042, 328042],
+              "rates": [12425757.575746616, 19183625.73102027, 16402000],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 116271104,
-                "renderer": 281150464,
-                "gpu": 59551744
+                "main": 116101120,
+                "renderer": 300257280,
+                "gpu": 61999104
               },
               "retained": {
-                "main": -716800,
-                "renderer": 4188160,
-                "gpu": -10240
+                "main": -577536,
+                "renderer": 13045760,
+                "gpu": 0
               },
-              "cpuPercentOneCore": 93.32672422507022
+              "cpuPercentOneCore": 113.07611682886184
             }
           ],
           "latency": {
-            "medianMs": 22.099999994039536,
-            "medianCorrectedMs": 22,
+            "medianMs": 14.599999999976717,
+            "medianCorrectedMs": 14.400000000023283,
             "failures": 0,
-            "medianGridToDrawMs": 482.30000001192093
+            "medianGridToDrawMs": 15.75
           }
         }
       ]
@@ -1270,139 +1270,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108765184,
-                  "peakBytes": 108858368
+                  "steadyBytes": 109776896,
+                  "peakBytes": 109882368
                 },
                 "renderer": {
-                  "steadyBytes": 239269888,
-                  "peakBytes": 240280576
+                  "steadyBytes": 259304448,
+                  "peakBytes": 259330048
                 },
                 "gpu": {
-                  "steadyBytes": 57504768,
-                  "peakBytes": 57575424
+                  "steadyBytes": 60103680,
+                  "peakBytes": 60164096
                 },
                 "utility": {
-                  "steadyBytes": 25893888,
-                  "peakBytes": 25942016
+                  "steadyBytes": 25908224,
+                  "peakBytes": 25955328
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 3848192,
-                  "peakBytes": 3952640
+                  "steadyBytes": 5684224,
+                  "peakBytes": 5787648
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 431495168
+              "totalBytes": 455126016
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 110617600,
-                  "peakBytes": 110755840
+                  "steadyBytes": 112319488,
+                  "peakBytes": 112464896
                 },
                 "renderer": {
-                  "steadyBytes": 263190528,
-                  "peakBytes": 265314304
+                  "steadyBytes": 283812864,
+                  "peakBytes": 283890688
                 },
                 "gpu": {
-                  "steadyBytes": 58713088,
-                  "peakBytes": 58720256
+                  "steadyBytes": 61310976,
+                  "peakBytes": 61315072
                 },
                 "utility": {
-                  "steadyBytes": 25927680,
-                  "peakBytes": 25938944
+                  "steadyBytes": 25947136,
+                  "peakBytes": 25957376
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 12249088,
-                  "peakBytes": 12316672
+                  "steadyBytes": 13776896,
+                  "peakBytes": 13844480
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 458571776
+              "totalBytes": 483468288
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 107171840,
-                  "peakBytes": 107188224
+                  "steadyBytes": 107214848,
+                  "peakBytes": 107227136
                 },
                 "renderer": {
-                  "steadyBytes": 296116224,
-                  "peakBytes": 296997888
+                  "steadyBytes": 315264000,
+                  "peakBytes": 315386880
                 },
                 "gpu": {
-                  "steadyBytes": 60265472,
-                  "peakBytes": 60274688
+                  "steadyBytes": 62820352,
+                  "peakBytes": 62824448
                 },
                 "utility": {
-                  "steadyBytes": 25926656,
-                  "peakBytes": 25938944
+                  "steadyBytes": 25947136,
+                  "peakBytes": 25957376
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 24557568,
-                  "peakBytes": 24600576
+                  "steadyBytes": 27535360,
+                  "peakBytes": 27583488
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 489481216
+              "totalBytes": 511258624
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 926208,
-                "renderer": 11960320,
-                "gpu": 604160
+                "main": 1271296,
+                "renderer": 12254208,
+                "gpu": 603648
               },
-              "total": 13538304
+              "total": 14171136
             },
             "threeToSix": {
               "perTab": {
-                "main": -1148586.6666666667,
-                "renderer": 10975232,
-                "gpu": 517461.3333333333
+                "main": -1701546.6666666667,
+                "renderer": 10483712,
+                "gpu": 503125.3333333333
               },
-              "total": 10303146.666666666
+              "total": 9263445.333333334
             }
           },
           "idle": {
-            "windowMs": 12163.717713999999,
+            "windowMs": 12199.425880999996,
             "growthBytes": {
-              "main": -2985984,
-              "renderer": 1576960,
-              "gpu": 4096,
+              "main": -2240512,
+              "renderer": -47030272,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -1404928,
+            "totalGrowthBytes": -49270784,
             "cpuPercentOneCore": {
-              "main": 1.8908692671754321,
-              "renderer": 6.165878045137279,
-              "gpu": 2.055292681712426,
+              "main": 1.8853346234777626,
+              "renderer": 2.9509585410956274,
+              "gpu": 1.3115371293758347,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -1412,239 +1412,237 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4071.81121,
+              "windowMs": 4069.478335,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
                 "main": -40960,
-                "renderer": 802816,
-                "gpu": 4096,
+                "renderer": 110592,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 765952,
+              "totalGrowthBytes": 69632,
               "cpuPercentOneCore": {
-                "main": 1.473545724630982,
-                "renderer": 6.630955760839413,
-                "gpu": 2.21031858694647,
+                "main": 1.2286587096426955,
+                "renderer": 2.2115856773568465,
+                "gpu": 1.4743904515712347,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.314820072416863,
-              "draws": 51,
+              "totalCpuPercentOneCore": 4.914634838570761,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 19.98229100000026,
+              "observerCostMs": 22.93737500000134,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4056.628585999999,
+              "windowMs": 4049.1954600000026,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -38912,
-                "renderer": -18432,
-                "gpu": 6144,
+                "main": -22528,
+                "renderer": 110592,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -51200,
+              "totalGrowthBytes": 88064,
               "cpuPercentOneCore": {
-                "main": 1.2325506005789424,
-                "renderer": 6.40926312301049,
-                "gpu": 1.972080960926308,
+                "main": 0.9878505593306185,
+                "renderer": 1.4817758389959277,
+                "gpu": 1.2348131991632703,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 9.613894684515735,
-              "draws": 51,
+              "totalCpuPercentOneCore": 3.704439597489803,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 19.10362599999644,
+              "observerCostMs": 20.258125999993354,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4057.1064599999954,
+              "windowMs": 4056.261501999994,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -53248,
-                "renderer": 276480,
+                "main": -81920,
+                "renderer": 980992,
+                "gpu": 10240,
+                "utility": 0,
+                "extension-runtime": null,
+                "shell": 0,
+                "other": null
+              },
+              "totalGrowthBytes": 909312,
+              "cpuPercentOneCore": {
+                "main": 0.9861297152631185,
+                "renderer": 4.191051289868259,
+                "gpu": 1.7257270017104547,
+                "utility": 0,
+                "extension-runtime": null,
+                "shell": 0,
+                "other": null
+              },
+              "totalCpuPercentOneCore": 6.90290800684183,
+              "draws": 18,
+              "quiescenceVerified": true,
+              "quiescenceScope": "sampled-window",
+              "observerCostMs": 21.559958999991068,
+              "documentHasFocus": true,
+              "visibilityState": "visible"
+            },
+            {
+              "name": "blink-on-unfocused",
+              "windowMs": 4065.882126999997,
+              "sampleTimesValid": true,
+              "applicationMemoryComplete": true,
+              "growthBytes": {
+                "main": -57344,
+                "renderer": 235520,
                 "gpu": 2048,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 225280,
+              "totalGrowthBytes": 180224,
               "cpuPercentOneCore": {
-                "main": 0.9859243378099593,
-                "renderer": 6.654989280217208,
-                "gpu": 1.971848675619913,
+                "main": 1.4756945264488257,
+                "renderer": 4.427083579346476,
+                "gpu": 1.7216436141902967,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 9.612762293647087,
-              "draws": 38,
+              "totalCpuPercentOneCore": 7.624421719985605,
+              "draws": 17,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 16.155541999993147,
-              "documentHasFocus": true,
-              "visibilityState": "visible"
-            },
-            {
-              "name": "blink-on-unfocused",
-              "windowMs": 4064.1774179999993,
-              "sampleTimesValid": true,
-              "applicationMemoryComplete": true,
-              "growthBytes": {
-                "main": 0,
-                "renderer": -190464,
-                "gpu": 6144,
-                "utility": 0,
-                "extension-runtime": null,
-                "shell": 0,
-                "other": null
-              },
-              "totalGrowthBytes": -184320,
-              "cpuPercentOneCore": {
-                "main": 1.230261252339847,
-                "renderer": 7.627619764507035,
-                "gpu": 2.2144702542117245,
-                "utility": 0,
-                "extension-runtime": null,
-                "shell": 0,
-                "other": null
-              },
-              "totalCpuPercentOneCore": 11.072351271058595,
-              "draws": 50,
-              "quiescenceVerified": true,
-              "quiescenceScope": "sampled-window",
-              "observerCostMs": 18.57170799999585,
+              "observerCostMs": 20.48945800000365,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4070.8635020000074,
+            "windowMs": 4052.3548759999976,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -225280,
-              "renderer": -610304,
-              "gpu": 4096,
+              "main": -565248,
+              "renderer": -2011136,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -831488,
+            "totalGrowthBytes": -2576384,
             "cpuPercentOneCore": {
-              "main": 1.4738887700489631,
-              "renderer": 7.123795721903317,
-              "gpu": 2.2108331550734395,
+              "main": 1.2338504778079524,
+              "renderer": 1.9741607644927326,
+              "gpu": 1.233850477807958,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 10.808517647025752,
-            "draws": 51,
+            "totalCpuPercentOneCore": 4.441861720108637,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 18.71333300000697,
+            "observerCostMs": 22.71600000000035,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 1.2314059264593946,
-            "renderer": 6.6429725205283106,
-            "gpu": 2.0911997739363892,
+            "main": 1.108254634486657,
+            "renderer": 3.201318483612553,
+            "gpu": 1.5980170328807657,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 9.9643573784663,
+          "idleCpuTotalMedianPercent": 5.9087714227062955,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
               "rates": [
-                6935348.837646279, 13069402.39354182, 18024285.711334255
+                12616923.076923076, 15047706.422026385, 14324890.829697965
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 106906624,
-                "renderer": 306672640,
-                "gpu": 60350464
+                "main": 107212800,
+                "renderer": 295091200,
+                "gpu": 62894080
               },
               "retained": {
-                "main": -482304,
-                "renderer": -1155072,
-                "gpu": -586752
+                "main": 284672,
+                "renderer": 3445760,
+                "gpu": -1008640
               },
-              "cpuPercentOneCore": 89.42671156535745
+              "cpuPercentOneCore": 99.68982574078902
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
-              "rates": [
-                2686699.4268305814, 10062760.733436562, 9620117.303734321
-              ],
-              "bytes": [328046, 328046, 328046],
+              "rates": [2260813.2322535277, 10251375, 9910694.864046596],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 115985408,
-                "renderer": 320117760,
-                "gpu": 59761664
+                "main": 116994048,
+                "renderer": 336065536,
+                "gpu": 61912064
               },
               "retained": {
-                "main": 9074688,
-                "renderer": 35736576,
-                "gpu": -29696
+                "main": 8331264,
+                "renderer": 33583104,
+                "gpu": 0
               },
-              "cpuPercentOneCore": 158.96358553377692
+              "cpuPercentOneCore": 171.70831993165558
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
               "rates": [
-                10790855.266331505, 22468630.146159142, 16736836.727059236
+                12240298.507468004, 20249382.71603483, 14451101.321578491
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 116386816,
-                "renderer": 344175616,
-                "gpu": 59739136
+                "main": 116326400,
+                "renderer": 337641472,
+                "gpu": 61901824
               },
               "retained": {
-                "main": -883712,
-                "renderer": 9108480,
-                "gpu": -1024
+                "main": -923648,
+                "renderer": -4392960,
+                "gpu": -2048
               },
-              "cpuPercentOneCore": 144.6778989866313
+              "cpuPercentOneCore": 116.56887263569786
             }
           ],
           "latency": {
-            "medianMs": 26.400000005960464,
-            "medianCorrectedMs": 16,
+            "medianMs": 26.5,
+            "medianCorrectedMs": 16.100000000034925,
             "failures": 0,
-            "medianGridToDrawMs": 485.59999999403954
+            "medianGridToDrawMs": 8.60000000000582
           }
         },
         {
@@ -1654,139 +1652,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108846080,
-                  "peakBytes": 108984320
+                  "steadyBytes": 109597696,
+                  "peakBytes": 109717504
                 },
                 "renderer": {
-                  "steadyBytes": 241746944,
-                  "peakBytes": 243647488
+                  "steadyBytes": 254711808,
+                  "peakBytes": 254741504
                 },
                 "gpu": {
-                  "steadyBytes": 57320448,
-                  "peakBytes": 57375744
+                  "steadyBytes": 59809792,
+                  "peakBytes": 59939840
                 },
                 "utility": {
-                  "steadyBytes": 25920512,
-                  "peakBytes": 25968640
+                  "steadyBytes": 25857024,
+                  "peakBytes": 25904128
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 4597760,
-                  "peakBytes": 4702208
+                  "steadyBytes": 3214336,
+                  "peakBytes": 3318784
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 434038784
+              "totalBytes": 450026496
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 111139840,
-                  "peakBytes": 111197184
+                  "steadyBytes": 111858688,
+                  "peakBytes": 111911936
                 },
                 "renderer": {
-                  "steadyBytes": 266375168,
-                  "peakBytes": 266575872
+                  "steadyBytes": 276298752,
+                  "peakBytes": 276380672
                 },
                 "gpu": {
-                  "steadyBytes": 58123264,
-                  "peakBytes": 58271744
+                  "steadyBytes": 61179904,
+                  "peakBytes": 61185024
                 },
                 "utility": {
-                  "steadyBytes": 25956352,
-                  "peakBytes": 25967616
+                  "steadyBytes": 25890816,
+                  "peakBytes": 25902080
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 10360832,
-                  "peakBytes": 10428416
+                  "steadyBytes": 12130304,
+                  "peakBytes": 12200960
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 461717504
+              "totalBytes": 475281408
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 107088896,
-                  "peakBytes": 107243520
+                  "steadyBytes": 108275712,
+                  "peakBytes": 108285952
                 },
                 "renderer": {
-                  "steadyBytes": 299042816,
-                  "peakBytes": 301303808
+                  "steadyBytes": 310095872,
+                  "peakBytes": 310247424
                 },
                 "gpu": {
-                  "steadyBytes": 60000256,
-                  "peakBytes": 60006400
+                  "steadyBytes": 62873600,
+                  "peakBytes": 62878720
                 },
                 "utility": {
-                  "steadyBytes": 25956352,
-                  "peakBytes": 25967616
+                  "steadyBytes": 25890816,
+                  "peakBytes": 25901056
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 20736000,
-                  "peakBytes": 20779008
+                  "steadyBytes": 25543680,
+                  "peakBytes": 25588736
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 492258304
+              "totalBytes": 507136000
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 1146880,
-                "renderer": 12314112,
-                "gpu": 401408
+                "main": 1130496,
+                "renderer": 10793472,
+                "gpu": 685056
               },
-              "total": 13839360
+              "total": 12627456
             },
             "threeToSix": {
               "perTab": {
-                "main": -1350314.6666666667,
-                "renderer": 10889216,
-                "gpu": 625664
+                "main": -1194325.3333333333,
+                "renderer": 11265706.666666666,
+                "gpu": 564565.3333333334
               },
-              "total": 10180266.666666666
+              "total": 10618197.333333334
             }
           },
           "idle": {
-            "windowMs": 12143.753422999998,
+            "windowMs": 12142.363381000003,
             "growthBytes": {
-              "main": -2813952,
-              "renderer": 262144,
-              "gpu": 14336,
-              "utility": 0,
+              "main": -3381248,
+              "renderer": -42163200,
+              "gpu": 3072,
+              "utility": 7168,
               "extension-runtime": null,
-              "shell": 0,
+              "shell": 2048,
               "other": null
             },
-            "totalGrowthBytes": -2537472,
+            "totalGrowthBytes": -45534208,
             "cpuPercentOneCore": {
-              "main": 1.5645903978925013,
-              "renderer": 5.764280413288167,
-              "gpu": 2.0586715761743446,
+              "main": 1.235344350134633,
+              "renderer": 3.1295390203410687,
+              "gpu": 1.3177006401436075,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -1796,237 +1794,239 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4079.2195859999993,
+              "windowMs": 4067.4839189999984,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -188416,
-                "renderer": 518144,
-                "gpu": 10240,
+                "main": -73728,
+                "renderer": 118784,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 339968,
+              "totalGrowthBytes": 45056,
               "cpuPercentOneCore": {
-                "main": 1.470869580199159,
-                "renderer": 6.61891311089621,
-                "gpu": 2.206304370298738,
+                "main": 1.2292611598644667,
+                "renderer": 1.966817855783136,
+                "gpu": 1.2292611598644667,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.296087061394102,
-              "draws": 51,
+              "totalCpuPercentOneCore": 4.425340175512069,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 19.76037499999802,
+              "observerCostMs": 23.823541999990994,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4044.410376,
+              "windowMs": 4051.9393770000024,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -72704,
-                "renderer": -63488,
-                "gpu": 7168,
+                "main": 1024,
+                "renderer": 69632,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -129024,
+              "totalGrowthBytes": 70656,
               "cpuPercentOneCore": {
-                "main": 0.7417644900236455,
-                "renderer": 5.43960626017343,
-                "gpu": 1.9780386400630694,
+                "main": 1.233977000836062,
+                "renderer": 1.4807724010032743,
+                "gpu": 1.233977000836059,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 8.159409390260155,
-              "draws": 51,
+              "totalCpuPercentOneCore": 3.948726402675376,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 15.294041000001016,
+              "observerCostMs": 11.29120900000271,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4078.2338769999988,
+              "windowMs": 4043.415292999998,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -155648,
-                "renderer": 483328,
-                "gpu": 4096,
+                "main": -81920,
+                "renderer": 137216,
+                "gpu": 6144,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 331776,
+              "totalGrowthBytes": 61440,
               "cpuPercentOneCore": {
-                "main": 1.4712250893305026,
-                "renderer": 6.130104538877089,
-                "gpu": 1.9616334524406647,
+                "main": 0.7419470379888095,
+                "renderer": 3.462419510614433,
+                "gpu": 1.731209755307222,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 9.562963080648252,
-              "draws": 40,
+              "totalCpuPercentOneCore": 5.935576303910476,
+              "draws": 18,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 20.27595900000597,
+              "observerCostMs": 22.928582999993523,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-unfocused",
-              "windowMs": 4068.7936680000057,
+              "windowMs": 4053.6362509999963,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -36864,
-                "renderer": -40960,
-                "gpu": 4096,
+                "main": 0,
+                "renderer": 1394688,
+                "gpu": 6144,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": -73728,
+              "totalGrowthBytes": 1400832,
               "cpuPercentOneCore": {
-                "main": 1.4746385512709652,
-                "renderer": 7.373192756354816,
-                "gpu": 2.2119578269064477,
+                "main": 0.9867683611259493,
+                "renderer": 2.960305083377848,
+                "gpu": 1.2334604514074339,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 11.059789134532233,
-              "draws": 50,
+              "totalCpuPercentOneCore": 5.180533895911228,
+              "draws": 15,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 19.360124999999243,
+              "observerCostMs": 13.873416999995243,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4053.612043000001,
+            "windowMs": 4050.835877000005,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -229376,
-              "renderer": -819200,
-              "gpu": 12288,
-              "utility": 0,
+              "main": -253952,
+              "renderer": -139264,
+              "gpu": 0,
+              "utility": 1024,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -1036288,
+            "totalGrowthBytes": -392192,
             "cpuPercentOneCore": {
-              "main": 0.9867742540649449,
-              "renderer": 8.14088759603579,
-              "gpu": 1.9735485081298898,
+              "main": 0.9874505216840099,
+              "renderer": 1.9749010433680418,
+              "gpu": 1.2343131521050261,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 11.101210358230603,
-            "draws": 54,
+            "totalCpuPercentOneCore": 4.196664717157083,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 21.70691700000316,
+            "observerCostMs": 20.53870800000732,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 1.4710473347648307,
-            "renderer": 6.374508824886649,
-            "gpu": 2.092171505180904,
+            "main": 1.108014760495208,
+            "renderer": 2.463561469580492,
+            "gpu": 1.2337187261217464,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 9.929525071021178,
+          "idleCpuTotalMedianPercent": 4.802937035711649,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
               "rates": [
-                12568658.999525955, 13499670.78354865, 13499670.78354865
+                14139655.172406698, 12864313.725490196, 12814062.499982517
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 106843136,
-                "renderer": 304031744,
-                "gpu": 60105728
+                "main": 107144192,
+                "renderer": 302873600,
+                "gpu": 62887936
               },
               "retained": {
-                "main": -152576,
-                "renderer": -2209792,
-                "gpu": -600064
+                "main": -1437696,
+                "renderer": 5197824,
+                "gpu": -844800
               },
-              "cpuPercentOneCore": 92.18314335879869
+              "cpuPercentOneCore": 89.7052576430951
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
               "rates": [
-                2647667.473960226, 11008255.034657957, 11082635.13178762
+                2485181.818181818, 9970942.249250706, 10001341.463418184
               ],
-              "bytes": [328046, 328046, 328046],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 116627456,
-                "renderer": 326127616,
-                "gpu": 59500544
+                "main": 116064256,
+                "renderer": 330847232,
+                "gpu": 62063616
               },
               "retained": {
-                "main": 8566784,
-                "renderer": 37916672,
-                "gpu": -10240
+                "main": 9447424,
+                "renderer": 23330816,
+                "gpu": 0
               },
-              "cpuPercentOneCore": 168.70206323158277
+              "cpuPercentOneCore": 166.66871782827454
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
-              "rates": [18533446.324563053, 17732000, 21028333.32128154],
-              "bytes": [328042, 328042, 328042],
+              "rates": [
+                12104797.04795488, 15400938.967144568, 15328971.962641839
+              ],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 116267008,
-                "renderer": 346789888,
-                "gpu": 59492352
+                "main": 115838976,
+                "renderer": 340864000,
+                "gpu": 62046208
               },
               "retained": {
-                "main": -655360,
-                "renderer": 6383616,
-                "gpu": 10240
+                "main": -749568,
+                "renderer": 16709632,
+                "gpu": 2048
               },
-              "cpuPercentOneCore": 130.49089168970553
+              "cpuPercentOneCore": 95.6103192190246
             }
           ],
           "latency": {
-            "medianMs": 29.899999991059303,
-            "medianCorrectedMs": 17.799999997019768,
+            "medianMs": 30.900000000023283,
+            "medianCorrectedMs": 12.200000000011642,
             "failures": 0,
-            "medianGridToDrawMs": 481.40000000596046
+            "medianGridToDrawMs": 10.5
           }
         },
         {
@@ -2036,139 +2036,139 @@
               "tabs": 1,
               "roles": {
                 "main": {
-                  "steadyBytes": 108912640,
-                  "peakBytes": 109026304
+                  "steadyBytes": 110455808,
+                  "peakBytes": 110487552
                 },
                 "renderer": {
-                  "steadyBytes": 242905088,
-                  "peakBytes": 243224576
+                  "steadyBytes": 258022400,
+                  "peakBytes": 258043904
                 },
                 "gpu": {
-                  "steadyBytes": 57003008,
-                  "peakBytes": 57046016
+                  "steadyBytes": 59765760,
+                  "peakBytes": 59830272
                 },
                 "utility": {
-                  "steadyBytes": 25909248,
-                  "peakBytes": 25957376
+                  "steadyBytes": 25838592,
+                  "peakBytes": 25886720
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 2889728,
-                  "peakBytes": 2994176
+                  "steadyBytes": 4558848,
+                  "peakBytes": 4662272
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 434881536
+              "totalBytes": 454140928
             },
             "three": {
               "tabs": 3,
               "roles": {
                 "main": {
-                  "steadyBytes": 111048704,
-                  "peakBytes": 111121408
+                  "steadyBytes": 111249408,
+                  "peakBytes": 111264768
                 },
                 "renderer": {
-                  "steadyBytes": 266839040,
-                  "peakBytes": 267095040
+                  "steadyBytes": 281586688,
+                  "peakBytes": 281640960
                 },
                 "gpu": {
-                  "steadyBytes": 58689536,
-                  "peakBytes": 58696704
+                  "steadyBytes": 60984320,
+                  "peakBytes": 60989440
                 },
                 "utility": {
-                  "steadyBytes": 25944064,
-                  "peakBytes": 25959424
+                  "steadyBytes": 25873408,
+                  "peakBytes": 25884672
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 10545152,
-                  "peakBytes": 10612736
+                  "steadyBytes": 13178880,
+                  "peakBytes": 13249536
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 462582784
+              "totalBytes": 479693824
             },
             "six": {
               "tabs": 6,
               "roles": {
                 "main": {
-                  "steadyBytes": 107013120,
-                  "peakBytes": 107024384
+                  "steadyBytes": 107303936,
+                  "peakBytes": 107316224
                 },
                 "renderer": {
-                  "steadyBytes": 298247168,
-                  "peakBytes": 299816960
+                  "steadyBytes": 314030080,
+                  "peakBytes": 314086400
                 },
                 "gpu": {
-                  "steadyBytes": 60014592,
-                  "peakBytes": 60027904
+                  "steadyBytes": 63235072,
+                  "peakBytes": 63240192
                 },
                 "utility": {
-                  "steadyBytes": 25947136,
-                  "peakBytes": 25958400
+                  "steadyBytes": 25872384,
+                  "peakBytes": 25883648
                 },
                 "extension-runtime": {
                   "steadyBytes": null,
                   "peakBytes": null
                 },
                 "shell": {
-                  "steadyBytes": 20613120,
-                  "peakBytes": 20656128
+                  "steadyBytes": 26198016,
+                  "peakBytes": 26241024
                 },
                 "other": {
                   "steadyBytes": null,
                   "peakBytes": null
                 }
               },
-              "totalBytes": 491231232
+              "totalBytes": 510469120
             }
           },
           "marginal": {
             "oneToThree": {
               "perTab": {
-                "main": 1068032,
-                "renderer": 11966976,
-                "gpu": 843264
+                "main": 396800,
+                "renderer": 11782144,
+                "gpu": 609280
               },
-              "total": 13850624
+              "total": 12776448
             },
             "threeToSix": {
               "perTab": {
-                "main": -1345194.6666666667,
-                "renderer": 10469376,
-                "gpu": 441685.3333333333
+                "main": -1315157.3333333333,
+                "renderer": 10814464,
+                "gpu": 750250.6666666666
               },
-              "total": 9549482.666666666
+              "total": 10258432
             }
           },
           "idle": {
-            "windowMs": 12158.751756000001,
+            "windowMs": 12183.107130999997,
             "growthBytes": {
-              "main": -3072000,
-              "renderer": -606208,
-              "gpu": 12288,
+              "main": -2358272,
+              "renderer": -44998656,
+              "gpu": 5120,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -3665920,
+            "totalGrowthBytes": -47351808,
             "cpuPercentOneCore": {
-              "main": 1.3981698402231935,
-              "renderer": 5.83941521504981,
-              "gpu": 1.8916415485372624,
+              "main": 1.6416173464575277,
+              "renderer": 3.036992090946428,
+              "gpu": 1.3132938771660225,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
@@ -2178,237 +2178,237 @@
           "idleCpuWindows": [
             {
               "name": "blink-off-focused",
-              "windowMs": 4048.9928770000042,
+              "windowMs": 4066.8229189999984,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -32768,
-                "renderer": 192512,
-                "gpu": 8192,
+                "main": -139264,
+                "renderer": 102400,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 167936,
+              "totalGrowthBytes": -36864,
               "cpuPercentOneCore": {
-                "main": 0.9878999843940697,
-                "renderer": 6.668324894659964,
-                "gpu": 2.2227749648866566,
+                "main": 1.475353149006876,
+                "renderer": 1.721245340508034,
+                "gpu": 1.2294609575057318,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 9.878999843940697,
-              "draws": 48,
+              "totalCpuPercentOneCore": 4.426059447020634,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 21.452708999997412,
+              "observerCostMs": 21.595291999998153,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-off-unfocused",
-              "windowMs": 4037.1913360000035,
+              "windowMs": 4056.288085,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -37888,
-                "renderer": 541696,
-                "gpu": 26624,
+                "main": 6144,
+                "renderer": 94208,
+                "gpu": 0,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 530432,
+              "totalGrowthBytes": 100352,
               "cpuPercentOneCore": {
-                "main": 0.9907878193266785,
-                "renderer": 6.687817780455074,
-                "gpu": 2.2292725934850264,
+                "main": 1.2326540657922733,
+                "renderer": 1.4791848789507278,
+                "gpu": 1.4791848789507278,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 9.907878193266786,
-              "draws": 51,
+              "totalCpuPercentOneCore": 4.191023823693746,
+              "draws": 0,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 16.688999999998487,
+              "observerCostMs": 17.81858399999328,
               "documentHasFocus": false,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-focused",
-              "windowMs": 4082.0986269999994,
+              "windowMs": 4062.6853349999947,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -221184,
-                "renderer": 372736,
-                "gpu": 4096,
+                "main": -151552,
+                "renderer": 956416,
+                "gpu": 14336,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 155648,
+              "totalGrowthBytes": 819200,
               "cpuPercentOneCore": {
-                "main": 1.469832198642761,
-                "renderer": 7.349160993213794,
-                "gpu": 2.204748297964136,
+                "main": 1.4768557014027306,
+                "renderer": 4.184424487307731,
+                "gpu": 1.4768557014027306,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 11.02374148982068,
-              "draws": 38,
+              "totalCpuPercentOneCore": 7.138135890113193,
+              "draws": 18,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 17.276126000004297,
+              "observerCostMs": 21.30229099999997,
               "documentHasFocus": true,
               "visibilityState": "visible"
             },
             {
               "name": "blink-on-unfocused",
-              "windowMs": 4066.428209999998,
+              "windowMs": 4057.7010850000006,
               "sampleTimesValid": true,
               "applicationMemoryComplete": true,
               "growthBytes": {
-                "main": -57344,
-                "renderer": 253952,
-                "gpu": 4096,
+                "main": 12288,
+                "renderer": 264192,
+                "gpu": 2048,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalGrowthBytes": 200704,
+              "totalGrowthBytes": 278528,
               "cpuPercentOneCore": {
-                "main": 1.22958029548,
-                "renderer": 6.639733595592005,
-                "gpu": 2.2132445318639995,
+                "main": 0.9857798581533521,
+                "renderer": 3.9431194326133974,
+                "gpu": 1.7251147517683634,
                 "utility": 0,
                 "extension-runtime": null,
                 "shell": 0,
                 "other": null
               },
-              "totalCpuPercentOneCore": 10.082558422935993,
-              "draws": 50,
+              "totalCpuPercentOneCore": 6.654014042535111,
+              "draws": 17,
               "quiescenceVerified": true,
               "quiescenceScope": "sampled-window",
-              "observerCostMs": 22.066500000000815,
+              "observerCostMs": 19.933833000002778,
               "documentHasFocus": false,
               "visibilityState": "visible"
             }
           ],
           "quiet": {
             "name": "sitting-still-after-history",
-            "windowMs": 4065.729918000012,
+            "windowMs": 4070.7271270000056,
             "sampleTimesValid": true,
             "applicationMemoryComplete": true,
             "growthBytes": {
-              "main": -249856,
-              "renderer": -4796416,
-              "gpu": 4096,
+              "main": -798720,
+              "renderer": -1736704,
+              "gpu": 0,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalGrowthBytes": -5042176,
+            "totalGrowthBytes": -2535424,
             "cpuPercentOneCore": {
-              "main": 1.2297914767687153,
-              "renderer": 8.36258204202729,
-              "gpu": 2.213624658183697,
+              "main": 1.4739381473652868,
+              "renderer": 1.9652508631537158,
+              "gpu": 1.2282817894710725,
               "utility": 0,
               "extension-runtime": null,
               "shell": 0,
               "other": null
             },
-            "totalCpuPercentOneCore": 11.805998176979719,
-            "draws": 48,
+            "totalCpuPercentOneCore": 4.667470799990102,
+            "draws": 0,
             "quiescenceVerified": true,
             "quiescenceScope": "sampled-window",
-            "observerCostMs": 18.26908299999195,
+            "observerCostMs": 22.736082999996142,
             "documentHasFocus": true,
             "visibilityState": "visible"
           },
           "idleCpuMedianPercent": {
-            "main": 1.1101840574033393,
-            "renderer": 6.678071337557519,
-            "gpu": 2.2180097483753283,
+            "main": 1.3540036073995747,
+            "renderer": 2.8321823865607154,
+            "gpu": 1.4780202901767292,
             "utility": 0,
             "extension-runtime": null,
             "shell": 0,
             "other": null
           },
-          "idleCpuTotalMedianPercent": 9.99521830810139,
+          "idleCpuTotalMedianPercent": 5.540036744777872,
           "streams": [
             {
               "name": "ascii",
               "expectedBytes": 328000,
-              "rates": [10187639.750609891, 21301428.563184, 18961965.32118561],
-              "bytes": [328042, 328042, 328042],
+              "rates": [9399426.93409115, 18429213.48315812, 14018803.41878947],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 106246144,
-                "renderer": 299851776,
-                "gpu": 60210176
+                "main": 107244544,
+                "renderer": 295005184,
+                "gpu": 63241216
               },
               "retained": {
-                "main": -68608,
-                "renderer": -1224704,
-                "gpu": -702464
+                "main": -1134592,
+                "renderer": 2872320,
+                "gpu": -1307648
               },
-              "cpuPercentOneCore": 113.21872634412371
+              "cpuPercentOneCore": 90.5306928715038
             },
             {
               "name": "variety",
               "expectedBytes": 328000,
               "rates": [
-                3151258.405108795, 15695980.867958516, 17732216.216216218
+                2442620.9977664067, 11008187.919467388, 11045252.525248196
               ],
-              "bytes": [328046, 328046, 328046],
+              "bytes": [328044, 328044, 328044],
               "peaks": {
-                "main": 116245504,
-                "renderer": 312521728,
-                "gpu": 59505664
+                "main": 116257792,
+                "renderer": 324805632,
+                "gpu": 61954048
               },
               "retained": {
-                "main": 9037824,
-                "renderer": 39047168,
-                "gpu": -18432
+                "main": 9481216,
+                "renderer": 28078080,
+                "gpu": 3072
               },
-              "cpuPercentOneCore": 157.675694291722
+              "cpuPercentOneCore": 168.98084692092246
             },
             {
               "name": "deep-history",
               "expectedBytes": 328000,
               "rates": [
-                10156099.067459129, 11045185.18407686, 7541195.40229885
+                14978995.433813842, 13725523.012572357, 18326256.98327598
               ],
-              "bytes": [328042, 328042, 328042],
+              "bytes": [328040, 328040, 328040],
               "peaks": {
-                "main": 116212736,
-                "renderer": 350436352,
-                "gpu": 59509760
+                "main": 116421632,
+                "renderer": 334107648,
+                "gpu": 61957120
               },
               "retained": {
-                "main": -1134592,
-                "renderer": 7256064,
-                "gpu": 2048
+                "main": -11264,
+                "renderer": -5697536,
+                "gpu": -5120
               },
-              "cpuPercentOneCore": 116.09487233163487
+              "cpuPercentOneCore": 119.10811210412903
             }
           ],
           "latency": {
-            "medianMs": 20.799999997019768,
-            "medianCorrectedMs": 14.099999994039536,
+            "medianMs": 27.400000000023283,
+            "medianCorrectedMs": 13.299999999988358,
             "failures": 0,
-            "medianGridToDrawMs": 491.59999999403954
+            "medianGridToDrawMs": 7.2999999999883585
           }
         }
       ]
@@ -2419,33 +2419,33 @@
     "fullLines": 10000,
     "deltas": [
       {
-        "main": 183296,
-        "renderer": 58404864,
-        "gpu": 429056
+        "main": 147456,
+        "renderer": 59152384,
+        "gpu": -113664
       },
       {
-        "main": -30720,
-        "renderer": 71068672,
-        "gpu": -150528
+        "main": 813056,
+        "renderer": 56297472,
+        "gpu": 389120
       },
       {
-        "main": -104448,
-        "renderer": 54625280,
-        "gpu": -45056
+        "main": -135168,
+        "renderer": 53427200,
+        "gpu": 497664
       }
     ]
   },
   "extensionRuntime": {
     "build": {
-      "runtimeIndex": "3a028677fbbe0f9875a38b220b9446cc031166c1ceaba84f8b437ebb920342fe",
-      "runtimePackages": "95f0b1705f7a013a541cde669823fbaa1d2dcd6a76397cac39df35899d84a226",
-      "runtimeBootstrap": "9bfc2021f88fc8fe2b9f51b469c0442c64a625e146bf9e292ec742aa339d81b0",
+      "runtimeIndex": "adca575481dbb559c6052fcc38c8d37afedaf5da7d0fd6c674e940f831f2e85c",
+      "runtimePackages": "0b6656426f6629687bc939051d6d021b110df4b17fcaeaf9d9be3496f5fb8402",
+      "runtimeBootstrap": "e0b68876e92213859d87319564bc8ea88e4ead93441893878ed1444fa4a7c5da",
       "runtimeLeases": "fe5239919c41aada2bcce52ce6e707c416ff1777401feb38434f4946729132c5"
     },
-    "windowMs": 5783.116628,
+    "windowMs": 5574.536461,
     "processCount": 1,
-    "steadyBytes": 48999424,
-    "growthBytes": -32768,
+    "steadyBytes": 48003072,
+    "growthBytes": -23552,
     "cpuPercentOneCore": 0,
     "settled": true
   }
