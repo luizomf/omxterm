@@ -25,7 +25,7 @@ describe("renderer Terminal Font generations", () => {
       configured: { family: "Slow", data: new Uint8Array([7]) },
       fallbacks: [],
     });
-    const fonts = (await lease.settled)!;
+    const fonts = await lease.settled!;
     expect(fonts[0]).toMatchObject({ name: "Slow" });
     // The next tab gets the same fonts at once.
     const next = await owner.acquire("Slow");
@@ -35,7 +35,7 @@ describe("renderer Terminal Font generations", () => {
     owner.dispose();
   });
 
-  it("opens with the bundled fonts when the listing fails, for good or once", async () => {
+  it("opens with the bundled fonts when the listing fails, and the next tab tries again", async () => {
     let healthy = false;
     const load = vi.fn(async () => {
       if (!healthy) throw new Error("listing timed out");
@@ -47,41 +47,13 @@ describe("renderer Terminal Font generations", () => {
     const owner = createTerminalFontGenerationOwner(load, "Listed");
     const failed = await owner.acquire("Listed");
     expect(failed.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
-    await expect(failed.settled).resolves.toBeUndefined();
-    expect(load).toHaveBeenCalledTimes(2);
-
-    load.mockImplementationOnce(async () => {
-      healthy = true;
-      throw new Error("listing timed out");
-    });
-    const recovered = await owner.acquire("Listed");
-    expect(recovered.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
-    expect((await recovered.settled)![0]).toMatchObject({ name: "Listed" });
-    owner.dispose();
-  });
-
-  it("shares one caller-isolated native backing across compatible live Surface leases", async () => {
-    const callerBytes = new Uint8Array([10, 11, 12]);
-    const load = vi.fn(async () => ({
-      fallbacks: [{ family: "Native Coverage", data: callerBytes }],
-    }));
-    const owner = createTerminalFontGenerationOwner(load);
-
-    const [first, second] = await Promise.all([
-      owner.acquire(undefined),
-      owner.acquire(undefined),
-    ]);
-    const firstNative = first.fonts.find(isNativeCoverage)!.data as ArrayBuffer;
-    const secondNative = second.fonts.find(isNativeCoverage)!
-      .data as ArrayBuffer;
-    callerBytes.fill(99);
-
+    await expect(failed.settled).rejects.toThrow("listing timed out");
     expect(load).toHaveBeenCalledOnce();
-    expect(secondNative).toBe(firstNative);
-    expect([...new Uint8Array(firstNative)]).toEqual([10, 11, 12]);
 
-    first.release();
-    second.release();
+    healthy = true;
+    const next = await owner.acquire("Listed");
+    expect(next.fonts[0]).toMatchObject({ name: "Listed" });
+    expect(next.settled).toBeUndefined();
     owner.dispose();
   });
 

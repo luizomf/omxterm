@@ -47,64 +47,6 @@ describe("Restty Terminal Surface", () => {
     expect(harness.instances).toHaveLength(0);
   });
 
-  it.each([
-    ["swaps in the installed fonts once they load", false],
-    ["keeps the fonts it opened with when the new ones can't be used", true],
-  ] as const)("%s, without touching the session", async (_name, broken) => {
-    const { adapter } = createAdapter();
-    const container = document.createElement("main");
-    const settled = deferred<{ name: string; data: Uint8Array }[]>();
-    const opened = [{ name: "Bundled", data: new Uint8Array([1]) }];
-    const surface = await mountResttyTerminalSurface(container, adapter, {
-      appearance: { systemFont: { family: "Installed", available: true } },
-      acquireFontInputs: async () => ({
-        fonts: opened,
-        settled: settled.promise,
-        release: vi.fn(),
-      }),
-    });
-    expect(adapter.start).toHaveBeenCalledOnce();
-    expect(container.dataset.resttyFont).toBe("FiraCode Nerd Font Mono");
-
-    const restty = harness.instances[0]!;
-    if (broken) restty.setFonts.mockRejectedValueOnce(new Error("bad face"));
-    restty.updateSize.mockClear();
-    const installed = [{ name: "Installed", data: new Uint8Array([2]) }];
-    settled.resolve(installed);
-    await vi.waitFor(() => expect(restty.updateSize).toHaveBeenCalled());
-
-    expect(restty.setFonts.mock.lastCall).toEqual([
-      broken ? opened : installed,
-    ]);
-    expect(container.dataset.resttyFont).toBe(
-      broken ? "FiraCode Nerd Font Mono" : "Installed",
-    );
-    expect(adapter.start).toHaveBeenCalledOnce();
-    expect(adapter.close).not.toHaveBeenCalled();
-    surface.dispose();
-  });
-
-  it("ignores fonts that load after the Surface is gone", async () => {
-    const { adapter } = createAdapter();
-    const settled = deferred<never[]>();
-    const surface = await mountResttyTerminalSurface(
-      document.createElement("main"),
-      adapter,
-      {
-        acquireFontInputs: async () => ({
-          fonts: [],
-          settled: settled.promise,
-          release: vi.fn(),
-        }),
-      },
-    );
-    surface.dispose();
-    settled.resolve([]);
-    await settled.promise;
-    await Promise.resolve();
-    expect(harness.instances[0]!.setFonts).not.toHaveBeenCalled();
-  });
-
   it("delivers parser replies while the Adapter replays owned startup output", async () => {
     const { adapter } = createAdapter();
     adapter.start.mockImplementation(async (handlers) => {

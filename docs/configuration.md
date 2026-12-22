@@ -138,7 +138,7 @@ In **Settings → Appearance**, choose the font family and size. To set a font s
 }
 ```
 
-`font.size` accepts integers from 8 to 72 CSS pixels. `font.family` must match an installed system font; the default is the bundled FiraCode Nerd Font Mono. `font.lineHeight` accepts 1.0–2.0 and `font.ligatures` is a boolean. Font family and line height apply to new tabs; restart to update open tabs.
+`font.size` accepts integers from 8 to 72 CSS pixels. `font.family` must match an installed system font; the default is the bundled FiraCode Nerd Font Mono, which a tab also uses until a slow system lists its fonts. `font.lineHeight` accepts 1.0–2.0 and `font.ligatures` is a boolean. Font family and line height apply to new tabs; restart to update open tabs.
 
 Terminal padding is set in CSS pixels from 0 to 128. The default is 12 on every side. `scrollback.lines` accepts 0–100000 lines and defaults to 10000; setting it to 0 disables history. On Linux, installed optional fonts can provide emoji and CJK fallback.
 

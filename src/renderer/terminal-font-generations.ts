@@ -4,17 +4,17 @@ import {
   type TerminalFontInput,
 } from "../terminal-surface/terminal-font-stack";
 
-// Installed fonts usually answer well within this. Past it a tab opens with the
-// bundled ones instead of waiting for a slow machine (#1243).
+// Installed fonts answer well within this, on a busy machine too. Past it a tab
+// opens with the bundled ones instead of waiting (#1243).
 const FONT_GRACE_MS = 3_000;
 
 export interface TerminalFontGenerationLease {
   readonly fonts: readonly TerminalFontInput[];
   /**
-   * Present when |fonts| are only the bundled ones: the generation's own fonts
-   * once they load, or undefined when they can't. Never rejects.
+   * Present when `fonts` are only the bundled ones: the generation's own fonts
+   * once they load. Rejects when they can't.
    */
-  readonly settled?: Promise<readonly TerminalFontInput[] | undefined>;
+  readonly settled?: Promise<readonly TerminalFontInput[]>;
   release(): void;
 }
 
@@ -113,6 +113,8 @@ export function createTerminalFontGenerationOwner(
     let graceTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const loading = load(generation);
+      // The Surface reads the failure from `settled`, unless it is gone by then.
+      loading.catch(() => {});
       const fonts = await Promise.race([
         loading.catch(() => undefined),
         new Promise<undefined>((resolve) => {
@@ -125,15 +127,11 @@ export function createTerminalFontGenerationOwner(
         throw new Error("Terminal Font generation acquisition was cancelled");
       }
       if (fonts) return { fonts, release };
-      const settled = loading
-        .catch(() =>
-          // One more try: a listing that timed out once often answers next time.
-          disposed || referenceReleased || generation.retired
-            ? undefined
-            : load(generation),
-        )
-        .catch(() => undefined);
-      return { fonts: terminalFontInputs({ fallbacks: [] }), settled, release };
+      return {
+        fonts: terminalFontInputs({ fallbacks: [] }),
+        settled: loading,
+        release,
+      };
     } catch (error) {
       release();
       throw error;

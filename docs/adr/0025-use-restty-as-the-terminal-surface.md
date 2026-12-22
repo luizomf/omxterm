@@ -152,6 +152,12 @@ superseded delivery identities after preceding Surface registrations. Surviving
 owners retain only their two creation-time values, avoiding unbounded reload
 history. This bookkeeping is separate from tab ownership and native shutdown.
 
+A Surface doesn't wait for native fonts beyond a short grace period: a slow or
+failing operating-system lookup must not keep a terminal from opening. It mounts
+with the bundled fonts, then replaces them through Restty's runtime font setter,
+keeping the core and PTY. A failure is reported beside the running terminal
+rather than replacing it, and is never answered with another family's fonts.
+
 Native font acquisition has its own lifetime: once a current-family read has
 started, its captured result may complete for surviving renderer consumers even
 if the family changes, including change-away-and-back. Only controller disposal

@@ -69,7 +69,7 @@ const harness = vi.hoisted(() => {
           isBracketedPasteEnabled: () => this.bracketedPaste,
           encodeKeyPress: vi.fn(() => ""),
           isAltScreen: vi.fn(() => false),
-          setFonts: vi.fn(async () => {}),
+          setFonts: async () => {},
           setFontSize: vi.fn(),
           setLigatures: vi.fn(),
           setOptionKeyMode: vi.fn(),
@@ -88,9 +88,7 @@ const harness = vi.hoisted(() => {
       return this.pane;
     }
 
-    services() {
-      return this.options.services;
-    }
+    readonly services = () => this.options.services;
   }
   return { FakeRestty };
 });

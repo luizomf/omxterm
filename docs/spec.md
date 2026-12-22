@@ -1425,7 +1425,12 @@ startup, shell exit, tab close and renderer-loss cleanup.
 ### Surface startup and failure
 
 - A PTY starts only after the bundled Terminal Font Stack TTFs, the Ghostty core
-  and a working WebGL2 backend are ready.
+  and a working WebGL2 backend are ready. It never depends on the installed
+  fonts: when they take over 3 seconds or can't be loaded, the Surface opens
+  with the bundled ones. Fonts that arrive later are swapped in and refit the
+  same Surface and PTY. A failure shows a persistent, non-blocking notice with
+  its cause, and the Surface keeps the bundled fonts; the next new tab asks
+  again.
 - On Linux, main permits Chromium's SwiftShader WebGL fallback when available.
   It does not force software rendering or change the GPU blocklist or driver
   selection. It does not guarantee backend availability or successful
@@ -1497,7 +1502,8 @@ startup, shell exit, tab close and renderer-loss cleanup.
   PowerShell process answers every lookup of a load. Known limitation: a
   failed on-demand read after validation can put a native font path in the IPC
   rejection. It does not grant arbitrary filesystem access.
-- A Surface applies its font family and line height when it is created. After
+- A Surface applies its font family and line height when it is created, or as
+  soon as a [late family loads](#surface-startup-and-failure). After
   User Configuration Reload, existing Surfaces keep theirs and new Surfaces use
   the latest values, so a restart applies them everywhere. Theme, font size,
   programming ligatures and padding update live and refit the same PTY.

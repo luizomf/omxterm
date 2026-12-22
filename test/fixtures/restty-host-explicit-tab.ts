@@ -40,6 +40,7 @@ export async function exerciseExplicitResttyTab(options: {
   // must open anyway, then take the font once it is listed (#1243).
   const heldListing = options.beginFontLoad();
   let fontWhileListing: string | undefined;
+  let gridWhileListing: string | undefined;
   try {
     window.webContents.send(terminalIpc.tabCommand, { action: "new" });
     await waitFor(
@@ -49,11 +50,15 @@ export async function exerciseExplicitResttyTab(options: {
     if (heldListing.physicalLoads() !== 1)
       throw new Error("The explicit tab did not wait on a font listing");
     fontWhileListing = (await surfaceFonts())[1];
+    gridWhileListing = JSON.stringify(options.resizes[1]!.at(-1));
   } finally {
     heldListing.release();
   }
   await waitFor(
-    async () => (await surfaceFonts())[1] !== fontWhileListing,
+    // The new grid is Restty's own, measured from the listed font's cells.
+    async () =>
+      (await surfaceFonts())[1] !== fontWhileListing &&
+      JSON.stringify(options.resizes[1]!.at(-1)) !== gridWhileListing,
     "listed font swapped into the open tab",
   );
   await waitFor(

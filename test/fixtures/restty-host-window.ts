@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from "electron";
 import path from "node:path";
 import { recordResttyHostPhase as phase } from "./restty-host-phases";
+import { nativeFixturePlatform } from "./restty-host-platform";
 
 export async function initializeResttyHostWindow(
   window: BrowserWindow,
@@ -17,6 +18,15 @@ export async function initializeResttyHostWindow(
   window.showInactive();
   phase("first-session", "begin");
   await waitFor(sessionReady, "default Restty session");
+  // A slow listing opens the tab first and resizes it when its font arrives.
+  await waitFor(
+    () =>
+      window.webContents.executeJavaScript(
+        `document.querySelector('.restty-terminal-surface')?.dataset.resttyFont === ${JSON.stringify(nativeFixturePlatform.configuredFontFamily)}`,
+        true,
+      ) as Promise<boolean>,
+    "configured font in the first Restty tab",
+  );
   phase("first-session", "complete");
   const onFocus = () => phase("native-focus-event", "complete");
   window.once("focus", onFocus);

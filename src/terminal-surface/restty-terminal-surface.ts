@@ -289,21 +289,26 @@ export async function mountResttyTerminalSurface(
     if (restoring) current.runtime.render.refresh();
   };
   const adoptSettledFonts = async (
-    current: PatchedResttyPane,
+    { runtime: { terminal } }: PatchedResttyPane,
     { fonts: opened, settled }: TerminalFontInputLease,
   ) => {
-    const fonts = await settled;
-    if (!fonts || isInactive()) return;
-    const { terminal } = current.runtime;
+    if (!settled) return;
+    let swapping = false;
     try {
+      const fonts = await settled;
+      if (isInactive()) return;
+      swapping = true;
       await terminal.setFonts([...fonts]);
       container.dataset.resttyFont =
         initialFamily ?? DEFAULT_TERMINAL_FONT_FAMILY;
-    } catch {
+    } catch (cause) {
+      if (isInactive()) return;
+      options.onFontError?.(errorDetail(cause));
+      if (!swapping) return;
       // Restty dropped the old faces first: put back the ones that worked.
-      if (!isInactive()) await terminal.setFonts([...opened]);
+      await terminal.setFonts([...opened]);
     }
-    if (!isInactive()) refit();
+    refit();
   };
   const geometry = createSurfaceGeometry(container, isSurfaceVisible, refit);
   const applyConfiguration = (configuration: TerminalSurfaceConfiguration) => {
@@ -443,7 +448,7 @@ export async function mountResttyTerminalSurface(
     // Allow parser replies before startup output can replay synchronously.
     ready = true;
     void adoptSettledFonts(pane, fontLease).catch((cause: unknown) =>
-      fail({ kind: "initialization", detail: String(cause) }),
+      fail({ kind: "initialization", detail: errorDetail(cause) }),
     );
     await start({
       onOutput(data) {
@@ -635,13 +640,16 @@ function resolveTheme(theme = DEFAULT_TERMINAL_THEME): TerminalTheme {
   return theme;
 }
 
+function errorDetail(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
 function throwInitializationFailure(
   cause: unknown,
   fail: (failure: TerminalSurfaceFailure) => void,
 ): never {
-  const detail = cause instanceof Error ? cause.message : String(cause);
   try {
-    fail({ kind: "initialization", detail });
+    fail({ kind: "initialization", detail: errorDetail(cause) });
   } catch (cleanupError) {
     throw new AggregateError(
       [cause, cleanupError],

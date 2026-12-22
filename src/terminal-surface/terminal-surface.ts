@@ -123,9 +123,9 @@ export interface TerminalSurfaceConfiguration {
 
 export interface TerminalFontInputLease {
   readonly fonts: readonly TerminalFontInput[];
-  // Better fonts still loading when the Surface had to open; undefined when
-  // they can't be loaded. The Surface swaps them in live.
-  readonly settled?: Promise<readonly TerminalFontInput[] | undefined>;
+  // The requested fonts, when the Surface had to open before they loaded. It
+  // swaps them in live, or reports onFontError and keeps what it opened with.
+  readonly settled?: Promise<readonly TerminalFontInput[]>;
   release(): void;
 }
 
@@ -162,6 +162,8 @@ export interface TerminalSurfaceOptions {
   // Retain host pane focus even when the terminal popup is disabled.
   readonly onContextMenu?: () => void;
   readonly onClipboardError?: () => void;
+  // The Surface keeps running with the fonts it opened with.
+  readonly onFontError?: (detail: string) => void;
   // Core host only: final encoded genuine-key bytes, never parser/pointer input.
   // Returning true owns delivery, including a later revocation refusal.
   readonly routeKeyInput?: (text: string) => boolean;
