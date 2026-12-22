@@ -1,11 +1,15 @@
 import { mountResttyTerminalSurface as mountRealSurface } from "../../src/terminal-surface/restty-terminal-surface";
 import type { TerminalSurface } from "../../src/terminal-surface/terminal-surface";
-import type { TerminalSessionId } from "../../src/shared/terminal-contract";
+import type {
+  TerminalSessionId,
+  TerminalSize,
+} from "../../src/shared/terminal-contract";
 import { instrumentHiddenWebGL } from "./restty-hidden-presentation";
 
 // Fixture-only observation of the production renderer. The real mount, the real
 // preload bridge and the real Restty runtime stay in place; this module records
-// what the application already produced (draws, grid text, output bytes) and
+// what the application already produced (draws, negotiated grid, grid text,
+// output bytes) and
 // never replaces host policy. Text export is the expensive call, so hot waits
 // first compare the application's own cumulative output offset and read the grid
 // once; the cost is measured and reported.
@@ -116,6 +120,7 @@ const draws = instrumentHiddenWebGL();
 const recorded: RecordedSurface[] = [];
 const sessions: string[] = [];
 const outputBytes = new Map<string, number>();
+const sizes = new Map<string, TerminalSize>();
 let configuration: EffectiveConfiguration | null = null;
 let webglRenderer: string | null = null;
 let input: InputResult = {
@@ -172,15 +177,36 @@ function textOf(record: RecordedSurface): string {
   return record.surface.exportText("content");
 }
 
-function gridOf(record: RecordedSurface) {
-  const geometry = record.surface.geometry();
-  if (!geometry) return { columns: 0, rows: 0, cellWidth: 0, cellHeight: 0 };
+const UNAVAILABLE_GRID = { columns: 0, rows: 0, cellWidth: 0, cellHeight: 0 };
+
+// The grid the application last sent to the session, never
+// `Surface.geometry()`: that call refits the Surface, which marks it dirty and
+// draws inside the idle windows it is meant to observe (#850). A hidden
+// Surface, or one whose canvas no longer matches its box or its grid (a refit
+// is still pending), reports no grid instead of an old one.
+function gridOf(record: RecordedSurface, session: string | undefined) {
+  const { canvas, container } = record;
+  const size = session === undefined ? undefined : sizes.get(session);
+  if (!size?.pixelWidth || !size.pixelHeight || container.hidden)
+    return UNAVAILABLE_GRID;
+  const box = canvas.getBoundingClientRect();
   const scale = window.devicePixelRatio;
+  const cellWidth = size.pixelWidth / size.cols;
+  const cellHeight = size.pixelHeight / size.rows;
+  if (
+    box.width <= 0 ||
+    box.height <= 0 ||
+    canvas.width !== Math.max(1, Math.floor(box.width * scale)) ||
+    canvas.height !== Math.max(1, Math.floor(box.height * scale)) ||
+    size.cols !== Math.max(1, Math.floor(canvas.width / cellWidth)) ||
+    size.rows !== Math.max(1, Math.floor(canvas.height / cellHeight))
+  )
+    return UNAVAILABLE_GRID;
   return {
-    columns: Math.round(record.canvas.width / (geometry.cellWidth * scale)),
-    rows: Math.round(record.canvas.height / (geometry.cellHeight * scale)),
-    cellWidth: geometry.cellWidth,
-    cellHeight: geometry.cellHeight,
+    columns: size.cols,
+    rows: size.rows,
+    cellWidth: (cellWidth * box.width) / canvas.width,
+    cellHeight: (cellHeight * box.height) / canvas.height,
   };
 }
 
@@ -193,7 +219,7 @@ function frameOf(record: RecordedSurface): SurfaceFrame {
     tabIndex,
     visible: !record.container.hasAttribute("hidden"),
     draws: drawCount(record.canvas),
-    ...gridOf(record),
+    ...gridOf(record, sessions[tabIndex]),
     characters: 0,
     contentHash: 0,
     session: sessions[tabIndex] ?? null,
@@ -413,6 +439,11 @@ function readWebglRenderer(): string | null {
 export function recordSession(sessionId: string): void {
   sessions.push(sessionId);
   if (!outputBytes.has(sessionId)) outputBytes.set(sessionId, 0);
+}
+
+// The size the application sent to the session: the grid and its device pixels.
+export function recordSize(sessionId: string, size: TerminalSize): void {
+  sizes.set(sessionId, size);
 }
 
 // `end` is the application's cumulative byte offset for the session, so several
