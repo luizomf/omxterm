@@ -240,7 +240,15 @@ pane being shown take over the canvas and context the budget just released for i
 dropped on reuse) and `restore(handed)` draws on them. Whoever holds a released
 context passes it on in the same call or frees it, so none is ever kept spare. The
 integration test above also checks that a moved canvas has only its new pane's
-listeners and draws the pixels of a pane that never gave its context up.
+listeners and draws the pixels of a pane that never gave its context up, also
+between panes of different sizes, with an image and scrolled into their history.
+
+A release also replaces the native scroll host, so `paneResizeCorrections`
+(`scripts/restty-pane-resize-corrections.mjs`) makes Restty's resize observer watch
+the pane around it; the same test resizes a restored pane. A context can now
+outlive many zooms and font changes, so `glyphTextureCorrections`
+(`scripts/restty-glyph-texture-corrections.mjs`) deletes the glyph textures they
+replace.
 
 ### Idle rendering
 

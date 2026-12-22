@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
@@ -121,6 +121,13 @@ export const contextReleaseProbe = { context: 0, shaders: 0, wait: 0, atlas: 0, 
         platform: "browser",
       }),
     );
+    // The layout that gives a pane its height in the app.
+    void start(() =>
+      copyFile(
+        path.join(projectRoot, "src/renderer/terminal-window.css"),
+        path.join(root, "terminal-window.css"),
+      ),
+    );
     void start(async () => {
       const policy = (
         await readFile(
@@ -131,7 +138,7 @@ export const contextReleaseProbe = { context: 0, shaders: 0, wait: 0, atlas: 0, 
       if (!policy) throw new Error("Production renderer CSP is missing");
       await writeFile(
         path.join(root, "index.html"),
-        `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}"></head><body style="margin:0"><div id="terminal-tabs" style="position:relative;width:960px;height:640px"></div><script src="./renderer.js"></script></body></html>`,
+        `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}"><link rel="stylesheet" href="./terminal-window.css"></head><body style="margin:0"><div id="terminal-tabs" style="position:relative;width:960px;height:640px"></div><script src="./renderer.js"></script></body></html>`,
       );
     });
     void start(() =>

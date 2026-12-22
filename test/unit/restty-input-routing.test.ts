@@ -22,6 +22,8 @@ import { commandOutputCorrections } from "../../scripts/restty-command-output-co
 import { gpuReleaseCorrections } from "../../scripts/restty-gpu-release-corrections.mjs";
 import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-corrections.mjs";
 import { gpuHandoverCorrections } from "../../scripts/restty-gpu-handover-corrections.mjs";
+import { paneResizeCorrections } from "../../scripts/restty-pane-resize-corrections.mjs";
+import { glyphTextureCorrections } from "../../scripts/restty-glyph-texture-corrections.mjs";
 import { runInNewContext } from "node:vm";
 import { createInputHandler } from "restty/internal";
 import { describe, expect, it, vi } from "vitest";
@@ -89,7 +91,14 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
-    const preGpuHandover = reverse(source, gpuHandoverCorrections);
+    const prePaneResize = reverse(
+      reverse(source, glyphTextureCorrections),
+      paneResizeCorrections,
+    );
+    expect(hash(prePaneResize)).toBe(
+      "cc81c8efa0541146a54ce3a1c6f2d9d200975a02408e1da3742316f2ea450ad8",
+    );
+    const preGpuHandover = reverse(prePaneResize, gpuHandoverCorrections);
     expect(hash(preGpuHandover)).toBe(
       "fdbcb6aeaad73e39b30a3914d22430cae8eb688fd2b595fd9e3e09efe005ed0a",
     );

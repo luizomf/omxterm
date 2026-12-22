@@ -12,7 +12,7 @@ type Runtime = PatchedResttyPane["runtime"] & {
 
 // A WebGL2 context that accepts everything and keeps the atlases uploaded.
 function fakeContext(uploads: Uint8Array[]) {
-  const textures = new Set<object>();
+  const own = (textures = new Set<object>());
   const answers: Record<string, unknown> = {
     getShaderParameter: () => true,
     getProgramParameter: () => true,
@@ -21,11 +21,11 @@ function fakeContext(uploads: Uint8Array[]) {
     createProgram: () => ((programs += 1), {}),
     createTexture: () => {
       const texture = {};
-      textures.add(texture);
+      own.add(texture);
       return texture;
     },
-    deleteTexture: (texture: object) => textures.delete(texture),
-    liveTextures: () => textures.size,
+    deleteTexture: (texture: object) => own.delete(texture),
+    liveTextures: () => own.size,
     texImage2D: (...args: unknown[]) => {
       const pixels = args.at(-1);
       if (pixels instanceof Uint8Array) uploads.push(pixels.slice());
@@ -46,6 +46,8 @@ const bytes = readFileSync(
   path.resolve(import.meta.dirname, "../../assets/fonts/DejaVuSansMono.ttf"),
 );
 let uploads: Uint8Array[];
+// Not deleted yet, in the newest context.
+let textures: Set<object>;
 let outlines: number;
 let programs: number;
 let lost: number;
@@ -210,6 +212,31 @@ it("creates its own context when the handed-over one was lost", () => {
   expect(runtime.render.restore(handed)).toBe(true);
   expect(programs).toBeGreaterThan(0);
   expect(document.querySelector("canvas")).not.toBe(handed.canvas);
+});
+
+it("deletes the glyph textures that a zoom, display or font change replaces", async () => {
+  draw();
+  const live = textures.size;
+  expect(live).toBeGreaterThan(0);
+  const terminal = runtime.terminal as unknown as {
+    setFontSize(size: number): void;
+    setFontHinting(enabled: boolean): void;
+    setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
+  };
+  const changes = {
+    zoom: () => terminal.setFontSize(24),
+    display() {
+      vi.stubGlobal("devicePixelRatio", 2);
+      runtime.interaction.updateSize(true);
+    },
+    hinting: () => terminal.setFontHinting(true),
+    fonts: () => terminal.setFonts([{ data: new Uint8Array(bytes).buffer }]),
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    await change();
+    expect(draw().uploads, name).toHaveLength(1);
+    expect(textures.size, name).toBe(live);
+  }
 });
 
 it("draws what changed while the context was released", () => {
