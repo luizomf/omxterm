@@ -30,7 +30,7 @@ sudo dnf install gcc-c++ make python3 patch binutils procps-ng fontconfig file x
 sudo pacman -S --needed base-devel python patch binutils procps-ng fontconfig file xorg-xwayland xdotool ttf-dejavu ttf-liberation
 ```
 
-- `npm ci` patches and rebuilds the `node-pty` addon (with exec-status reporting) on ARM64 and x64, so both need C++ build tools and `patch`.
+- `npm ci` patches and rebuilds the `node-pty` addon (with exec-status reporting and spawn-time pixel size) on ARM64 and x64, so both need C++ build tools and `patch`.
 - Check the fixture fonts with `fc-list : family`. Native tests that need a missing one skip with `Fixture font not installed: …`.
 - Linux package verification also needs Python 3.9+ and pidfd support (kernel 5.3+). Without them it fails instead of signaling by bare PID.
 
