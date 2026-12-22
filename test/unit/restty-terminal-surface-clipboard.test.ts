@@ -69,6 +69,7 @@ const harness = vi.hoisted(() => {
           isBracketedPasteEnabled: () => this.bracketedPaste,
           encodeKeyPress: vi.fn(() => ""),
           isAltScreen: vi.fn(() => false),
+          setFonts: vi.fn(async () => {}),
           setFontSize: vi.fn(),
           setLigatures: vi.fn(),
           setOptionKeyMode: vi.fn(),

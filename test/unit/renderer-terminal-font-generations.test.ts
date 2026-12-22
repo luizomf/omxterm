@@ -1,10 +1,65 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTerminalFontGenerationOwner } from "../../src/renderer/terminal-font-generations";
+import { deferred } from "../fixtures/initialization-cancellation-harness";
 
 const isNativeCoverage = (font: { readonly name: string }) =>
   font.name === "Native Coverage";
 
 describe("renderer Terminal Font generations", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("opens with the bundled fonts while a slow listing is still running", async () => {
+    vi.useFakeTimers();
+    const answer = deferred<{
+      configured: { family: string; data: Uint8Array };
+      fallbacks: [];
+    }>();
+    const load = vi.fn(() => answer.promise);
+    const owner = createTerminalFontGenerationOwner(load, "Slow");
+    const acquired = owner.acquire("Slow");
+    await vi.advanceTimersByTimeAsync(3_000);
+
+    const lease = await acquired;
+    expect(lease.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
+    answer.resolve({
+      configured: { family: "Slow", data: new Uint8Array([7]) },
+      fallbacks: [],
+    });
+    const fonts = (await lease.settled)!;
+    expect(fonts[0]).toMatchObject({ name: "Slow" });
+    // The next tab gets the same fonts at once.
+    const next = await owner.acquire("Slow");
+    expect(next.fonts).toBe(fonts);
+    expect(next.settled).toBeUndefined();
+    expect(load).toHaveBeenCalledOnce();
+    owner.dispose();
+  });
+
+  it("opens with the bundled fonts when the listing fails, for good or once", async () => {
+    let healthy = false;
+    const load = vi.fn(async () => {
+      if (!healthy) throw new Error("listing timed out");
+      return {
+        configured: { family: "Listed", data: new Uint8Array([7]) },
+        fallbacks: [],
+      };
+    });
+    const owner = createTerminalFontGenerationOwner(load, "Listed");
+    const failed = await owner.acquire("Listed");
+    expect(failed.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
+    await expect(failed.settled).resolves.toBeUndefined();
+    expect(load).toHaveBeenCalledTimes(2);
+
+    load.mockImplementationOnce(async () => {
+      healthy = true;
+      throw new Error("listing timed out");
+    });
+    const recovered = await owner.acquire("Listed");
+    expect(recovered.fonts[0]!.name).toBe("FiraCode Nerd Font Mono");
+    expect((await recovered.settled)![0]).toMatchObject({ name: "Listed" });
+    owner.dispose();
+  });
+
   it("shares one caller-isolated native backing across compatible live Surface leases", async () => {
     const callerBytes = new Uint8Array([10, 11, 12]);
     const load = vi.fn(async () => ({
@@ -30,11 +85,10 @@ describe("renderer Terminal Font generations", () => {
     owner.dispose();
   });
 
-  it("drops the generation after its final release and recovers from a failed load", async () => {
+  it("drops the generation after its final release and loads again for the next one", async () => {
     let attempt = 0;
     const owner = createTerminalFontGenerationOwner(async () => {
       attempt += 1;
-      if (attempt === 1) throw new Error("native read failed");
       return {
         fallbacks: [
           { family: "Native Coverage", data: new Uint8Array([attempt]) },
@@ -42,18 +96,13 @@ describe("renderer Terminal Font generations", () => {
       };
     });
 
-    await expect(owner.acquire(undefined)).rejects.toThrow(
-      "native read failed",
-    );
-    const recovered = await owner.acquire(undefined);
-    const recoveredBacking = recovered.fonts.find(isNativeCoverage)!.data;
-    recovered.release();
+    const first = await owner.acquire(undefined);
+    const firstBacking = first.fonts.find(isNativeCoverage)!.data;
+    first.release();
     const reloaded = await owner.acquire(undefined);
 
-    expect(attempt).toBe(3);
-    expect(reloaded.fonts.find(isNativeCoverage)!.data).not.toBe(
-      recoveredBacking,
-    );
+    expect(attempt).toBe(2);
+    expect(reloaded.fonts.find(isNativeCoverage)!.data).not.toBe(firstBacking);
 
     reloaded.release();
     owner.dispose();

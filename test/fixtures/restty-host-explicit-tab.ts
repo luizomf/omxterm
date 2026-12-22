@@ -21,16 +21,40 @@ export async function exerciseExplicitResttyTab(options: {
     readonly liveSessions: number;
   }>;
   readonly reload: () => Promise<unknown>;
+  readonly beginFontLoad: () => {
+    readonly release: () => void;
+    readonly physicalLoads: () => number;
+  };
   readonly waitFor: (
     predicate: () => boolean | Promise<boolean>,
     label: string,
   ) => Promise<void>;
 }) {
   const { window, waitFor } = options;
-  window.webContents.send(terminalIpc.tabCommand, { action: "new" });
+  const surfaceFonts = () =>
+    window.webContents.executeJavaScript(
+      "[...document.querySelectorAll('.restty-terminal-surface')].map((element) => element.dataset.resttyFont)",
+      true,
+    ) as Promise<string[]>;
+  // This tab is the first to need the reloaded font. Hold its listing: the tab
+  // must open anyway, then take the font once it is listed (#1243).
+  const heldListing = options.beginFontLoad();
+  let fontWhileListing: string | undefined;
+  try {
+    window.webContents.send(terminalIpc.tabCommand, { action: "new" });
+    await waitFor(
+      () => options.launchKinds.length === 2 && options.resizes[1]!.length > 0,
+      "explicit-command Restty tab",
+    );
+    if (heldListing.physicalLoads() !== 1)
+      throw new Error("The explicit tab did not wait on a font listing");
+    fontWhileListing = (await surfaceFonts())[1];
+  } finally {
+    heldListing.release();
+  }
   await waitFor(
-    () => options.launchKinds.length === 2 && options.resizes[1]!.length > 0,
-    "explicit-command Restty tab",
+    async () => (await surfaceFonts())[1] !== fontWhileListing,
+    "listed font swapped into the open tab",
   );
   await waitFor(
     () =>
@@ -135,5 +159,9 @@ export async function exerciseExplicitResttyTab(options: {
   );
   options.deliverOutputs[1]!("\u001b]0;late-private-title\u0007\u0007");
   await new Promise((resolve) => setTimeout(resolve, 100));
-  return { reloadState, linkEvidence: { ...linkEvidence, localImageEvidence } };
+  return {
+    fontWhileListing,
+    reloadState,
+    linkEvidence: { ...linkEvidence, localImageEvidence },
+  };
 }
