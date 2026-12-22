@@ -47,6 +47,8 @@ interface NativeFixtureOptions {
 }
 
 const SAMPLE_INTERVAL_MS = 500;
+// How long process inspection may keep failing before the run is given up.
+const INSPECTION_DEADLINE_MS = 30_000;
 const KILL_DEADLINE_MS = 5_000;
 const EXIT_GRACE_MS = 1_000;
 const STREAM_CLOSE_MS = 1_000;
@@ -188,9 +190,11 @@ async function execute({
     collectFixtureDescendants(rows, owned);
     return rows;
   };
+  let inspectedAt = Date.now();
   const monitor = () => {
     try {
       sample();
+      inspectedAt = Date.now();
       if (exited && exitCode === 0 && completionFile) {
         const file = path.join(root, completionFile);
         if (existsSync(file)) {
@@ -204,6 +208,9 @@ async function execute({
         }
       }
     } catch (error) {
+      // Listing processes can time out once on a loaded machine; the next
+      // sample still finds the same tree, so a healthy fixture keeps running.
+      if (Date.now() - inspectedAt < INSPECTION_DEADLINE_MS) return;
       cleanupErrors.push(`Fixture process inspection failed: ${error}`);
       finish();
     }
