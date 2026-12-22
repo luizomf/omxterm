@@ -87,8 +87,7 @@ export interface LoadUserConfigurationOptions {
     family: string,
     fontSize: number,
   ) => Promise<InstalledFontFamilyMetrics | undefined>;
-  // How long to wait for the installed-font check. Without it, until the check
-  // ends by itself.
+  // How long to wait for the installed-font check; by default, until it ends.
   readonly fontCheckGraceMs?: number;
   readonly read?: typeof readFile;
   readonly inspectWindowsShell?: typeof stat;
