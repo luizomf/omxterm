@@ -1330,7 +1330,7 @@ describe("terminal IPC controller", () => {
 });
 
 describe("Terminal Font IPC", () => {
-  it("reads bytes only for the active configured family and a trusted main frame", async () => {
+  it("reads bytes only for a family main serves and a trusted main frame", async () => {
     const ipc = createIpcHarness();
     const loadFontData = vi.fn(async (family: string | undefined) => ({
       ...(family === undefined

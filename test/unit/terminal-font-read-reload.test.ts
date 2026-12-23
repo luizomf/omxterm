@@ -549,7 +549,8 @@ it("gives a tab its queued family although a second reload replaced it", async (
   await app.settled();
   expect(app.outcomes).toContainEqual({ family: B, status: "fulfilled" });
   expect(app.load.mock.calls).toEqual([[undefined], [A], [B]]);
-  expect(fontsOf(2)[0]).toMatchObject({ name: B });
+  // The bundled font has the same name, but no face index.
+  expect(fontsOf(2)[0]).toMatchObject({ name: B, faceIndex: 0 });
   expect(app.createSession).toHaveBeenCalledTimes(3);
   expect(app.onSurfaceFailure).not.toHaveBeenCalled();
 });

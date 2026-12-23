@@ -159,7 +159,7 @@ with the bundled fonts, then replaces them through Restty's runtime font setter,
 keeping the core and PTY. A failure is reported beside the running terminal
 rather than replacing it, and is never answered with another family's fonts.
 
-Native font acquisition has its own lifetime: once a current-family read has
+Native font acquisition has its own lifetime: once an admitted read has
 started, its captured result may complete for surviving renderer consumers even
 if the family changes, including change-away-and-back. Only controller disposal
 invalidates a successful started read. Genuine read/validation errors still

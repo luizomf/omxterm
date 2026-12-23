@@ -4,7 +4,6 @@ import {
 } from "../shared/terminal-font-data";
 
 interface PendingFontDataRequest {
-  readonly identity: object;
   readonly family: string | undefined;
   readonly generation: number;
   readonly promise: Promise<TerminalFontData>;
@@ -19,7 +18,8 @@ export function createFontDataRequest(options: {
   readonly load: (family: string | undefined) => Promise<TerminalFontData>;
   readonly reject: () => void;
 }) {
-  let pending: PendingFontDataRequest | undefined;
+  // Oldest first, read one at a time.
+  let queue: readonly PendingFontDataRequest[] = [];
   // Only names main validated itself: the active family, or the one a live
   // Surface was created with, which a reload may just have replaced.
   const isServed = (family: unknown): family is string | undefined =>
@@ -37,16 +37,14 @@ export function createFontDataRequest(options: {
     if (options.isDisposed())
       return Promise.reject(new Error("Terminal IPC controller is disposed"));
     const generation = options.generation();
-    if (
-      pending !== undefined &&
-      pending.family === family &&
-      pending.generation === generation
-    )
-      return pending.promise;
+    const shared = queue.find(
+      (request) =>
+        request.family === family && request.generation === generation,
+    );
+    if (shared) return shared.promise;
 
-    const previous = pending?.promise;
-    const identity = {};
-    const promise = (async () => {
+    const previous = queue.at(-1)?.promise;
+    const promise: Promise<TerminalFontData> = (async () => {
       try {
         // A new configuration waits for the previous bounded read, even when
         // that read fails. A replaced family starts one only for a live Surface.
@@ -60,10 +58,10 @@ export function createFontDataRequest(options: {
         if (options.isDisposed()) throw new Error(FONT_REQUEST_SUPERSEDED);
         return loaded;
       } finally {
-        if (pending?.identity === identity) pending = undefined;
+        queue = queue.filter((request) => request.promise !== promise);
       }
     })();
-    pending = { identity, family, generation, promise };
+    queue = [...queue, { family, generation, promise }];
     return promise;
   };
 }

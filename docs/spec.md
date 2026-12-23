@@ -2692,8 +2692,8 @@ Live and restart-only settings:
   reconcile the notice without another reload; with no owners, no restart is
   needed. Clearing resolved restart information keeps current errors and
   warnings.
-- Native font-byte loading is separate: a read started while its family was
-  current may finish for its surviving creation-time consumers across a reload
+- Native font-byte loading is separate: a read that started
+  may finish for its surviving creation-time consumers across a reload
   (including change-away-and-back). Controller disposal rejects late results,
   and cancelling one consumer does not cancel its siblings. Main
   serves the current family and the creation-time family of a live Surface, so a
