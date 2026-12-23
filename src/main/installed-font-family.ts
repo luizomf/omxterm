@@ -103,6 +103,10 @@ export type FontMetricsCommand = (
 /** The lookup gave no answer, which says nothing about the font itself. */
 export class InstalledFontLookupError extends Error {}
 
+const lookups = new AbortController();
+/** On Windows, quitting with a lookup still running can freeze the app's exit. */
+export const stopFontLookups = () => lookups.abort();
+
 const execFileAsync = promisify(execFile);
 export const runFontMetricsCommand: FontMetricsCommand = async (
   file,
@@ -112,6 +116,7 @@ export const runFontMetricsCommand: FontMetricsCommand = async (
   execFileAsync(file, [...arguments_], {
     encoding: "utf8",
     maxBuffer: 16_384,
+    signal: lookups.signal,
     timeout: options?.timeoutMs ?? 2_000,
     ...(options?.environment
       ? { env: { ...process.env, ...options.environment } }

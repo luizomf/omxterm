@@ -74,6 +74,7 @@ import {
 } from "./launch-request";
 import { claimSingleInstance } from "./single-instance";
 import { prepareStartup } from "./application-startup";
+import { stopFontLookups } from "./installed-font-family";
 import { registerTerminalShutdown } from "./terminal-shutdown";
 import { applyLinuxDisplayBackendDefault } from "./linux-display-backend";
 import { captureChromiumStartupVariables } from "./chromium-startup-environment";
@@ -224,6 +225,7 @@ const primary =
 let launchedWindowRequest: LaunchRequest | undefined;
 
 app.on("before-quit", () => operationalEvents?.flush());
+app.once("will-quit", stopFontLookups);
 
 app
   .whenReady()
