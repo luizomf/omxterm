@@ -13,7 +13,7 @@ import {
   isPlainRecord,
   parseAgentPane,
 } from "../shared/agent-api";
-import { Client, CtlError, EXIT, type Grant } from "./client";
+import { connect, CtlError, type Client, EXIT, type Grant } from "./client";
 import { report, sentAt, waitArguments } from "./wait";
 
 export type Options = {
@@ -358,17 +358,15 @@ export async function execute(
 
   const window = chooseWindow(options, profile);
   const own = ownPane(options);
-  const grant = readGrant(profile, window, own?.instance);
-  if (!grant) throw new CtlError(EXIT.absent, agentNotGrantedSentence());
-  const client = await Client.connect(grant.endpoint);
+  const { client, grant } = await connect(
+    () => readGrant(profile, window, own?.instance),
+    own && own.window === window ? own.pane : undefined,
+    signal,
+  );
   const drop = () => client.destroy();
   if (signal?.aborted) drop();
   else signal?.addEventListener("abort", drop, { once: true });
   try {
-    await client.handshake(
-      grant,
-      own && own.window === window ? own.pane : undefined,
-    );
     return await run(
       client,
       options,
