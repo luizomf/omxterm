@@ -2,7 +2,7 @@ export const MAX_TERMINAL_FONT_BYTES = 268_435_456;
 export const MAX_TERMINAL_FONT_FACES = 4;
 export const MAX_TERMINAL_FONT_DATA_BYTES = 536_870_912;
 
-/** A reload replaced the family before its read started; no font failed. */
+/** Nothing live wanted this font any more; no font failed. */
 export const FONT_REQUEST_SUPERSEDED = "Terminal Font request was superseded";
 
 export type TerminalFontStyle = "bold" | "italic" | "boldItalic";

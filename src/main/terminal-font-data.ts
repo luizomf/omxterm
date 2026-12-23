@@ -56,7 +56,7 @@ export async function loadTerminalFontData(
       ? undefined
       : await readInstalledFontFamilyFaces(faces.regular, faces.styles);
   if (family !== undefined && configuredData === undefined)
-    throw new Error("The active configured font family is no longer installed");
+    throw new Error("The configured font family is no longer installed");
   const configuredStyles = Object.fromEntries(
     Object.entries(configuredData?.styles ?? {}).map(([style, face]) => [
       style,
