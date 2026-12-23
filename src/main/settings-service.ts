@@ -36,6 +36,7 @@ import type { UserConfigurationReloadOutcome } from "./user-configuration-reload
 import {
   DEFAULT_USER_CONFIGURATION,
   loadUserConfiguration,
+  UserConfigurationError,
   resolveUserConfigurationPath,
   type LoadUserConfigurationOptions,
 } from "./user-configuration";
@@ -173,6 +174,25 @@ export function createSettingsService(options: {
         status: "rejected",
         message: describe(candidate.fallback.error),
         snapshot: snapshotOf(await readCurrent()),
+      };
+    // A slow check keeps a font already in the file, but can't vouch for a new
+    // one: the next launch could reject the whole document for it.
+    const { fontFamily, configuredFontMetrics } = candidate.configuration;
+    if (
+      fontFamily !== undefined &&
+      !configuredFontMetrics &&
+      fontFamily !== current.configuration?.fontFamily
+    )
+      return {
+        status: "rejected",
+        message: describe(
+          new UserConfigurationError(
+            configurationPath,
+            "font.family",
+            "the installed font check gave no answer; try saving again",
+          ),
+        ),
+        snapshot: snapshotOf(current),
       };
     // Build the response before writing, using the same UTF-8 decoding as the
     // loader/read snapshots (including BOM removal). Its revision identifies

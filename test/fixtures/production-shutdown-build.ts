@@ -10,6 +10,7 @@ const projectRoot = fileURLToPath(new URL("../..", import.meta.url));
 export async function buildFixture(
   root: string,
   cleanupOwner: FixtureCleanupOwner = "recipe",
+  entry = "test/fixtures/production-shutdown-main.ts",
 ): Promise<void> {
   return prepareFixture(
     root,
@@ -35,7 +36,7 @@ export async function buildFixture(
         start(() =>
           build({
             ...shared,
-            entryPoints: ["test/fixtures/production-shutdown-main.ts"],
+            entryPoints: [entry],
             external: ["electron", "node-pty"],
             format: "esm",
             platform: "node",

@@ -3,6 +3,7 @@ import type {
   FontMetricsCommand,
   InstalledFontFace,
 } from "./installed-font-family";
+import { parseLookupOutput } from "./installed-font-lookup";
 import type { TerminalFontStyle } from "../shared/terminal-font-data";
 
 const styles = ["bold", "italic", "boldItalic"] as const;
@@ -26,7 +27,7 @@ JSON.stringify(results);
 // GlyphTypeface refuses simulated faces and returns the file URI of the real
 // installed face. No family text is interpolated into executable PowerShell.
 const windowsScript = `
-Add-Type -AssemblyName PresentationCore
+Add-Type -AssemblyName PresentationCore -ErrorAction Stop
 $family = $env:OMXTERM_FONT_FAMILY
 $result = @()
 foreach ($entry in @(@{Style='bold'; Weight=700; Italic=$false}, @{Style='italic'; Weight=400; Italic=$true}, @{Style='boldItalic'; Weight=700; Italic=$true})) {
@@ -125,7 +126,7 @@ export async function installedFontStyleFaces(
           macosScript,
           family,
         ]);
-  return installedFontStyleFacesFromResult(JSON.parse(stdout), family);
+  return installedFontStyleFacesFromResult(parseLookupOutput(stdout), family);
 }
 
 /** Validates one parsed native style-face answer; throws on invalid data. */

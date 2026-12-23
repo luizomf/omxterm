@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { runFontMetricsCommand } from "../../src/main/installed-font-family";
+import {
+  runFontMetricsCommand,
+  stopFontLookups,
+} from "../../src/main/installed-font-family";
 
 it.each([
   ["timed out", "setInterval(() => {}, 1000)", { timeoutMs: 200 }],
@@ -14,3 +17,13 @@ it.each([
     );
   },
 );
+
+it("stops a running lookup when the application quits", async () => {
+  const running = runFontMetricsCommand(
+    process.execPath,
+    ["-e", "setInterval(() => {}, 1000)"],
+    { timeoutMs: 20_000 },
+  );
+  stopFontLookups();
+  await expect(running).rejects.toThrow("Installed font lookup failed");
+});

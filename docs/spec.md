@@ -2645,6 +2645,11 @@ Startup:
   built-in defaults for everything; an invalid or missing theme uses `omtheme`
   and keeps the rest. Fallback is always built-in defaults, never a cached
   configuration. Files stay unchanged.
+- The first window waits at most 3 seconds for the installed-font check. A check
+  that is still running, times out or can't run says nothing about the font, so
+  the whole configuration stays active and each Surface
+  [loads the font itself](#surface-startup-and-failure). The minimum window size
+  then uses the default cell estimate until the next reload.
 - The exact problem (with the path when relevant) goes to stderr and a
   persistent, non-blocking in-app notice that says which defaults are active.
   The same surface carries warnings for valid configurations, such as control
@@ -2675,7 +2680,8 @@ Live and restart-only settings:
   scrollback (including to zero) uses the selected Surface's in-memory behavior
   from [Terminal behavior](#terminal-behavior).
 - Invalid, missing, unreadable, unsupported or corrupt configured font input
-  rejects the whole reload.
+  rejects the whole reload. A font check that ends without an answer does not;
+  the minimum window size then uses the default cell estimate.
 - `font.family` and `font.lineHeight` are restart-only for existing Surfaces.
   New tabs and windows use the new values; a persistent notice names each
   deferred setting until every surviving Surface (including one still
@@ -2769,8 +2775,9 @@ Shortcuts page:
 Config file page and writes:
 
 - Shows the raw document with explicit **Save** and **Reload file**.
-- Every write validates fully and replaces the file atomically. Field changes
-  keep all other entries. A raw save is refused when the file changed since the
+- Every write validates fully and replaces the file atomically. A new font family
+  is refused while the installed-font check gives no answer; other changes are
+  not. Field changes keep all other entries. A raw save is refused when the file changed since the
   draft loaded, and a dirty draft is never overwritten.
 - A final destination, bytes, presence and permission comparison before
   replacing rejects detected external edits or retargeting, without retry; the

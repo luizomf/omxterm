@@ -2,6 +2,10 @@ import { execFile } from "node:child_process";
 import { open, type FileHandle } from "node:fs/promises";
 import { readAppleEmojiShapingInput } from "./apple-emoji-shaping-input";
 import path from "node:path";
+import {
+  InstalledFontLookupError,
+  parseLookupOutput,
+} from "./installed-font-lookup";
 import { installedFontStyleFaces } from "./installed-font-style-faces";
 import { promisify } from "node:util";
 import {
@@ -50,7 +54,7 @@ if (members.isNil()) {
 // Enumerate installed faces only: a Typeface constructed from raw family text
 // would interpret WPF URI/fallback syntax before exact-name validation.
 const WINDOWS_FONT_SCRIPT = `
-Add-Type -AssemblyName PresentationCore
+Add-Type -AssemblyName PresentationCore -ErrorAction Stop
 $family = $env:OMXTERM_FONT_FAMILY
 $candidates = [Windows.Media.Fonts]::SystemTypefaces | Where-Object {
   $_.Style -eq [Windows.FontStyles]::Normal -and $_.Weight.ToOpenTypeWeight() -lt 650
@@ -100,6 +104,10 @@ export type FontMetricsCommand = (
   options?: FontMetricsCommandOptions,
 ) => Promise<{ readonly stdout: string }>;
 
+const lookups = new AbortController();
+/** On Windows, quitting with a lookup still running can freeze the app's exit. */
+export const stopFontLookups = () => lookups.abort();
+
 const execFileAsync = promisify(execFile);
 export const runFontMetricsCommand: FontMetricsCommand = async (
   file,
@@ -109,13 +117,14 @@ export const runFontMetricsCommand: FontMetricsCommand = async (
   execFileAsync(file, [...arguments_], {
     encoding: "utf8",
     maxBuffer: 16_384,
+    signal: lookups.signal,
     timeout: options?.timeoutMs ?? 2_000,
     ...(options?.environment
       ? { env: { ...process.env, ...options.environment } }
       : {}),
   }).catch((cause: Error & { code?: unknown; killed?: boolean }) => {
     // Node's message repeats the whole inline script; users see this one.
-    throw new Error(
+    throw new InstalledFontLookupError(
       cause.killed && cause.code === null
         ? "Installed font lookup timed out"
         : `Installed font lookup failed (${String(cause.code)})`,
@@ -345,13 +354,11 @@ export async function resolveInstalledFontFace(
           family,
           String(fontSize),
         ]);
-  let result: unknown;
-  try {
-    result = JSON.parse(stdout) as unknown;
-  } catch {
-    throw invalidFontResult();
-  }
-  return installedFontFaceFromResult(result, platform, fontSize);
+  return installedFontFaceFromResult(
+    parseLookupOutput(stdout),
+    platform,
+    fontSize,
+  );
 }
 
 export function windowsPowerShell(): string {

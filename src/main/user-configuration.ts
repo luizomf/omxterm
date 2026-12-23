@@ -22,6 +22,7 @@ import {
   MIN_TERMINAL_PADDING,
   MIN_TERMINAL_FONT_SIZE,
 } from "../shared/user-configuration";
+import { answeredFontCheck, type FontCheckAnswer } from "./answered-font-check";
 import type { InstalledFontFamilyMetrics } from "./installed-font-family";
 import { isTerminalFontFamily } from "../shared/terminal-font-data";
 import { DEFAULT_TERMINAL_THEME } from "../shared/terminal-theme";
@@ -86,6 +87,8 @@ export interface LoadUserConfigurationOptions {
     family: string,
     fontSize: number,
   ) => Promise<InstalledFontFamilyMetrics | undefined>;
+  // How long to wait for the installed-font check; by default, until it ends.
+  readonly fontCheckGraceMs?: number;
   readonly read?: typeof readFile;
   readonly inspectWindowsShell?: typeof stat;
   readonly inspectWindowsShellLink?: typeof lstat;
@@ -256,11 +259,14 @@ export async function loadUserConfiguration(
     }
   }
   if (preliminary.fontFamily !== undefined) {
-    let configuredFontMetrics: InstalledFontFamilyMetrics | undefined;
+    let configuredFontMetrics: FontCheckAnswer;
     try {
-      configuredFontMetrics = await options.getInstalledFontFamilyMetrics(
-        preliminary.fontFamily,
-        preliminary.fontSize,
+      configuredFontMetrics = await answeredFontCheck(
+        options.getInstalledFontFamilyMetrics(
+          preliminary.fontFamily,
+          preliminary.fontSize,
+        ),
+        options.fontCheckGraceMs,
       );
     } catch (cause) {
       const detail =
@@ -281,7 +287,11 @@ export async function loadUserConfiguration(
       configuration: Object.freeze({
         ...preliminary,
         terminalTheme,
-        configuredFontMetrics,
+        // A slow machine doesn't make the file wrong: keep it. Each tab loads
+        // the font itself and reports it when it can't (#1244).
+        ...(configuredFontMetrics === "unanswered"
+          ? {}
+          : { configuredFontMetrics }),
       }),
       ...(configuredThemePath
         ? { selectedTerminalThemePath: configuredThemePath }
