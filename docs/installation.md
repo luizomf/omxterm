@@ -34,10 +34,11 @@ Needs a Mac with an Apple chip and macOS 12 or newer.
 
 ### First launch on macOS
 
-macOS blocks the first launch because Apple hasn't checked the app (OMXTerm is
-not notarized). You allow it once:
+macOS blocks the first launch of every version you download, updates included,
+because Apple hasn't checked the app (OMXTerm is not notarized). You allow each
+version once:
 
-1. Open OMXTerm and dismiss the warning.
+1. Open OMXTerm and click **OK** in the warning, not **Move to Trash**.
 2. Open **System Settings → Privacy & Security**, scroll to **Security**, and
    click **Open Anyway** next to the OMXTerm message. On macOS 12, use **System
    Preferences → Security & Privacy → General**.
@@ -124,6 +125,16 @@ Try your [first session](../README.md#first-session), then
 
 OMXTerm doesn't update itself. To update, quit it, download the new version
 and replace the old one. Settings, themes, snippets and logs are kept.
+
+On macOS:
+
+- Quit OMXTerm before you replace it. While it's open, Finder offers **Replace**
+  and then refuses because the app is in use.
+- macOS blocks the first launch of the new version again.
+  [Allow it](#first-launch-on-macos) as you did the first time.
+- Folder permissions you gave the old version stay.
+- Finder doesn't keep the old version in the Trash. To be able to go back, keep
+  a copy of it or its `.dmg`.
 
 | System                 | Update                                                  | Uninstall                                               |
 | ---------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
