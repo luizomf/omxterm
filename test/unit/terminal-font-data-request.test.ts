@@ -15,6 +15,7 @@ describe("Terminal Font data request lifetime", () => {
       .mockResolvedValueOnce({ fallbacks: [] });
     const request = createFontDataRequest({
       family: () => undefined,
+      retainedFamilies: () => [],
       generation: () => 0,
       isDisposed: () => false,
       load,
@@ -45,6 +46,7 @@ describe("Terminal Font data request lifetime", () => {
       .mockResolvedValue({ fallbacks: [] });
     const request = createFontDataRequest({
       family: () => family,
+      retainedFamilies: () => [],
       generation: () => generation,
       isDisposed: () => false,
       load,
@@ -70,12 +72,34 @@ describe("Terminal Font data request lifetime", () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 
+  it("serves a replaced family only while a live Surface keeps it", async () => {
+    let retained: Array<string | undefined> = ["Family A"];
+    const load = vi.fn(async () => ({ fallbacks: [] }));
+    const reject = vi.fn();
+    const request = createFontDataRequest({
+      family: () => "Family B",
+      retainedFamilies: () => retained,
+      generation: () => 1,
+      isDisposed: () => false,
+      load,
+      reject,
+    });
+    await expect(request("Family A")).resolves.toEqual({ fallbacks: [] });
+    for (const other of [undefined, "Family C", ["Family A"], null])
+      await expect(request(other)).rejects.toThrow("does not match");
+    retained = [];
+    await expect(request("Family A")).rejects.toThrow("does not match");
+    expect(load.mock.calls).toEqual([["Family A"]]);
+    expect(reject).toHaveBeenCalledTimes(5);
+  });
+
   it("loads a queued family that a later reload brings back", async () => {
     let family = "Family A";
     let generation = 0;
     const load = vi.fn(async () => ({ fallbacks: [] }));
     const request = createFontDataRequest({
       family: () => family,
+      retainedFamilies: () => [],
       generation: () => generation,
       isDisposed: () => false,
       load,
@@ -102,6 +126,7 @@ describe("Terminal Font data request lifetime", () => {
     );
     const request = createFontDataRequest({
       family: () => family,
+      retainedFamilies: () => [],
       generation: () => (family === "Family A" ? 0 : 1),
       isDisposed: () => false,
       load,
@@ -127,6 +152,7 @@ describe("Terminal Font data request lifetime", () => {
     );
     const request = createFontDataRequest({
       family: () => family,
+      retainedFamilies: () => [],
       generation: () => generation,
       isDisposed: () => disposed,
       load,

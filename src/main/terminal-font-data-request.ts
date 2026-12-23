@@ -12,19 +12,25 @@ interface PendingFontDataRequest {
 
 export function createFontDataRequest(options: {
   readonly family: () => string | undefined;
+  /** Families that live Surfaces were created with. */
+  readonly retainedFamilies: () => Iterable<string | undefined>;
   readonly generation: () => number;
   readonly isDisposed: () => boolean;
   readonly load: (family: string | undefined) => Promise<TerminalFontData>;
   readonly reject: () => void;
 }) {
   let pending: PendingFontDataRequest | undefined;
-  return (payload?: unknown): Promise<TerminalFontData> => {
-    const family = options.family();
-    if (payload !== family) {
+  // Only names main validated itself: the active family, or the one a live
+  // Surface was created with, which a reload may just have replaced.
+  const isServed = (family: unknown): family is string | undefined =>
+    family === options.family() ||
+    [...options.retainedFamilies()].some((retained) => retained === family);
+  return (family?: unknown): Promise<TerminalFontData> => {
+    if (!isServed(family)) {
       options.reject();
       return Promise.reject(
         new TypeError(
-          "Terminal Font request does not match the active configured family",
+          "Terminal Font request does not match the active configured family or a live Surface",
         ),
       );
     }
@@ -43,10 +49,10 @@ export function createFontDataRequest(options: {
     const promise = (async () => {
       try {
         // A new configuration waits for the previous bounded read, even when
-        // that read fails. A replaced family never starts another read.
+        // that read fails. A replaced family starts one only for a live Surface.
         if (previous) await previous.catch(() => undefined);
         // The family alone decides: after A, B, A a queued A is wanted again.
-        if (options.isDisposed() || options.family() !== family)
+        if (options.isDisposed() || !isServed(family))
           throw new Error(FONT_REQUEST_SUPERSEDED);
         const loaded = await options.load(family);
         // A started read belongs to its existing consumers across reloads.

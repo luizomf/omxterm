@@ -65,7 +65,7 @@ export function bindTerminalWindowLanguage(
             renderFailure(language.t);
           },
           onFontError(detail) {
-            // A newer reload dropped this request: nothing is wrong with the font.
+            // Nothing live wanted this request any more: the font is fine.
             if (disposed || detail.includes(FONT_REQUEST_SUPERSEDED)) return;
             fontError = detail;
             renderFailure(language.t);

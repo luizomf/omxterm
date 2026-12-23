@@ -281,6 +281,7 @@ function fixture(initialFamily?: string) {
   const onSurfaceFailure = vi.fn();
   const mounts: Promise<unknown>[] = [];
   const requests: Promise<unknown>[] = [];
+  let delivery: Promise<void> | undefined;
   const request = (family?: string) => {
     const promise = handlers.get(terminalIpc.fontData)!(
       event,
@@ -321,7 +322,10 @@ function fixture(initialFamily?: string) {
       },
       userFileErrorBanner: banner,
       onSurfaceFailure,
-      loadFontData: request,
+      loadFontData: async (family) => {
+        await delivery;
+        return request(family);
+      },
       subscribeToTabCommands(listener) {
         command = listener;
         return () => {};
@@ -352,6 +356,15 @@ function fixture(initialFamily?: string) {
     handlers,
     event,
     banner,
+    /** Keeps the renderer's font requests from reaching main until released. */
+    holdDelivery() {
+      const gate = deferred();
+      delivery = gate.promise;
+      return () => {
+        delivery = undefined;
+        gate.resolve();
+      };
+    },
     command: (value: TerminalTabCommand) => command(value),
     settled: async () => {
       await Promise.all([...mounts, ...requests]);
@@ -487,7 +500,32 @@ it("keeps a genuine bounded-read validation failure visible across reload instea
   expect(io.closed).toBe(1);
 });
 
-it("shows no failure for a tab whose queued font a second reload replaced", async () => {
+function fontsOf(index: number) {
+  return runtime.instances[index]!.options.terminal
+    .fonts as readonly TerminalFontInput[];
+}
+
+it("gives a tab the family it was created with when a reload reaches main before its request", async () => {
+  const app = fixture();
+  await app.host.ready;
+  await app.reload(A);
+  const deliver = app.holdDelivery();
+  app.command({ action: "new" });
+  await app.reload(B);
+  expect(app.outcomes).toHaveLength(1);
+  deliver();
+  await app.settled();
+  expect(app.outcomes[1]).toEqual({ family: A, status: "fulfilled" });
+  expect(app.load.mock.calls).toEqual([[undefined], [A]]);
+  expect(fontsOf(1)[0]).toMatchObject({ name: A });
+  expect(app.router.activeTerminalSurfaceFontConfigurations()).toEqual([
+    { fontLineHeight: 1 },
+    { fontFamily: A, fontLineHeight: 1 },
+  ]);
+  expect(app.onSurfaceFailure).not.toHaveBeenCalled();
+});
+
+async function queueBBehindA() {
   const app = fixture();
   await app.host.ready;
   await app.reload(A);
@@ -502,6 +540,23 @@ it("shows no failure for a tab whose queued font a second reload replaced", asyn
     ),
   );
   await app.reload(A);
+  return { app, gate };
+}
+
+it("gives a tab its queued family although a second reload replaced it", async () => {
+  const { app, gate } = await queueBBehindA();
+  gate.release();
+  await app.settled();
+  expect(app.outcomes).toContainEqual({ family: B, status: "fulfilled" });
+  expect(app.load.mock.calls).toEqual([[undefined], [A], [B]]);
+  expect(fontsOf(2)[0]).toMatchObject({ name: B });
+  expect(app.createSession).toHaveBeenCalledTimes(3);
+  expect(app.onSurfaceFailure).not.toHaveBeenCalled();
+});
+
+it("starts no read for a replaced family once its last tab closed", async () => {
+  const { app, gate } = await queueBBehindA();
+  app.command({ action: "close" });
   gate.release();
   await app.settled();
   expect(app.outcomes).toContainEqual({
@@ -509,7 +564,9 @@ it("shows no failure for a tab whose queued font a second reload replaced", asyn
     status: "rejected",
     error: "Terminal Font request was superseded",
   });
-  expect(app.createSession).toHaveBeenCalledTimes(3);
+  expect(app.load.mock.calls).toEqual([[undefined], [A]]);
+  await expect(app.request(B)).rejects.toThrow("does not match");
+  expect(app.load).toHaveBeenCalledTimes(2);
   expect(app.onSurfaceFailure).not.toHaveBeenCalled();
 });
 

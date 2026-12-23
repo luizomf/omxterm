@@ -111,8 +111,9 @@ independent owners; there is no global or persistent font cache.
 
 Superseded renderer generations survive only for existing creation-time leases;
 final release or window disposal drops the owner's references. Native font IPC
-accepts only the active validated family and fixed fallback candidates, never a
-renderer path or arbitrary historical-family lookup. Successful responses contain
+accepts only the active validated family, the creation-time family of a live
+Surface, and fixed fallback candidates, never a renderer path or arbitrary
+historical-family lookup. Successful responses contain
 bytes and validated face metadata, not filesystem paths. Font paths, names and
 bytes stay out of Operational Events.
 
@@ -164,12 +165,15 @@ if the family changes, including change-away-and-back. Only controller disposal
 invalidates a successful started read. Genuine read/validation errors still
 reject, and cancelling one consumer cannot revoke its live sibling's lease.
 
-Receipt-time admission still requires the active family. Different generations
-serialize behind the preceding bounded load; a queued generation superseded
-before starting is rejected without another read. Same-generation requests
-share pending work, and completion clears only its own pending identity. Retained
-Surface identities do not grant historical-family lookup. Line-height-only
-reload does not change the family-data generation. Headless read/reload tests
+Main admits the active family and the families its live Surfaces retain, at
+receipt and again when a queued request's turn comes. A reload can replace the
+family between a Surface's creation and its request; refusing it there would
+leave that tab on the bundled fonts. The check compares against values main
+validated and stored itself, and a family leaves with its last Surface: a queued
+request nobody retains is then rejected without another read. Different
+generations serialize behind the preceding bounded load. Same-generation requests
+share pending work, and completion clears only its own pending identity.
+Line-height-only reload does not change the family-data generation. Headless read/reload tests
 hold a real FileHandle.read and retain the admission, serialization, genuine
 read-error, cancelled-sibling and disposed-owner lifetime matrix. The supervised
 native fixture retains one window with default/A/A/B Surfaces across one held

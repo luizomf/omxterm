@@ -850,6 +850,8 @@ function createTerminalIpcController(
   };
   const fontData = createFontDataRequest({
     family: () => rendererConfiguration.current().fontFamily,
+    retainedFamilies: () =>
+      surfaceFonts.active().map(({ fontFamily }) => fontFamily),
     generation: () => fontConfigurationGeneration,
     isDisposed: () => disposed,
     load: loadTerminalFontData,

@@ -2695,10 +2695,12 @@ Live and restart-only settings:
 - Native font-byte loading is separate: a read started while its family was
   current may finish for its surviving creation-time consumers across a reload
   (including change-away-and-back). Controller disposal rejects late results,
-  and cancelling one consumer does not cancel its siblings. A request must
-  match the current family when received; a queued one superseded before it
-  starts is rejected without a read. There is no arbitrary historical-family
-  lookup. Loads stay serialized and bounded, and real failures still reject.
+  and cancelling one consumer does not cancel its siblings. Main
+  serves the current family and the creation-time family of a live Surface, so a
+  tab opened as a reload changes `font.family` still gets the family it was
+  created with. It checks both when a request arrives and when a queued one's
+  turn comes; anything else is rejected without a read. There is no arbitrary
+  historical-family lookup. Loads stay serialized and bounded, and real failures still reject.
 
 ### Settings editor
 
