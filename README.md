@@ -78,7 +78,7 @@ desktops**. If one misbehaves,
 [tell us](https://github.com/luizomf/omxterm/issues/new?template=bug-report.md).
 
 Then follow the short steps in the [installation guide](docs/installation.md),
-including the one-time "Open Anyway" on macOS.
+including the "Open Anyway" macOS asks for on each new version.
 
 ## First session
 
