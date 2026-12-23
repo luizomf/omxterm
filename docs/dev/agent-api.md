@@ -98,8 +98,9 @@ bytes in lowercase hex. Each handshake line is at most 1 KiB and the handshake
 must finish within 5 s. A client that gets a
 wrong `P1` must close: the endpoint isn't OMXTerm. A wrong `P2`, an unknown
 window or a silent client closes the connection after a short delay with no
-detail. After the handshake the connection is bound to that window until the
-grant ends.
+detail. So does one connection too many: main takes 16 per grant, and 8 at a
+time still in the handshake. After the handshake the connection is bound to
+that window until the grant ends.
 
 ## Commands
 
@@ -544,6 +545,10 @@ omxterm-ctl keys                           # slice 4: chords press runs
 - `status` exits 0 when this window is granted. Otherwise it prints one
   sentence naming **Allow Agents in This Window** and exits 3, so an agent
   can pass the sentence on to the user.
+- A handshake closed while the grant file is still there means too many
+  connections are open. The client tries again for about 3 s (nothing was sent
+  yet), then says the window is busy and exits 1. If the file went away, the
+  grant ended: the sentence above, exit 3.
 - `guide` prints `src/agent-ctl/SKILL.md` as is, frontmatter included, so
   `"$OMXTERM_CTL" guide > <skills>/omxterm/SKILL.md` installs it as a skill.
   It needs no grant.

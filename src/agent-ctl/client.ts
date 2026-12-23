@@ -2,9 +2,11 @@
 // mutual handshake and id-matched requests, with no dependencies.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import net from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   AGENT_HANDSHAKE_TIMEOUT_MS,
   AGENT_PROTOCOL,
+  agentBusySentence,
   agentNotGrantedSentence,
   agentProofMessage,
   isPlainRecord,
@@ -25,6 +27,16 @@ export class CtlError extends Error {
     message: string,
   ) {
     super(message);
+  }
+}
+
+/**
+ * OMXTerm closed the connection during the handshake, without saying why: the
+ * grant ended, or too many connections are open.
+ */
+class HandshakeClosedError extends CtlError {
+  constructor() {
+    super(EXIT.absent, agentNotGrantedSentence());
   }
 }
 
@@ -130,6 +142,7 @@ export class Client {
         ...(pane ? { pane } : {}),
       });
       const hello = await this.#next();
+      if (hello === undefined) throw new HandshakeClosedError();
       if (
         !isPlainRecord(hello) ||
         hello.hello !== AGENT_PROTOCOL ||
@@ -156,6 +169,7 @@ export class Client {
           .digest("hex"),
       });
       const ready = await this.#next();
+      if (ready === undefined) throw new HandshakeClosedError();
       if (!isPlainRecord(ready) || ready.ok !== true)
         throw new CtlError(EXIT.absent, agentNotGrantedSentence());
     } finally {
@@ -189,5 +203,43 @@ export class Client {
   /** Drops the connection now; whatever is in flight fails. */
   destroy() {
     this.#socket.destroy();
+  }
+}
+
+/** How long a refused handshake is tried again while the grant exists. */
+const BUSY_RETRY_MS = 3000;
+
+/**
+ * An authenticated connection. The grant file exists while the grant does, so
+ * a handshake closed with the file still there means OMXTerm has too many
+ * connections open. Nothing was asked yet, so trying again is safe.
+ */
+export async function connect(
+  findGrant: () => Grant | undefined,
+  pane: string | undefined,
+  signal: AbortSignal | undefined,
+): Promise<{ client: Client; grant: Grant }> {
+  const giveUp = Date.now() + BUSY_RETRY_MS;
+  for (let wait = 50; ; wait = Math.min(wait * 2, 400)) {
+    const grant = findGrant();
+    if (!grant) throw new CtlError(EXIT.absent, agentNotGrantedSentence());
+    const client = await Client.connect(grant.endpoint);
+    const drop = () => client.destroy();
+    if (signal?.aborted) drop();
+    else signal?.addEventListener("abort", drop, { once: true });
+    try {
+      await client.handshake(grant, pane);
+      return { client, grant };
+    } catch (error) {
+      drop();
+      if (!(error instanceof HandshakeClosedError) || signal?.aborted)
+        throw error;
+      if (Date.now() >= giveUp)
+        throw findGrant() ? new CtlError(EXIT.api, agentBusySentence()) : error;
+    } finally {
+      signal?.removeEventListener("abort", drop);
+    }
+    // Uneven, so calls refused together don't come back together.
+    await sleep(wait * (0.5 + Math.random()));
   }
 }

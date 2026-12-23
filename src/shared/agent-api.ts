@@ -226,6 +226,11 @@ export function agentNotGrantedSentence(): string {
   return `This OMXTerm window doesn't allow agents. Ask the user to choose ${AGENT_GRANT_ITEM} in the Window menu or the Command Palette, then try again.`;
 }
 
+/** The window allows agents, but kept refusing one more connection. */
+export function agentBusySentence(): string {
+  return "This OMXTerm window allows agents, but too many calls are open at once. Try again in a moment, with fewer calls at a time.";
+}
+
 export function isPlainRecord(
   value: unknown,
 ): value is Record<string, unknown> {
