@@ -227,7 +227,7 @@ const priorPaneResizeDigest =
 const priorFocusReportDigest =
   "e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5";
 const correctedDigest =
-  "7ce14fcbbb7b3fcd530097df5e9395c0151975d415071652e6525703fbe74d18";
+  "1a3d060926f0753b73321eb14e071465b901741c601bad8904f835a79995c123";
 
 const nativeScrollFeedbackCorrections = [
   {
