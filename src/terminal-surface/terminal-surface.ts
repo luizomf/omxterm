@@ -164,6 +164,8 @@ export interface TerminalSurfaceOptions {
   readonly onClipboardError?: () => void;
   // The Surface keeps running with the fonts it opened with.
   readonly onFontError?: (detail: string) => void;
+  // The requested fonts are on screen, at mount or after a late swap.
+  readonly onFontsLoaded?: () => void;
   // Core host only: final encoded genuine-key bytes, never parser/pointer input.
   // Returning true owns delivery, including a later revocation refusal.
   readonly routeKeyInput?: (text: string) => boolean;

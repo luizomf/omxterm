@@ -1430,7 +1430,8 @@ startup, shell exit, tab close and renderer-loss cleanup.
   with the bundled ones. Tabs waiting on the same lookup share those 3 seconds. Fonts that arrive later are swapped in and refit the
   same Surface and PTY. A failure shows a persistent, non-blocking notice with
   its cause, and the Surface keeps the bundled fonts; the next new tab asks
-  again.
+  again, and the notice clears once a tab shows its requested fonts. A request
+  that a newer reload replaced is not a failure.
 - On Linux, main permits Chromium's SwiftShader WebGL fallback when available.
   It does not force software rendering or change the GPU blocklist or driver
   selection. It does not guarantee backend availability or successful

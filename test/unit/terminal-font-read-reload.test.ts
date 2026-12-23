@@ -487,6 +487,32 @@ it("keeps a genuine bounded-read validation failure visible across reload instea
   expect(io.closed).toBe(1);
 });
 
+it("shows no failure for a tab whose queued font a second reload replaced", async () => {
+  const app = fixture();
+  await app.host.ready;
+  await app.reload(A);
+  const gate = holdRead();
+  app.command({ action: "new" });
+  await gate.entered;
+  await app.reload(B);
+  app.command({ action: "new" });
+  await vi.waitFor(() =>
+    expect(app.router.activeTerminalSurfaceFontConfigurations()).toHaveLength(
+      3,
+    ),
+  );
+  await app.reload(A);
+  gate.release();
+  await app.settled();
+  expect(app.outcomes).toContainEqual({
+    family: B,
+    status: "rejected",
+    error: "Terminal Font request was superseded",
+  });
+  expect(app.createSession).toHaveBeenCalledTimes(3);
+  expect(app.onSurfaceFailure).not.toHaveBeenCalled();
+});
+
 it("rejects a pending read after controller disposal and starts no removed-owner session", async () => {
   const gate = holdRead();
   const app = fixture(A);

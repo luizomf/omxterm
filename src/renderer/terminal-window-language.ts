@@ -2,6 +2,7 @@ import type {
   TerminalSurfaceFailure,
   TerminalSurfaceOptions,
 } from "../terminal-surface/terminal-surface";
+import { FONT_REQUEST_SUPERSEDED } from "../shared/terminal-font-data";
 import type { RendererLanguage, Translate } from "./renderer-language";
 
 // The page, not a failed/disposed Surface, owns a visible failure notice's
@@ -21,7 +22,6 @@ export function bindTerminalWindowLanguage(
   let clipboardFailed = false;
   let fontError: string | undefined;
   const renderFailure = (t: Translate) => {
-    if (!failure && !clipboardFailed && fontError === undefined) return;
     const messages: string[] = [];
     if (failure)
       messages.push(
@@ -35,9 +35,9 @@ export function bindTerminalWindowLanguage(
     const message = messages.join("\n");
     if (options.surfaceFailureBanner) {
       options.surfaceFailureBanner.textContent = message;
-      options.surfaceFailureBanner.hidden = false;
+      options.surfaceFailureBanner.hidden = message === "";
     }
-    options.onSurfaceFailure?.(message);
+    if (message) options.onSurfaceFailure?.(message);
   };
   const unbind = language.bind((t) => {
     document.documentElement.lang = language.language;
@@ -54,7 +54,7 @@ export function bindTerminalWindowLanguage(
   });
   const surfaceOptions: Pick<
     TerminalSurfaceOptions,
-    "onFatalError" | "onClipboardError" | "onFontError"
+    "onFatalError" | "onClipboardError" | "onFontError" | "onFontsLoaded"
   > =
     options.onSurfaceFailure || options.surfaceFailureBanner
       ? {
@@ -65,8 +65,14 @@ export function bindTerminalWindowLanguage(
             renderFailure(language.t);
           },
           onFontError(detail) {
-            if (disposed) return;
+            // A newer reload dropped this request: nothing is wrong with the font.
+            if (disposed || detail.includes(FONT_REQUEST_SUPERSEDED)) return;
             fontError = detail;
+            renderFailure(language.t);
+          },
+          onFontsLoaded() {
+            if (disposed || fontError === undefined) return;
+            fontError = undefined;
             renderFailure(language.t);
           },
           onFatalError(value) {

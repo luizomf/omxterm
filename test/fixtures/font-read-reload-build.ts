@@ -35,14 +35,14 @@ export async function buildFixture(
                       async (args) => {
                         const source = await readFile(args.path, "utf8");
                         const current =
-                          'if (options.isDisposed())\n          throw new Error("Terminal Font request was superseded");';
+                          "if (options.isDisposed()) throw new Error(FONT_REQUEST_SUPERSEDED);";
                         if (!source.includes(current))
                           throw new Error("Post-read mutation target changed");
                         return {
                           loader: "ts",
                           contents: source.replace(
                             current,
-                            'if (options.isDisposed() || options.family() !== family || options.generation() !== generation)\n          throw new Error("Terminal Font request was superseded");',
+                            "if (options.isDisposed() || options.family() !== family || options.generation() !== generation) throw new Error(FONT_REQUEST_SUPERSEDED);",
                           ),
                         };
                       },
