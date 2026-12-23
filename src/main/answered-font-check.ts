@@ -1,7 +1,5 @@
-import {
-  InstalledFontLookupError,
-  type InstalledFontFamilyMetrics,
-} from "./installed-font-family";
+import type { InstalledFontFamilyMetrics } from "./installed-font-family";
+import { InstalledFontLookupError } from "./installed-font-lookup";
 
 export type FontCheckAnswer =
   InstalledFontFamilyMetrics | "unanswered" | undefined;

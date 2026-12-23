@@ -32,7 +32,7 @@ export type TerminalFontFaceLookup = (
 // single-family scripts' own. Families travel only as numbered environment
 // variables; the fixed script never interpolates or parses family text.
 const WINDOWS_FONT_FACES_SCRIPT = `
-Add-Type -AssemblyName PresentationCore
+Add-Type -AssemblyName PresentationCore -ErrorAction Stop
 $typefaces = @([Windows.Media.Fonts]::SystemTypefaces)
 $regularCandidates = @($typefaces | Where-Object {
   $_.Style -eq [Windows.FontStyles]::Normal -and $_.Weight.ToOpenTypeWeight() -lt 650

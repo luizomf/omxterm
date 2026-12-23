@@ -4,9 +4,10 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { startWithUserConfiguration } from "../../src/main/configured-startup";
 import {
-  InstalledFontLookupError,
+  installedFontFamilyMetrics,
   type InstalledFontFamilyMetrics,
 } from "../../src/main/installed-font-family";
+import { InstalledFontLookupError } from "../../src/main/installed-font-lookup";
 import { loadUserConfiguration } from "../../src/main/user-configuration";
 
 const roots: string[] = [];
@@ -69,3 +70,26 @@ it("still rejects a font the check answers is not installed", async () => {
   );
   expect(load.fallback?.error.location).toBe("font.family");
 });
+
+const regular =
+  '{"status":"available","family":"Slow","path":"/f","cellWidth":8,"cellHeight":16}';
+it.each([
+  ["no output", [""], undefined],
+  ["garbage for the other styles", [regular, "garbage"], undefined],
+  ["unusable metrics", [regular.replace("16", "null")], "font.family"],
+])(
+  "on %s from the lookup, rejects only a real answer",
+  async (_, outputs, location) => {
+    const load = await loadUserConfiguration(
+      await configured(() =>
+        installedFontFamilyMetrics(
+          "Slow",
+          21,
+          async () => ({ stdout: outputs.shift() ?? "" }),
+          "darwin",
+        ),
+      ),
+    );
+    expect(load.fallback?.error.location).toBe(location);
+  },
+);

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { InstalledFontLookupError } from "../../src/main/installed-font-family";
+import { InstalledFontLookupError } from "../../src/main/installed-font-lookup";
 import { createSettingsService } from "../../src/main/settings-service";
 
 let root = "";
