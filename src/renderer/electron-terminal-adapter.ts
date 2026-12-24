@@ -18,7 +18,7 @@ export interface ElectronTerminalAdapter extends TerminalSessionAdapter {
    * Registers the Surface in main with the window's font settings as they are
    * now. Called as the pane mounts, in the turn that reads those settings: a
    * pane of a saved layout can mount long after its adapter was created.
-   * Absent when there's nothing to register.
+   * Does nothing in a window without those settings.
    */
   retainSurface?(): void;
 }
