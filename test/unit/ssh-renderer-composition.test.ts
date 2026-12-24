@@ -47,7 +47,12 @@ it("replays early SSH output/exit through the real Adapter, pane policy and reta
     { strip, container },
     {
       createAdapter: (cwd, token) =>
-        createElectronTerminalAdapter(bridge, "configuration", cwd, token),
+        createElectronTerminalAdapter(
+          bridge,
+          () => "configuration",
+          cwd,
+          token,
+        ),
       mount: mountResttyTerminalSurface,
       surfaceOptions: {
         acquireFontInputs: async () => ({ fonts: [], release: releaseFonts }),

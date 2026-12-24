@@ -68,6 +68,9 @@ export function createPaneMount(deps: {
       // The tab's session set grew; main counts it for Close Tab.
       deps.notifyFocus(pane.tab);
     });
+    // Same turn as the font settings read below, so main records the family
+    // this Surface opens with.
+    adapter.retainSurface?.();
     // Title and BEL events carry the emitting pane's session id;
     // the Surface itself stays pane-unaware. Events can only follow session
     // output, so the id is always known by the time they fire.

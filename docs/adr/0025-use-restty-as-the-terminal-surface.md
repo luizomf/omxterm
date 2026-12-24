@@ -145,13 +145,16 @@ Current actionable diagnostics survive this refresh, including after a rejected
 reload. Neither an unresolved error nor genuinely deferred settings expire on a
 timer.
 
-Main issues renderer-scoped font-configuration identities. The host captures one
-with the Surface options, and its Adapter retains an independent Surface owner
-before PTY start. Startup consumes it once; disposal releases it even before
-startup. A renderer configuration-delivery acknowledgement permits main to drop
-superseded delivery identities after preceding Surface registrations. Surviving
-owners retain only their two creation-time values, avoiding unbounded reload
-history. This bookkeeping is separate from tab ownership and native shutdown.
+Main issues renderer-scoped font-configuration identities. As a pane mounts, in
+the turn that reads its Surface options, its Adapter retains an independent
+Surface owner under the current identity, before PTY start. A saved layout
+creates every Adapter up front but mounts the panes in turn, so an owner
+retained at Adapter creation could name a family that a reload had replaced.
+Startup consumes it once; disposal releases it even before startup. A renderer
+configuration-delivery acknowledgement permits main to drop superseded delivery
+identities after preceding Surface registrations. Surviving owners retain only
+their two creation-time values, avoiding unbounded reload history. This
+bookkeeping is separate from tab ownership and native shutdown.
 
 A Surface doesn't wait for native fonts beyond a short grace period: a slow or
 failing operating-system lookup must not keep a terminal from opening. It mounts
