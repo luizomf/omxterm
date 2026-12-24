@@ -78,7 +78,7 @@ interface TerminalWindowPageOptions extends TerminalWindowActionSubscriptions {
   readonly settings?: SettingsBridge;
   readonly extensions?: import("../shared/extensions").ExtensionsBridge;
   readonly createAdapter: (
-    fontConfigurationId?: string,
+    fontConfigurationId?: () => string | undefined,
     workingDirectoryOf?: TerminalSessionId,
     launchToken?: string,
     restoreToken?: string,
@@ -239,7 +239,7 @@ export function mountTerminalWindowPage(
       isDialogShown: companion.dialogShown,
       closeDialog: companion.closeDialog,
       createAdapter: (...intent) =>
-        options.createAdapter(fontConfigurationId, ...intent),
+        options.createAdapter(() => fontConfigurationId, ...intent),
       sshPane: options.sshPane,
       canFocus: () => !disposed && !previewActive(),
       canAutoFocus: (unchangedFocus) =>

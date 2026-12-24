@@ -33,6 +33,7 @@ import type { TerminalRendererConfiguration } from "../../src/shared/user-config
 import { terminalIpc } from "../../src/shared/terminal-ipc";
 import type { TerminalFontData } from "../../src/shared/terminal-font-data";
 import type { TerminalTabCommand } from "../../src/shared/terminal-contract";
+import type { InitialLayout } from "../../src/shared/terminal-layout";
 
 const io = vi.hoisted(() => ({
   gate: undefined as undefined | { entered(): void; wait: Promise<void> },
@@ -172,7 +173,7 @@ afterEach(async () => {
   expect(io.closed, "all actual font file handles closed").toBe(io.open);
 });
 
-function fixture(initialFamily?: string) {
+function fixture(initialFamily?: string, initialLayout?: InitialLayout) {
   const handlers = new Map<string, Parameters<IpcMainPort["handle"]>[1]>();
   const listeners = new Map<string, Parameters<IpcMainPort["on"]>[1]>();
   const load = vi.fn(loadTerminalFontData);
@@ -309,6 +310,7 @@ function fixture(initialFamily?: string) {
       configuration: handlers.get(terminalIpc.configuration)!(
         event,
       ) as TerminalRendererConfiguration,
+      ...(initialLayout ? { initialLayout } : {}),
       createAdapter: (id) => createElectronTerminalAdapter(bridge, id),
       mount: (...args) => {
         const result = mountResttyTerminalSurface(...args);
@@ -365,6 +367,11 @@ function fixture(initialFamily?: string) {
         gate.resolve();
       };
     },
+    /** The family main has on record for each live Surface. */
+    families: () =>
+      router
+        .activeTerminalSurfaceFontConfigurations()
+        .map(({ fontFamily }) => fontFamily),
     command: (value: TerminalTabCommand) => command(value),
     settled: async () => {
       await Promise.all([...mounts, ...requests]);
@@ -392,11 +399,7 @@ async function concurrentRace() {
   expect(app.createSession).toHaveBeenCalledTimes(1);
   expect(runtime.instances).toHaveLength(1); // No runtime init yet for A.
   expect(app.load.mock.calls).toEqual([[undefined], [A]]); // Two consumers, one actual read.
-  expect(
-    app.router
-      .activeTerminalSurfaceFontConfigurations()
-      .map((c) => c.fontFamily),
-  ).toEqual([undefined, A, A]);
+  expect(app.families()).toEqual([undefined, A, A]);
   await app.reload(B);
   app.command({ action: "new" });
   expect(app.load.mock.calls).toEqual([[undefined], [A]]); // B serialized behind A.
@@ -418,12 +421,7 @@ it("finishes both started A consumers across reload while new B waits for the bo
     { family: B, status: "fulfilled" },
   ]);
   expect(app.createSession).toHaveBeenCalledTimes(4);
-  expect(app.router.activeTerminalSurfaceFontConfigurations()).toEqual([
-    { fontLineHeight: 1 },
-    { fontFamily: A, fontLineHeight: 1 },
-    { fontFamily: A, fontLineHeight: 1 },
-    { fontFamily: B, fontLineHeight: 1 },
-  ]);
+  expect(app.families()).toEqual([undefined, A, A, B]);
   expect(document.querySelectorAll("[role=tab]")).toHaveLength(4);
   expect(app.banner.textContent).toContain("font.family");
   const firstA = runtime.instances[1]!.options.terminal
@@ -518,10 +516,7 @@ it("gives a tab the family it was created with when a reload reaches main before
   expect(app.outcomes[1]).toEqual({ family: A, status: "fulfilled" });
   expect(app.load.mock.calls).toEqual([[undefined], [A]]);
   expect(fontsOf(1)[0]).toMatchObject({ name: A });
-  expect(app.router.activeTerminalSurfaceFontConfigurations()).toEqual([
-    { fontLineHeight: 1 },
-    { fontFamily: A, fontLineHeight: 1 },
-  ]);
+  expect(app.families()).toEqual([undefined, A]);
   expect(app.onSurfaceFailure).not.toHaveBeenCalled();
 });
 
@@ -534,11 +529,7 @@ async function queueBBehindA() {
   await gate.entered;
   await app.reload(B);
   app.command({ action: "new" });
-  await vi.waitFor(() =>
-    expect(app.router.activeTerminalSurfaceFontConfigurations()).toHaveLength(
-      3,
-    ),
-  );
+  await vi.waitFor(() => expect(app.families()).toHaveLength(3));
   await app.reload(A);
   return { app, gate };
 }
@@ -568,6 +559,36 @@ it("starts no read for a replaced family once its last tab closed", async () => 
   expect(app.load.mock.calls).toEqual([[undefined], [A]]);
   await expect(app.request(B)).rejects.toThrow("does not match");
   expect(app.load).toHaveBeenCalledTimes(2);
+  expect(app.onSurfaceFailure).not.toHaveBeenCalled();
+});
+
+it("gives each pane of a saved layout the family it opens with, across two reloads", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  cleanups.push(() => void vi.useRealTimers());
+  const gate = holdRead();
+  // One pane per tab: two open at once, the others after them.
+  const tabs = [1, 2, 3, 4].map((n) => ({
+    root: 0,
+    nodes: [{ pane: 0 }],
+    panes: [`00000000-0000-0000-0000-00000000000${n}`],
+    focused: 0,
+  }));
+  const app = fixture(A, { selected: 0, fallbacks: 0, tabs });
+  await gate.entered;
+  await app.reload(B);
+  // Past the grace period the first two open with the bundled fonts, and the
+  // others ask for B, which waits behind A's read.
+  await vi.advanceTimersByTimeAsync(3_000);
+  await vi.waitFor(() => expect(app.families()).toEqual([A, A, B, B]));
+  await app.reload(A);
+  gate.release();
+  await vi.waitFor(() => expect(app.createSession).toHaveBeenCalledTimes(4));
+  await app.settled();
+  // The bundled font has the same name, but no face index.
+  for (const index of [2, 3])
+    expect(fontsOf(index)[0]).toMatchObject({ name: B, faceIndex: 0 });
+  expect(app.families()).toEqual([A, A, B, B]);
+  expect(app.banner.textContent).toContain("font.family");
   expect(app.onSurfaceFailure).not.toHaveBeenCalled();
 });
 
@@ -606,10 +627,6 @@ it("cancels one pending A consumer during reload without cancelling its shared l
   await app.settled();
   expect(app.createSession).toHaveBeenCalledTimes(2);
   expect(app.load.mock.calls).toEqual([[undefined], [A]]);
-  expect(
-    app.router
-      .activeTerminalSurfaceFontConfigurations()
-      .map((c) => c.fontFamily),
-  ).toEqual([undefined, A]);
+  expect(app.families()).toEqual([undefined, A]);
   expect(runtime.instances).toHaveLength(2);
 });

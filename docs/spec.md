@@ -1504,7 +1504,8 @@ startup, shell exit, tab close and renderer-loss cleanup.
   failed on-demand read after validation can put a native font path in the IPC
   rejection. It does not grant arbitrary filesystem access.
 - A Surface applies its font family and line height when it is created, or as
-  soon as a [late family loads](#surface-startup-and-failure). After
+  soon as a [late family loads](#surface-startup-and-failure). A pane of a saved
+  layout creates its Surface when its turn to open comes. After
   User Configuration Reload, existing Surfaces keep theirs and new Surfaces use
   the latest values, so a restart applies them everywhere. Theme, font size,
   programming ligatures and padding update live and refit the same PTY.

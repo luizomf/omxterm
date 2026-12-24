@@ -14,13 +14,20 @@ import type {
 // session id is exposed for the tab layer that owns this adapter.
 export interface ElectronTerminalAdapter extends TerminalSessionAdapter {
   sessionId(): TerminalSessionId | undefined;
+  /**
+   * Registers the Surface in main with the window's font settings as they are
+   * now. Called as the pane mounts, in the turn that reads those settings: a
+   * pane of a saved layout can mount long after its adapter was created.
+   * Absent when there's nothing to register.
+   */
+  retainSurface?(): void;
 }
 
 // workingDirectoryOf: a split pane's source session; main resolves its
 // last reported local directory, otherwise the session starts at home.
 export function createElectronTerminalAdapter(
   bridge: TerminalBridge,
-  fontConfigurationId?: string,
+  fontConfigurationId?: () => string | undefined,
   workingDirectoryOf?: TerminalSessionId,
   launchToken?: string,
   restoreToken?: string,
@@ -34,17 +41,19 @@ export function createElectronTerminalAdapter(
   let started = false;
   let ended = false;
   let surfaceId: string | undefined;
-  const retention =
-    fontConfigurationId === undefined
-      ? undefined
-      : bridge.retainSurface(fontConfigurationId).then((id) => {
-          surfaceId = id;
-          if (closed) bridge.releaseSurface(id);
-          return id;
-        });
-  // Initialization can fail before start consumes the registration response.
-  // A rejected registration owns no resources; start still observes its error.
-  void retention?.catch(() => {});
+  let retention: Promise<string> | undefined;
+  const retainSurface = () => {
+    const configurationId = fontConfigurationId?.();
+    if (closed || retention || configurationId === undefined) return;
+    retention = bridge.retainSurface(configurationId).then((id) => {
+      surfaceId = id;
+      if (closed) bridge.releaseSurface(id);
+      return id;
+    });
+    // Initialization can fail before start consumes the registration response.
+    // A rejected registration owns no resources; start still observes its error.
+    void retention.catch(() => {});
+  };
   let closeReason: "rendering-failure" | undefined;
   let sessionId: TerminalSessionId | undefined;
   let removeOutputListener: (() => void) | undefined;
@@ -65,6 +74,7 @@ export function createElectronTerminalAdapter(
 
   return {
     sessionId: () => sessionId,
+    retainSurface,
     async start(handlers: TerminalSessionHandlers, size) {
       if (started || closed)
         throw new Error("Terminal Adapter cannot be started twice");
@@ -106,6 +116,7 @@ export function createElectronTerminalAdapter(
         }
         deliverExit(source, exit);
       });
+      retainSurface(); // unless its mount already did
       const owner = retention ? await retention : undefined;
       if (closed) throw new Error("Terminal Adapter was closed before start");
       const sized =

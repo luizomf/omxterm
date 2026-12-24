@@ -124,7 +124,10 @@ describe("renderer Electron terminal adapter", () => {
       retainSurface: vi.fn(() => retained),
       releaseSurface: vi.fn(),
     };
-    const adapter = createElectronTerminalAdapter(bridge, "configuration");
+    const adapter = createElectronTerminalAdapter(
+      bridge,
+      () => "configuration",
+    );
     const started = adapter.start({ onOutput: vi.fn(), onExit: vi.fn() });
     const rejected = expect(started).rejects.toThrow("closed before start");
     adapter.close();
@@ -146,7 +149,10 @@ describe("renderer Electron terminal adapter", () => {
       retainSurface: vi.fn(async () => "surface"),
       releaseSurface: vi.fn(),
     };
-    const adapter = createElectronTerminalAdapter(bridge, "configuration");
+    const adapter = createElectronTerminalAdapter(
+      bridge,
+      () => "configuration",
+    );
     const started = adapter.start({ onOutput: vi.fn(), onExit: vi.fn() });
     await vi.waitFor(() =>
       expect(harness.calls.start).toHaveBeenCalledExactlyOnceWith(
@@ -177,7 +183,10 @@ describe("renderer Electron terminal adapter", () => {
       }),
       releaseSurface: vi.fn(),
     };
-    const adapter = createElectronTerminalAdapter(bridge, "configuration");
+    const adapter = createElectronTerminalAdapter(
+      bridge,
+      () => "configuration",
+    );
     await expect(
       adapter.start({ onOutput: vi.fn(), onExit: vi.fn() }),
     ).rejects.toThrow("rejected owner");
