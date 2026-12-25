@@ -1,6 +1,6 @@
 {
   "name": "omxterm",
-  "version": "0.39.3-dev.1",
+  "version": "0.39.3-dev.2",
   "description": "Open-source personal desktop terminal for ARM64 macOS, Linux, and Windows",
   "desktopName": "omxterm.desktop",
   "author": "Luiz Otávio Miranda",
@@ -59,7 +59,7 @@
     "@types/node": "24.19.1",
     "@types/semver": "7.7.1",
     "@types/yauzl": "3.4.0",
-    "electron": "43.8.1",
+    "electron": "43.10.1",
     "electron-builder": "26.15.3",
     "esbuild": "0.28.2",
     "jsdom": "29.1.1",
