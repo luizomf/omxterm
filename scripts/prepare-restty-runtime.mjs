@@ -21,6 +21,7 @@ import { glyphCacheCorrections } from "./restty-glyph-cache-corrections.mjs";
 import { gpuHandoverCorrections } from "./restty-gpu-handover-corrections.mjs";
 import { paneResizeCorrections } from "./restty-pane-resize-corrections.mjs";
 import { glyphTextureCorrections } from "./restty-glyph-texture-corrections.mjs";
+import { brailleDotCorrections } from "./restty-braille-corrections.mjs";
 import { inputRoutingCorrections } from "./restty-input-routing-corrections.mjs";
 import {
   altScreenCorrections,
@@ -223,8 +224,10 @@ const priorGpuHandoverDigest =
   "fdbcb6aeaad73e39b30a3914d22430cae8eb688fd2b595fd9e3e09efe005ed0a";
 const priorPaneResizeDigest =
   "cc81c8efa0541146a54ce3a1c6f2d9d200975a02408e1da3742316f2ea450ad8";
-const correctedDigest =
+const priorBrailleDotDigest =
   "e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5";
+const correctedDigest =
+  "64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2168,6 +2171,8 @@ export async function prepareResttyRuntime(options = {}) {
       case priorPaneResizeDigest:
         source = applyCorrections(source, paneResizeCorrections);
         source = applyCorrections(source, glyphTextureCorrections);
+      case priorBrailleDotDigest:
+        source = applyCorrections(source, brailleDotCorrections);
         break;
       default:
         throw new Error(
