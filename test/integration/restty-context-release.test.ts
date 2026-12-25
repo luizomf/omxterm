@@ -56,6 +56,8 @@ it("draws a released pane from its kept glyphs, with the pixels of a fresh one",
   expect(result.kept.pixels).toEqual(result.untouched);
   expect(result.listeners.untouched).not.toEqual([]);
   expect(result.listeners.handed).toEqual(result.listeners.untouched);
+  // Glyphs that overflowed an atlas leave every later character drawn.
+  expect(result.filled.full.pixels).toEqual(result.filled.fresh.pixels);
   // A restored pane follows its box as one that never released does.
   const [shown, smaller, again] = result.resized.kept;
   expect(smaller!.canvas).toEqual(smaller!.box);

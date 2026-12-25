@@ -233,6 +233,15 @@ guards that headless through the prepared runtime, and
 `test/integration/restty-context-release.test.ts` compares the pixels with a pane
 that never drew before.
 
+A live atlas takes new glyphs without drawing the old ones again (#1264).
+`glyphAtlasCorrections` (`scripts/restty-glyph-atlas-corrections.mjs`) rasterizes
+only the missing ones into a tile, places it in the free space of the atlas and
+uploads that tile. The atlas doubles, copying its bitmaps, up to 2048×2048
+(4096×4096 for symbol fonts). A full one starts over from the glyphs on screen.
+If those alone don't fit, it takes more rows, up to 16384 or the GPU's
+`MAX_TEXTURE_SIZE`; glyphs past that stay blank. The same headless test feeds more
+characters than an atlas holds and checks the pixels each cell samples.
+
 Creating a context and compiling its shaders is most of a restore, so
 `gpuHandoverCorrections` (`scripts/restty-gpu-handover-corrections.mjs`) lets the
 pane being shown take over the canvas and context the budget just released for it:
@@ -377,7 +386,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29` |
+| Restty JavaScript runtime | `115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

@@ -1,6 +1,6 @@
 // A released pane keeps the glyph atlases it rasterized (#1206): only their
 // textures belong to the lost context. The next draw uploads the kept bitmaps
-// to the new context. An atlas holds every glyph its pane ever drew, so one the
+// to the new context. An atlas keeps glyphs that left the screen, so one the
 // screen mostly doesn't use costs more to upload than its few glyphs cost to
 // rasterize: then, or when glyphs or zoom changed while hidden, the
 // atlas is built again for the screen alone, as before. Swapping backends also
