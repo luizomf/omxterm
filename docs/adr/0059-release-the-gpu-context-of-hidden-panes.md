@@ -41,7 +41,8 @@ refits and draws in the same task, before the frame is presented.
 
 **A released pane keeps its glyphs.** Only the textures belong to the context.
 The glyph bitmaps stay in memory, and a restore uploads them instead of
-rasterizing them again. An atlas holds every glyph its pane ever drew, so a
+rasterizing them again. An atlas holds the glyphs its pane drew since it last
+filled up ([#1264](https://github.com/luizomf/omxterm/issues/1264)), so a
 restore keeps one only while at least half of it is on screen. Otherwise, or
 when the text or zoom changed while it was hidden, it rasterizes what the
 screen needs and drops the rest
@@ -70,7 +71,8 @@ is never reported as one.
   release too; the context-release integration test compares listeners and pixels.
 - **Kept glyphs use memory.** A released pane holds the bitmaps it had while
   live: about 0.2 MB for one full screen at 13 px, more after drawing many
-  different glyphs (an atlas stops at 2048×2048, or 4096×4096 for symbol fonts).
+  different glyphs (an atlas stops at 2048×2048, or 4096×4096 for symbol fonts,
+  unless one screen alone needs more).
   The next restore drops what the screen no longer uses.
 - **The canvas element changes.** Restty's native scroll host wraps the new
   canvas again, the pane focus target follows it (a second, checksum-guarded

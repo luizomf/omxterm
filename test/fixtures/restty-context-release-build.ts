@@ -21,6 +21,7 @@ export interface ContextReleaseProbe {
   atlas: number;
   // Glyphs rasterized; zero when every atlas was kept.
   rasterized: number;
+  // Whole atlases uploaded; a tile added to one doesn't count.
   uploads: number;
   // Bytes of the atlases uploaded, as the runtime keeps them in memory.
   atlasBytes: number;
@@ -70,8 +71,8 @@ ${declaration.replace(name, `${name}Probed`)}`,
           "atlas",
         );
         replace(
-          "  const useHinting = hinting;",
-          "  contextReleaseProbe.rasterized += union.size;\n  const useHinting = hinting;",
+          "  const rasterize = (wantedGlyphIds) => {",
+          "  const rasterize = (wantedGlyphIds) => {\n  contextReleaseProbe.rasterized += wantedGlyphIds.size;",
         );
         replace(
           "    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, atlas.bitmap.width,",

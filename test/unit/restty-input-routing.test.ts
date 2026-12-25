@@ -21,6 +21,7 @@ import { promptJumpCorrections } from "../../scripts/restty-prompt-jump-correcti
 import { commandOutputCorrections } from "../../scripts/restty-command-output-corrections.mjs";
 import { gpuReleaseCorrections } from "../../scripts/restty-gpu-release-corrections.mjs";
 import { brailleDotCorrections } from "../../scripts/restty-braille-corrections.mjs";
+import { glyphAtlasCorrections } from "../../scripts/restty-glyph-atlas-corrections.mjs";
 import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-corrections.mjs";
 import { gpuHandoverCorrections } from "../../scripts/restty-gpu-handover-corrections.mjs";
 import { paneResizeCorrections } from "../../scripts/restty-pane-resize-corrections.mjs";
@@ -92,7 +93,11 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
-    const preBrailleDot = reverse(source, brailleDotCorrections);
+    const preGlyphAtlas = reverse(source, glyphAtlasCorrections);
+    expect(hash(preGlyphAtlas)).toBe(
+      "64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29",
+    );
+    const preBrailleDot = reverse(preGlyphAtlas, brailleDotCorrections);
     expect(hash(preBrailleDot)).toBe(
       "e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5",
     );

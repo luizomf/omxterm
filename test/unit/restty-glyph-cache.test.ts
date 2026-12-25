@@ -10,8 +10,17 @@ type Runtime = PatchedResttyPane["runtime"] & {
   readonly lifecycle: { destroy(): void };
 };
 
+// The glyph texture as uploaded: one font, so one atlas.
+interface Texture {
+  width: number;
+  height: number;
+  pixels: Uint8Array;
+}
+const GLYPH_FLOATS = 18;
+
 // A WebGL2 context that accepts everything and keeps the atlases uploaded.
 function fakeContext(uploads: Uint8Array[]) {
+  let instances: Float32Array = new Float32Array();
   const own = (textures = new Set<object>());
   const answers: Record<string, unknown> = {
     getShaderParameter: () => true,
@@ -26,9 +35,44 @@ function fakeContext(uploads: Uint8Array[]) {
     },
     deleteTexture: (texture: object) => own.delete(texture),
     liveTextures: () => own.size,
+    getParameter: () => maxTextureSize,
     texImage2D: (...args: unknown[]) => {
       const pixels = args.at(-1);
-      if (pixels instanceof Uint8Array) uploads.push(pixels.slice());
+      if (!(pixels instanceof Uint8Array)) return;
+      uploads.push(pixels.slice());
+      const [width, height] = args.slice(3, 5) as [number, number];
+      texture = { width, height, pixels: pixels.slice() };
+    },
+    texSubImage2D: (...args: unknown[]) => {
+      const [x, y, width, height] = args.slice(2, 6) as number[] as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      const pixels = args.at(-1) as Uint8Array;
+      uploads.push(pixels.slice());
+      expect(pixels).toHaveLength(width * height * 4);
+      expect(x + width).toBeLessThanOrEqual(texture.width);
+      expect(y + height).toBeLessThanOrEqual(texture.height);
+      for (let row = 0; row < height; row += 1)
+        texture.pixels.set(
+          pixels.subarray(row * width * 4, (row + 1) * width * 4),
+          ((y + row) * texture.width + x) * 4,
+        );
+    },
+    bufferSubData: (_target: unknown, _offset: unknown, data: Float32Array) => {
+      instances = data;
+    },
+    drawArraysInstanced: (
+      _mode: unknown,
+      _first: unknown,
+      _vertices: unknown,
+      count: number,
+    ) => {
+      // The screen comes first; Restty's resize overlay may follow.
+      if (!drawn.length && instances.length === count * GLYPH_FLOATS)
+        drawn = instances;
     },
   };
   return new Proxy(
@@ -48,6 +92,10 @@ const bytes = readFileSync(
 let uploads: Uint8Array[];
 // Not deleted yet, in the newest context.
 let textures: Set<object>;
+let faces: { font: Font; label: string }[];
+let texture: Texture;
+let drawn: Float32Array;
+let maxTextureSize: number;
 let outlines: number;
 let programs: number;
 let lost: number;
@@ -56,6 +104,8 @@ let write: (text: string) => void;
 
 beforeEach(async () => {
   uploads = [];
+  drawn = new Float32Array();
+  maxTextureSize = 16384;
   outlines = 0;
   programs = 0;
   lost = 0;
@@ -79,6 +129,7 @@ beforeEach(async () => {
     outlines += 1;
     return readOutline(glyph);
   };
+  faces = [{ font, label: "Fixture" }];
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
   let connected = false;
@@ -114,7 +165,7 @@ beforeEach(async () => {
       session: {
         getFontResourceStore: () => ({
           acquire: async () => ({
-            faces: [{ font, label: "Fixture" }],
+            faces,
             release() {},
           }),
         }),
@@ -142,6 +193,7 @@ afterEach(() => {
 
 function draw() {
   uploads.length = 0;
+  drawn = new Float32Array();
   outlines = 0;
   runtime.render.refresh();
   return { uploads: [...uploads], outlines };
@@ -285,4 +337,175 @@ it("keeps glyphs through a visit to a blank screen", () => {
   });
   write("Hello, glyphs");
   expect(draw()).toEqual({ uploads: shown.uploads, outlines: 0 });
+});
+
+// Each glyph drawn, as its place on screen and the pixels it samples with their
+// padding.
+function drawnGlyphs() {
+  const glyphs = [];
+  for (let i = 0; i < drawn.length; i += GLYPH_FLOATS) {
+    const [x, y, , , u0, v0, u1, v1] = drawn.subarray(i, i + 8) as unknown as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    const left = Math.floor(u0 * texture.width) - 4;
+    const right = Math.ceil(u1 * texture.width) + 4;
+    const rows = [];
+    for (
+      let row = Math.floor(v0 * texture.height) - 4;
+      row < Math.ceil(v1 * texture.height) + 4;
+      row += 1
+    )
+      rows.push(
+        Buffer.from(
+          texture.pixels.subarray(
+            (row * texture.width + left) * 4,
+            (row * texture.width + right) * 4,
+          ),
+        ).toString("base64"),
+      );
+    glyphs.push(`${x},${y} ${rows.join()}`);
+  }
+  return glyphs;
+}
+function resize(width: number, height: number, fontSize: number) {
+  vi.spyOn(
+    HTMLCanvasElement.prototype,
+    "getBoundingClientRect",
+  ).mockReturnValue({ width, height } as DOMRect);
+  runtime.interaction.updateSize(true);
+  runtime.terminal.setFontSize(fontSize);
+}
+// More distinct visible characters than a 2048×2048 atlas holds at 96 px.
+function manyCharacters() {
+  const font = Font.load(new Uint8Array(bytes).buffer);
+  const characters = [];
+  for (let cp = 0x21; cp < 0x2100; cp += 1) {
+    const character = String.fromCodePoint(cp);
+    if (
+      /[\p{L}\p{N}\p{Sm}\p{Sc}]/u.test(character) &&
+      !/\p{Script=Arabic}/u.test(character) &&
+      font.glyphId(cp)
+    )
+      characters.push(character);
+  }
+  return characters;
+}
+const show = (characters: readonly string[]) =>
+  write(`\u001b[2J\u001b[H${characters.join("")}`);
+
+it("rasterizes and uploads a new glyph alone", () => {
+  resize(640, 320, 16);
+  show([..."Hello"]);
+  const { uploads: first } = draw();
+  write(" Q");
+  const typed = draw();
+  expect(typed.outlines).toBe(1);
+  expect(typed.uploads).toHaveLength(1);
+  expect(typed.uploads[0]!.length).toBeLessThan(first[0]!.length / 4);
+  expect(drawnGlyphs()).toHaveLength(6);
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+});
+
+it("tries a character without an outline only once", () => {
+  resize(640, 320, 16);
+  show([..."Hello"]);
+  draw();
+  // No-break and em spaces are glyphs like any other to the row pass.
+  write("\u00a0\u2003");
+  draw();
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+});
+
+it("draws the whole screen after more glyphs than an atlas holds", () => {
+  resize(2560, 1280, 96);
+  const characters = manyCharacters();
+  expect(characters.length).toBeGreaterThan(1500);
+  const size = 97;
+  const screens = [];
+  for (let i = 0; i < characters.length; i += size)
+    screens.push(characters.slice(i, i + size));
+  // The second round comes back to glyphs the atlas may have dropped.
+  for (const screen of [...screens, ...screens]) {
+    show(screen);
+    draw();
+    expect(drawnGlyphs()).toHaveLength(screen.length);
+    expect(texture.width * texture.height).toBeLessThanOrEqual(2048 * 2048);
+  }
+  const accumulated = drawnGlyphs();
+  runtime.terminal.setFontSize(40);
+  draw();
+  runtime.terminal.setFontSize(96);
+  draw();
+  expect(accumulated).toEqual(drawnGlyphs());
+});
+
+it("grows the atlas for one screen that needs more than the usual one", () => {
+  resize(8000, 4000, 96);
+  const characters = manyCharacters();
+  show(characters);
+  draw();
+  expect(drawnGlyphs()).toHaveLength(characters.length);
+  expect(texture.height).toBeGreaterThan(2048);
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+
+  // Its texture still has room, and a pane that shows less gets a smaller one.
+  show(characters.slice(0, 50));
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
+  releaseAndRestore();
+  expect(drawnGlyphs()).toHaveLength(50);
+  expect(texture.height).toBeLessThan(2048);
+});
+
+it("draws every symbol of an icon font, alone and next to a space", async () => {
+  const nerd = readFileSync(
+    path.resolve(
+      import.meta.dirname,
+      "../../assets/fonts/FiraCodeNerdFontMono-Regular.ttf",
+    ),
+  );
+  const font = Font.load(new Uint8Array(nerd).buffer);
+  faces = [{ font, label: "Symbols Nerd Font" }];
+  await (
+    runtime.terminal as unknown as {
+      setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
+    }
+  ).setFonts([{ data: new Uint8Array(nerd).buffer }]);
+  resize(2560, 1280, 80);
+  const icons = [];
+  for (let cp = 0xf0001; cp < 0xf1af0 && icons.length < 1600; cp += 1)
+    if (font.glyphId(cp)) icons.push(String.fromCodePoint(cp));
+  expect(icons).toHaveLength(1600);
+  for (let i = 0; i < icons.length; i += 40) {
+    const screen = icons.slice(i, i + 40);
+    // Side by side an icon gets one cell; before a space it may take two.
+    for (const text of [screen, screen.flatMap((icon) => [icon, " "])]) {
+      show(text);
+      draw();
+      expect(drawnGlyphs()).toHaveLength(screen.length);
+      expect(texture.width * texture.height).toBeLessThanOrEqual(4096 * 4096);
+      expect(draw()).toEqual({ uploads: [], outlines: 0 });
+    }
+  }
+  const accumulated = drawnGlyphs();
+  runtime.terminal.setFontSize(40);
+  draw();
+  runtime.terminal.setFontSize(80);
+  draw();
+  expect(drawnGlyphs()).toEqual(accumulated);
+});
+
+it("doesn't rasterize every frame when even the largest texture is too small", () => {
+  maxTextureSize = 2048;
+  resize(8000, 4000, 96);
+  show(manyCharacters());
+  draw();
+  expect(drawnGlyphs().length).toBeGreaterThan(1000);
+  expect(draw()).toEqual({ uploads: [], outlines: 0 });
 });

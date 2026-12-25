@@ -49,6 +49,12 @@ export interface ContextReleaseResult {
     readonly big: Visit;
     readonly bigKept: Visit;
   };
+  // A screen drawn after more glyphs than an atlas holds, and the same one in a
+  // pane that drew nothing else.
+  readonly filled: {
+    readonly full: Restore;
+    readonly fresh: Restore;
+  };
   // Shown, then in a smaller box, then in the first one again.
   readonly resized: {
     readonly released: readonly Fit[];
@@ -303,6 +309,35 @@ async function behavior() {
   };
 }
 
+// A pane that stays shown while more ideographs than one atlas holds go by.
+async function filling(): Promise<ContextReleaseResult["filled"]> {
+  const budget = createRendererContextBudget();
+  const other = await openTab(budget, 1, true);
+  const last = `${screenful(3)}🎉 🚀 🐧 ${[...ideographs(1)][0]!.slice(7, 200)}`;
+  const visit = async (pages: Iterable<string>) => {
+    const tab = await openTab(budget, 1, false);
+    show(other, tab);
+    await frame();
+    for (const page of pages) {
+      tab.panes[0]!.output(page);
+      await frame();
+    }
+    tab.panes[0]!.output(last);
+    await frame();
+    show(tab, other);
+    await frame();
+    const restore = show(other, tab);
+    await frame();
+    setShown(tab, false);
+    setShown(other, true);
+    return { restore, tab };
+  };
+  const full = await visit(ideographs(30));
+  const fresh = await visit([]);
+  close([other, full.tab, fresh.tab]);
+  return { full: full.restore, fresh: fresh.restore };
+}
+
 // What a pane ends up with when its box changes while it is shown, as a window
 // resize or a dragged divider does: nothing but the box tells it.
 async function resizing(): Promise<ContextReleaseResult["resized"]> {
@@ -467,6 +502,7 @@ declare global {
 globalThis.__contextRelease = async (runs) => {
   const checked = {
     ...(await behavior()),
+    filled: await filling(),
     resized: await resizing(),
     traded: await trading(),
   };
