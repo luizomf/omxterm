@@ -344,6 +344,13 @@ on the stack at default axes. `cff2Corrections`
 to Thin). `test/unit/restty-cff2-outlines.test.ts` checks a synthesized CFF2
 font through the prepared runtime.
 
+### Braille dots
+
+Restty draws braille as rectangles, not from a font. `brailleDotCorrections`
+(`scripts/restty-braille-corrections.mjs`) makes the dots square, sized by the
+tighter axis of the cell (#1263). `test/unit/restty-braille-dots.test.ts` checks
+them at several cell sizes.
+
 ### Optional rendering and memory diagnostics
 
 These opt-in diagnostic runs inspect specific rendering and memory boundaries in isolated fixtures:
@@ -370,7 +377,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5` |
+| Restty JavaScript runtime | `64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |
@@ -379,6 +386,10 @@ Prepared SHA-256 digests:
 | Windows argv agent        | `6042a70008684243efbc865d2615c22a16a910c7a65475bc1a33e49447bcd815` |
 | Windows terminal          | `4ceeb76ee0c99ec013678828a3fdf309a612c4613190e5ce16840f5096f7e162` |
 | Shared exit forwarding    | `61698286a777b0c76826e138a9d07424e10db77a28b91ca62a9f96f06f76ff3c` |
+
+A changed JavaScript runtime also needs two graphical suites that no headless run
+covers: `restty-font-styles-rendering.test.ts` pins the digest of the runtime with
+synthetic bold undone, and `restty-context-release.test.ts` probes the atlas code.
 
 The additional application-cursor wrapper, export and input declarations are
 checksum-guarded in `scripts/restty-application-cursor-corrections.mjs`; unknown
