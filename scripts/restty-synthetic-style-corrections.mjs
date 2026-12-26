@@ -2,7 +2,9 @@
 //
 // Bold: the font pick skips the bold face for a Nerd Font icon, so every bold
 // icon got the extra copies that thicken a letter, and its thin gaps closed. An
-// icon has no bold form to imitate: it keeps its single draw.
+// icon has no bold form to imitate: it keeps its single draw. Nerd Fonts also
+// carry a few text symbols, such as the ❯ of many prompts (U+2630 to U+2771 in
+// Restty's constraints): those are thickened like letters.
 //
 // Italic: the shader slanted the finished bitmap, and whole pixel rows jumped
 // sideways. Slant the outline instead, around the baseline, and rasterize that.
@@ -18,6 +20,9 @@ export const syntheticStyleCorrections = [
   let Z = K?.padding ?? 0,`,
     corrected: `var SLANTED_GLYPH = 65536;
 var OUTLINE_SLANT = 0.2;
+function isIcon(item) {
+  return isNerdSymbolCodepoint2(item.cp) || item.symbolConstraint && (item.cp < 0x2630 || item.cp > 0x2771);
+}
 function addSlantedGlyphs(glyphIds, queue, entry) {
   if (isColorEmojiFont(entry) || fontEntryHasItalicStyle(entry))
     return;
@@ -98,7 +103,7 @@ function R6(x, A, Q, K) {
   },
   {
     original: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry);`,
-    corrected: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry) && !item.symbolConstraint && !isNerdSymbolCodepoint2(item.cp);`,
+    corrected: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry) && !isIcon(item);`,
     occurrences: 2,
   },
 ];

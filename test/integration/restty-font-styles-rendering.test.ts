@@ -68,7 +68,7 @@ async function observe(
       "utf8",
     );
     expect(createHash("sha256").update(runtime).digest("hex")).toBe(
-      "4b158c427b07ba03e20913f73e5a825038c41d563ca9cd925e015ea2465d3fc3",
+      "0a31afc1422dacb9c2c1b23f26fbe4ff02349dac343c7b7ad85d4343bcb160a3",
     );
     let probed = runtime;
     if (priorSynthesis) {
@@ -79,7 +79,7 @@ async function observe(
       expect(createHash("sha256").update(probed).digest("hex")).toBe(
         // Current input routing/cursor encoding retained; only synthesis is reversed.
         // The historical b4112dac baseline remains verified separately.
-        "8c377a9605b7d43f000d48eb4db9df8c56f33507fd2ef100e1b52877973c979f",
+        "4872356796fdbb09990c61b09adab2840cdd6529dd3c46d54212c0eae7eaf660",
       );
     }
     const synthesisRuntimeSha256 = capture

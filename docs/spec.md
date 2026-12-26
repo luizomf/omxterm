@@ -1469,9 +1469,9 @@ startup, shell exit, tab close and renderer-loss cleanup.
      so symbols such as U+23F5 render everywhere.
 - A character uses the color emoji face when Unicode gives it emoji presentation
   by default or U+FE0F asks for it. Others, such as ⏺ and ✔, use the first face
-  with a text glyph, and the color one only when there is none. Symbols wider
-  than their cell, such as ⏱, are scaled to fit it, or take the next cell too
-  when it is blank.
+  with a text glyph, and the color one only when there is none. Clock and
+  media symbols (U+23E9 to U+23FA) and ⌨ are scaled to fit their cell, or take
+  the next one too when it is blank.
 - A configured family drops the bundled bold faces and has precedence for
   regular, bold, italic and bold-italic text. Main loads its real style faces
   from the same installed family, validates identity and style, and selects
