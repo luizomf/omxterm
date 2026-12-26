@@ -23,6 +23,8 @@ import { paneResizeCorrections } from "./restty-pane-resize-corrections.mjs";
 import { glyphTextureCorrections } from "./restty-glyph-texture-corrections.mjs";
 import { brailleDotCorrections } from "./restty-braille-corrections.mjs";
 import { glyphAtlasCorrections } from "./restty-glyph-atlas-corrections.mjs";
+import { syntheticStyleCorrections } from "./restty-synthetic-style-corrections.mjs";
+import { emojiPresentationCorrections } from "./restty-emoji-presentation-corrections.mjs";
 import { inputRoutingCorrections } from "./restty-input-routing-corrections.mjs";
 import {
   altScreenCorrections,
@@ -229,8 +231,10 @@ const priorBrailleDotDigest =
   "e81b52a414a2e6411a88d309a29479b021ee9f28d7a2f2abd5cc1244c2a7b9f5";
 const priorGlyphAtlasDigest =
   "64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29";
-const correctedDigest =
+const priorSyntheticStyleDigest =
   "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a";
+const correctedDigest =
+  "4b158c427b07ba03e20913f73e5a825038c41d563ca9cd925e015ea2465d3fc3";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2178,6 +2182,9 @@ export async function prepareResttyRuntime(options = {}) {
         source = applyCorrections(source, brailleDotCorrections);
       case priorGlyphAtlasDigest:
         source = applyCorrections(source, glyphAtlasCorrections);
+      case priorSyntheticStyleDigest:
+        source = applyCorrections(source, syntheticStyleCorrections);
+        source = applyCorrections(source, emojiPresentationCorrections);
         break;
       default:
         throw new Error(

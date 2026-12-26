@@ -1,203 +1,27 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { createResttyRuntime, loadResttyWasm } from "restty/internal";
 import { Font } from "text-shaper";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PatchedResttyPane } from "../../src/terminal-surface/restty-runtime-contract";
+import { expect, it, vi } from "vitest";
+import {
+  GLYPH_FLOATS,
+  asset,
+  bytes,
+  draw,
+  drawn,
+  lost,
+  programs,
+  resetContextCounts,
+  resize,
+  runtime,
+  setMaxTextureSize,
+  texture,
+  textures,
+  useFaces,
+  useFakeGlRuntime,
+  write,
+} from "../fixtures/restty-fake-gl-runtime";
 
-type Runtime = PatchedResttyPane["runtime"] & {
-  readonly lifecycle: { destroy(): void };
-};
+useFakeGlRuntime();
 
-// The glyph texture as uploaded: one font, so one atlas.
-interface Texture {
-  width: number;
-  height: number;
-  pixels: Uint8Array;
-}
-const GLYPH_FLOATS = 18;
-
-// A WebGL2 context that accepts everything and keeps the atlases uploaded.
-function fakeContext(uploads: Uint8Array[]) {
-  let instances: Float32Array = new Float32Array();
-  const own = (textures = new Set<object>());
-  const answers: Record<string, unknown> = {
-    getShaderParameter: () => true,
-    getProgramParameter: () => true,
-    getExtension: () => ({ loseContext: () => (lost += 1) }),
-    isContextLost: () => false,
-    createProgram: () => ((programs += 1), {}),
-    createTexture: () => {
-      const texture = {};
-      own.add(texture);
-      return texture;
-    },
-    deleteTexture: (texture: object) => own.delete(texture),
-    liveTextures: () => own.size,
-    getParameter: () => maxTextureSize,
-    texImage2D: (...args: unknown[]) => {
-      const pixels = args.at(-1);
-      if (!(pixels instanceof Uint8Array)) return;
-      uploads.push(pixels.slice());
-      const [width, height] = args.slice(3, 5) as [number, number];
-      texture = { width, height, pixels: pixels.slice() };
-    },
-    texSubImage2D: (...args: unknown[]) => {
-      const [x, y, width, height] = args.slice(2, 6) as number[] as [
-        number,
-        number,
-        number,
-        number,
-      ];
-      const pixels = args.at(-1) as Uint8Array;
-      uploads.push(pixels.slice());
-      expect(pixels).toHaveLength(width * height * 4);
-      expect(x + width).toBeLessThanOrEqual(texture.width);
-      expect(y + height).toBeLessThanOrEqual(texture.height);
-      for (let row = 0; row < height; row += 1)
-        texture.pixels.set(
-          pixels.subarray(row * width * 4, (row + 1) * width * 4),
-          ((y + row) * texture.width + x) * 4,
-        );
-    },
-    bufferSubData: (_target: unknown, _offset: unknown, data: Float32Array) => {
-      instances = data;
-    },
-    drawArraysInstanced: (
-      _mode: unknown,
-      _first: unknown,
-      _vertices: unknown,
-      count: number,
-    ) => {
-      // The screen comes first; Restty's resize overlay may follow.
-      if (!drawn.length && instances.length === count * GLYPH_FLOATS)
-        drawn = instances;
-    },
-  };
-  return new Proxy(
-    {},
-    {
-      get: (_target, name) =>
-        answers[String(name)] ??
-        (/^[A-Z0-9_]+$/u.test(String(name)) ? 1 : () => ({})),
-      has: () => true,
-    },
-  );
-}
-
-const bytes = readFileSync(
-  path.resolve(import.meta.dirname, "../../assets/fonts/DejaVuSansMono.ttf"),
-);
-let uploads: Uint8Array[];
-// Not deleted yet, in the newest context.
-let textures: Set<object>;
-let faces: { font: Font; label: string }[];
-let texture: Texture;
-let drawn: Float32Array;
-let maxTextureSize: number;
-let outlines: number;
-let programs: number;
-let lost: number;
-let runtime: Runtime;
-let write: (text: string) => void;
-
-beforeEach(async () => {
-  uploads = [];
-  drawn = new Float32Array();
-  maxTextureSize = 16384;
-  outlines = 0;
-  programs = 0;
-  lost = 0;
-  vi.stubGlobal("requestAnimationFrame", () => 1);
-  vi.stubGlobal("cancelAnimationFrame", () => undefined);
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
-    kind: string,
-  ) =>
-    kind === "webgl2"
-      ? fakeContext(uploads)
-      : null) as unknown as HTMLCanvasElement["getContext"]);
-  vi.spyOn(
-    HTMLCanvasElement.prototype,
-    "getBoundingClientRect",
-  ).mockReturnValue({ width: 640, height: 320 } as DOMRect);
-
-  const font = Font.load(new Uint8Array(bytes).buffer);
-  // Rasterizing a glyph reads its outline; drawing a kept one doesn't.
-  const readOutline = font.getGlyph.bind(font);
-  font.getGlyph = (glyph) => {
-    outlines += 1;
-    return readOutline(glyph);
-  };
-  faces = [{ font, label: "Fixture" }];
-  const canvas = document.createElement("canvas");
-  document.body.append(canvas);
-  let connected = false;
-  runtime = createResttyRuntime({
-    terminal: {
-      renderer: "webgl2",
-      fonts: [{ data: new Uint8Array(bytes).buffer }],
-      fontSize: 16,
-      autoResize: false,
-      attachWindowEvents: false,
-      attachCanvasEvents: false,
-    },
-    services: {
-      ptyTransport: {
-        isConnected: () => connected,
-        connect({
-          callbacks,
-        }: {
-          callbacks: { onConnect(): void; onData(text: string): void };
-        }) {
-          connected = true;
-          write = (text) => callbacks.onData(text);
-          callbacks.onConnect();
-        },
-        disconnect() {},
-        sendInput: () => true,
-        resize: () => true,
-        destroy() {},
-      },
-    },
-    mount: {
-      canvas,
-      session: {
-        getFontResourceStore: () => ({
-          acquire: async () => ({
-            faces,
-            release() {},
-          }),
-        }),
-        getWasm: () => loadResttyWasm(),
-        getWebGPUCore: async () => null,
-        addWasmLogListener() {},
-        removeWasmLogListener() {},
-      },
-    },
-  } as unknown as Parameters<
-    typeof createResttyRuntime
-  >[0]) as unknown as Runtime;
-  await runtime.lifecycle.init();
-  runtime.io.connectPty();
-  write("\u001b[?25lHello, glyphs");
-  draw();
-});
-
-afterEach(() => {
-  runtime.lifecycle.destroy();
-  document.body.replaceChildren();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
-
-function draw() {
-  uploads.length = 0;
-  drawn = new Float32Array();
-  outlines = 0;
-  runtime.render.refresh();
-  return { uploads: [...uploads], outlines };
-}
 function releaseAndRestore(whileReleased?: () => void) {
   const released = runtime.render.release();
   expect(released).not.toBeNull();
@@ -238,8 +62,7 @@ it("draws on a handed-over canvas without another context, cleaned of its last p
   expect(handed.state.gl.liveTextures()).toBe(0);
   expect(handed.canvas.isConnected).toBe(false);
   handed.canvas.style.transform = "translate3d(0, 4px, 0)";
-  programs = 0;
-  lost = 0;
+  resetContextCounts();
 
   expect(runtime.render.restore(handed)).toBe(true);
   expect(document.querySelector("canvas")).toBe(handed.canvas);
@@ -260,7 +83,7 @@ it("creates its own context when the handed-over one was lost", () => {
     ...handed.state,
     gl: { isContextLost: () => true },
   };
-  programs = 0;
+  resetContextCounts();
   expect(runtime.render.restore(handed)).toBe(true);
   expect(programs).toBeGreaterThan(0);
   expect(document.querySelector("canvas")).not.toBe(handed.canvas);
@@ -374,14 +197,6 @@ function drawnGlyphs() {
   }
   return glyphs;
 }
-function resize(width: number, height: number, fontSize: number) {
-  vi.spyOn(
-    HTMLCanvasElement.prototype,
-    "getBoundingClientRect",
-  ).mockReturnValue({ width, height } as DOMRect);
-  runtime.interaction.updateSize(true);
-  runtime.terminal.setFontSize(fontSize);
-}
 // More distinct visible characters than a 2048×2048 atlas holds at 96 px.
 function manyCharacters() {
   const font = Font.load(new Uint8Array(bytes).buffer);
@@ -464,19 +279,9 @@ it("grows the atlas for one screen that needs more than the usual one", () => {
 });
 
 it("draws every symbol of an icon font, alone and next to a space", async () => {
-  const nerd = readFileSync(
-    path.resolve(
-      import.meta.dirname,
-      "../../assets/fonts/FiraCodeNerdFontMono-Regular.ttf",
-    ),
-  );
-  const font = Font.load(new Uint8Array(nerd).buffer);
-  faces = [{ font, label: "Symbols Nerd Font" }];
-  await (
-    runtime.terminal as unknown as {
-      setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
-    }
-  ).setFonts([{ data: new Uint8Array(nerd).buffer }]);
+  const file = "FiraCodeNerdFontMono-Regular.ttf";
+  await useFaces([file, "Symbols Nerd Font"]);
+  const font = Font.load(new Uint8Array(asset(file)).buffer);
   resize(2560, 1280, 80);
   const icons = [];
   for (let cp = 0xf0001; cp < 0xf1af0 && icons.length < 1600; cp += 1)
@@ -502,7 +307,7 @@ it("draws every symbol of an icon font, alone and next to a space", async () => 
 });
 
 it("doesn't rasterize every frame when even the largest texture is too small", () => {
-  maxTextureSize = 2048;
+  setMaxTextureSize(2048);
   resize(8000, 4000, 96);
   show(manyCharacters());
   draw();
