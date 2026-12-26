@@ -62,13 +62,17 @@ it("draws a bold icon like the regular one", async () => {
   await useFaces(REGULAR);
   resize(640, 320, 54);
   // md-desktop_mac_dashboard, whose gaps closed under synthetic bold (#1269),
-  // and a power symbol, outside the private use area.
-  for (const icon of ["\u{f09e8}", "\u23fb"])
+  // one that Restty never fits to the cell, and a power symbol, outside the
+  // private use area.
+  for (const icon of ["\u{f09e8}", "\uefd0", "\u23fb"])
     expect(placements(icon, "1")).toEqual(placements(icon));
 
-  // A letter without a bold face is still thickened; a real one needs nothing.
-  expect(placements("H")).toHaveLength(1);
-  expect(placements("H", "1").length).toBeGreaterThan(1);
+  // Text without a bold face is still thickened, a prompt's ❯ included; a real
+  // bold face needs nothing.
+  for (const text of ["H", "\u276f"]) {
+    expect(placements(text)).toHaveLength(1);
+    expect(placements(text, "1").length).toBeGreaterThan(1);
+  }
   await useFaces(REGULAR, BOLD);
   expect(placements("H", "1")).toHaveLength(1);
 });
