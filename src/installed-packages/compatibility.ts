@@ -34,6 +34,7 @@ const developmentBridges: readonly [RegExp, string, string][] = [
   [/^0\.39\.1-dev\.(?:0|[1-9]\d*)$/u, "0.39.0", "0.39.1"],
   [/^0\.39\.2-dev\.(?:0|[1-9]\d*)$/u, "0.39.1", "0.39.2"],
   [/^0\.39\.3-dev\.(?:0|[1-9]\d*)$/u, "0.39.2", "0.39.3"],
+  [/^0\.39\.4-dev\.(?:0|[1-9]\d*)$/u, "0.39.3", "0.39.4"],
 ];
 
 function bridgedDevelopmentHost(appVersion: string, range: string): boolean {
