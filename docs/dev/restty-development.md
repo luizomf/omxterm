@@ -410,7 +410,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `4b158c427b07ba03e20913f73e5a825038c41d563ca9cd925e015ea2465d3fc3` |
+| Restty JavaScript runtime | `0a31afc1422dacb9c2c1b23f26fbe4ff02349dac343c7b7ad85d4343bcb160a3` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |
