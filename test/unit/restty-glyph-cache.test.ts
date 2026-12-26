@@ -1,209 +1,27 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { createResttyRuntime, loadResttyWasm } from "restty/internal";
 import { Font } from "text-shaper";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PatchedResttyPane } from "../../src/terminal-surface/restty-runtime-contract";
+import { expect, it, vi } from "vitest";
+import {
+  GLYPH_FLOATS,
+  asset,
+  bytes,
+  draw,
+  drawn,
+  lost,
+  programs,
+  resetContextCounts,
+  resize,
+  runtime,
+  setMaxTextureSize,
+  texture,
+  textures,
+  useFaces,
+  useFakeGlRuntime,
+  write,
+} from "../fixtures/restty-fake-gl-runtime";
 
-type Runtime = PatchedResttyPane["runtime"] & {
-  readonly lifecycle: { destroy(): void };
-};
+useFakeGlRuntime();
 
-// A glyph texture as uploaded: one per font, so one atlas each.
-interface Texture {
-  width: number;
-  height: number;
-  pixels: Uint8Array;
-}
-const GLYPH_FLOATS = 18;
-
-// A WebGL2 context that accepts everything and keeps the atlases uploaded.
-function fakeContext(uploads: Uint8Array[]) {
-  let instances: Float32Array = new Float32Array();
-  const own = (textures = new Set<object>());
-  const atlases = new Map<object, Texture>();
-  let bound: object;
-  const answers: Record<string, unknown> = {
-    getShaderParameter: () => true,
-    getProgramParameter: () => true,
-    getExtension: () => ({ loseContext: () => (lost += 1) }),
-    isContextLost: () => false,
-    createProgram: () => ((programs += 1), {}),
-    createTexture: () => {
-      const texture = {};
-      own.add(texture);
-      return texture;
-    },
-    bindTexture: (_target: unknown, texture: object) => (bound = texture),
-    deleteTexture: (texture: object) => own.delete(texture),
-    liveTextures: () => own.size,
-    getParameter: () => maxTextureSize,
-    texImage2D: (...args: unknown[]) => {
-      const pixels = args.at(-1);
-      if (!(pixels instanceof Uint8Array)) return;
-      uploads.push(pixels.slice());
-      const [width, height] = args.slice(3, 5) as [number, number];
-      texture = { width, height, pixels: pixels.slice() };
-      atlases.set(bound, texture);
-    },
-    texSubImage2D: (...args: unknown[]) => {
-      const [x, y, width, height] = args.slice(2, 6) as number[] as [
-        number,
-        number,
-        number,
-        number,
-      ];
-      const pixels = args.at(-1) as Uint8Array;
-      const atlas = atlases.get(bound)!;
-      uploads.push(pixels.slice());
-      expect(pixels).toHaveLength(width * height * 4);
-      expect(x + width).toBeLessThanOrEqual(atlas.width);
-      expect(y + height).toBeLessThanOrEqual(atlas.height);
-      for (let row = 0; row < height; row += 1)
-        atlas.pixels.set(
-          pixels.subarray(row * width * 4, (row + 1) * width * 4),
-          ((y + row) * atlas.width + x) * 4,
-        );
-    },
-    bufferSubData: (_target: unknown, _offset: unknown, data: Float32Array) => {
-      instances = data;
-    },
-    drawArraysInstanced: (
-      _mode: unknown,
-      _first: unknown,
-      _vertices: unknown,
-      count: number,
-    ) => {
-      // The screen comes first; Restty's resize overlay may follow.
-      if (drawn.length || instances.length !== count * GLYPH_FLOATS) return;
-      drawn = instances;
-      texture = atlases.get(bound)!;
-    },
-  };
-  return new Proxy(
-    {},
-    {
-      get: (_target, name) =>
-        answers[String(name)] ??
-        (/^[A-Z0-9_]+$/u.test(String(name)) ? 1 : () => ({})),
-      has: () => true,
-    },
-  );
-}
-
-const bytes = readFileSync(
-  path.resolve(import.meta.dirname, "../../assets/fonts/DejaVuSansMono.ttf"),
-);
-let uploads: Uint8Array[];
-// Not deleted yet, in the newest context.
-let textures: Set<object>;
-let faces: { font: Font; label: string }[];
-let texture: Texture;
-let drawn: Float32Array;
-let maxTextureSize: number;
-let outlines: number;
-let programs: number;
-let lost: number;
-let runtime: Runtime;
-let write: (text: string) => void;
-
-beforeEach(async () => {
-  uploads = [];
-  drawn = new Float32Array();
-  maxTextureSize = 16384;
-  outlines = 0;
-  programs = 0;
-  lost = 0;
-  vi.stubGlobal("requestAnimationFrame", () => 1);
-  vi.stubGlobal("cancelAnimationFrame", () => undefined);
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
-    kind: string,
-  ) =>
-    kind === "webgl2"
-      ? fakeContext(uploads)
-      : null) as unknown as HTMLCanvasElement["getContext"]);
-  vi.spyOn(
-    HTMLCanvasElement.prototype,
-    "getBoundingClientRect",
-  ).mockReturnValue({ width: 640, height: 320 } as DOMRect);
-
-  const font = Font.load(new Uint8Array(bytes).buffer);
-  // Rasterizing a glyph reads its outline; drawing a kept one doesn't.
-  const readOutline = font.getGlyph.bind(font);
-  font.getGlyph = (glyph) => {
-    outlines += 1;
-    return readOutline(glyph);
-  };
-  faces = [{ font, label: "Fixture" }];
-  const canvas = document.createElement("canvas");
-  document.body.append(canvas);
-  let connected = false;
-  runtime = createResttyRuntime({
-    terminal: {
-      renderer: "webgl2",
-      fonts: [{ data: new Uint8Array(bytes).buffer }],
-      fontSize: 16,
-      autoResize: false,
-      attachWindowEvents: false,
-      attachCanvasEvents: false,
-    },
-    services: {
-      ptyTransport: {
-        isConnected: () => connected,
-        connect({
-          callbacks,
-        }: {
-          callbacks: { onConnect(): void; onData(text: string): void };
-        }) {
-          connected = true;
-          write = (text) => callbacks.onData(text);
-          callbacks.onConnect();
-        },
-        disconnect() {},
-        sendInput: () => true,
-        resize: () => true,
-        destroy() {},
-      },
-    },
-    mount: {
-      canvas,
-      session: {
-        getFontResourceStore: () => ({
-          acquire: async () => ({
-            faces,
-            release() {},
-          }),
-        }),
-        getWasm: () => loadResttyWasm(),
-        getWebGPUCore: async () => null,
-        addWasmLogListener() {},
-        removeWasmLogListener() {},
-      },
-    },
-  } as unknown as Parameters<
-    typeof createResttyRuntime
-  >[0]) as unknown as Runtime;
-  await runtime.lifecycle.init();
-  runtime.io.connectPty();
-  write("\u001b[?25lHello, glyphs");
-  draw();
-});
-
-afterEach(() => {
-  runtime.lifecycle.destroy();
-  document.body.replaceChildren();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
-
-function draw() {
-  uploads.length = 0;
-  drawn = new Float32Array();
-  outlines = 0;
-  runtime.render.refresh();
-  return { uploads: [...uploads], outlines };
-}
 function releaseAndRestore(whileReleased?: () => void) {
   const released = runtime.render.release();
   expect(released).not.toBeNull();
@@ -244,8 +62,7 @@ it("draws on a handed-over canvas without another context, cleaned of its last p
   expect(handed.state.gl.liveTextures()).toBe(0);
   expect(handed.canvas.isConnected).toBe(false);
   handed.canvas.style.transform = "translate3d(0, 4px, 0)";
-  programs = 0;
-  lost = 0;
+  resetContextCounts();
 
   expect(runtime.render.restore(handed)).toBe(true);
   expect(document.querySelector("canvas")).toBe(handed.canvas);
@@ -266,7 +83,7 @@ it("creates its own context when the handed-over one was lost", () => {
     ...handed.state,
     gl: { isContextLost: () => true },
   };
-  programs = 0;
+  resetContextCounts();
   expect(runtime.render.restore(handed)).toBe(true);
   expect(programs).toBeGreaterThan(0);
   expect(document.querySelector("canvas")).not.toBe(handed.canvas);
@@ -380,14 +197,6 @@ function drawnGlyphs() {
   }
   return glyphs;
 }
-function resize(width: number, height: number, fontSize: number) {
-  vi.spyOn(
-    HTMLCanvasElement.prototype,
-    "getBoundingClientRect",
-  ).mockReturnValue({ width, height } as DOMRect);
-  runtime.interaction.updateSize(true);
-  runtime.terminal.setFontSize(fontSize);
-}
 // More distinct visible characters than a 2048×2048 atlas holds at 96 px.
 function manyCharacters() {
   const font = Font.load(new Uint8Array(bytes).buffer);
@@ -470,19 +279,9 @@ it("grows the atlas for one screen that needs more than the usual one", () => {
 });
 
 it("draws every symbol of an icon font, alone and next to a space", async () => {
-  const nerd = readFileSync(
-    path.resolve(
-      import.meta.dirname,
-      "../../assets/fonts/FiraCodeNerdFontMono-Regular.ttf",
-    ),
-  );
-  const font = Font.load(new Uint8Array(nerd).buffer);
-  faces = [{ font, label: "Symbols Nerd Font" }];
-  await (
-    runtime.terminal as unknown as {
-      setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
-    }
-  ).setFonts([{ data: new Uint8Array(nerd).buffer }]);
+  const file = "FiraCodeNerdFontMono-Regular.ttf";
+  await useFaces([file, "Symbols Nerd Font"]);
+  const font = Font.load(new Uint8Array(asset(file)).buffer);
   resize(2560, 1280, 80);
   const icons = [];
   for (let cp = 0xf0001; cp < 0xf1af0 && icons.length < 1600; cp += 1)
@@ -508,124 +307,10 @@ it("draws every symbol of an icon font, alone and next to a space", async () => 
 });
 
 it("doesn't rasterize every frame when even the largest texture is too small", () => {
-  maxTextureSize = 2048;
+  setMaxTextureSize(2048);
   resize(8000, 4000, 96);
   show(manyCharacters());
   draw();
   expect(drawnGlyphs().length).toBeGreaterThan(1000);
   expect(draw()).toEqual({ uploads: [], outlines: 0 });
-});
-
-const asset = (file: string) =>
-  readFileSync(path.resolve(import.meta.dirname, "../../assets/fonts", file));
-// The faces a pane has, as [bundled file, label]; Restty goes by the label.
-async function useFaces(...named: readonly (readonly [string, string])[]) {
-  faces = named.map(([file, label]) => ({
-    font: Font.load(new Uint8Array(asset(file)).buffer),
-    label,
-  }));
-  await (
-    runtime.terminal as unknown as {
-      setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
-    }
-  ).setFonts(
-    named.map(([file]) => ({ data: new Uint8Array(asset(file)).buffer })),
-  );
-}
-const REGULAR = ["FiraCodeNerdFontMono-Regular.ttf", "Fira"] as const;
-const BOLD = ["FiraCodeNerdFontMono-Bold.ttf", "Fira Bold"] as const;
-const SYMBOLS = [
-  "NotoSansSymbols2-Regular.ttf",
-  "Noto Sans Symbols 2",
-] as const;
-
-// The placements of one character in an SGR style.
-function placements(character: string, style = "0") {
-  write(`\u001b[2J\u001b[H\u001b[${style}m${character}\u001b[0m`);
-  draw();
-  expect(drawn.length).toBeGreaterThan(0);
-  return Array.from({ length: drawn.length / GLYPH_FLOATS }, (_, i) => {
-    const [x, y, width, height, u0, v0] = drawn.subarray(
-      i * GLYPH_FLOATS,
-    ) as unknown as [number, number, number, number, number, number];
-    const [slant, mode] = drawn.subarray(i * GLYPH_FLOATS + 16) as unknown as [
-      number,
-      number,
-    ];
-    // The glyph's first texel: sampling starts on its edge or at its center.
-    const left = Math.floor(u0 * texture.width + 0.01);
-    const top = Math.floor(v0 * texture.height + 0.01);
-    // Where the ink of each pixel row is centered on screen.
-    const centers = Array.from({ length: height }, (_row, row) => {
-      let ink = 0;
-      let sum = 0;
-      for (let column = 0; column < width; column += 1) {
-        const alpha =
-          texture.pixels[
-            ((top + row) * texture.width + left + column) * 4 + 3
-          ]!;
-        ink += alpha;
-        sum += alpha * (column + 0.5);
-      }
-      return x + sum / ink;
-    });
-    return { x, y, width, height, slant, mode, centers };
-  });
-}
-
-it("draws a bold icon like the regular one", async () => {
-  await useFaces(REGULAR, BOLD);
-  resize(640, 320, 54);
-  // md-desktop_mac_dashboard, whose gaps closed under synthetic bold (#1269).
-  const icon = "\u{f09e8}";
-  expect(placements(icon, "1")).toEqual(placements(icon));
-
-  // A letter without a bold face is still thickened; a real one needs nothing.
-  expect(placements("H", "1")).toHaveLength(1);
-  await useFaces(REGULAR);
-  expect(placements(icon, "1")).toEqual(placements(icon));
-  expect(placements("H")).toHaveLength(1);
-  expect(placements("H", "1").length).toBeGreaterThan(1);
-});
-
-it.each([
-  ["regular", "3"],
-  ["bold", "1;3"],
-])("slants the outline of a %s letter, not its pixels", async (_, style) => {
-  await useFaces(REGULAR, BOLD);
-  resize(640, 320, 54);
-  // Symmetric letters, narrow and as wide as the cell, that sit on the baseline.
-  for (const letter of ["I", "H", "M"]) {
-    const [upright] = placements(letter, style.replace(/;?3/u, "") || "0");
-    const [italic] = placements(letter, style);
-    expect(italic!.slant).toBe(0);
-    expect(italic!.height).toBe(upright!.height);
-    // Every row moves a fifth of a pixel more than the one below it: rows that
-    // jump whole pixels would be up to half a pixel off that line.
-    for (const [row, center] of italic!.centers.entries())
-      expect(
-        Math.abs(
-          center - upright!.centers[row]! - 0.2 * (italic!.height - row - 0.5),
-        ),
-        `${letter}, row ${row}`,
-      ).toBeLessThan(0.2);
-  }
-});
-
-it("keeps the color emoji font for what Unicode shows as emoji", async () => {
-  // Any face labeled as the color one is drawn as color.
-  await useFaces(REGULAR, [SYMBOLS[0], "Noto Color Emoji"], SYMBOLS);
-  resize(640, 320, 60);
-  const [letter] = placements("x");
-  const [record] = placements("\u23fa");
-  expect(record!.mode).toBe(letter!.mode);
-  // On the baseline, inside its one cell.
-  expect(
-    Math.abs(record!.y + record!.height - letter!.y - letter!.height),
-  ).toBeLessThan(4);
-  expect(placements("\u23fa\ufe0f")[0]!.mode).not.toBe(letter!.mode);
-  expect(placements("\u23f3")[0]!.mode).not.toBe(letter!.mode);
-
-  await useFaces(REGULAR, [SYMBOLS[0], "Noto Color Emoji"]);
-  expect(placements("\u23fa")[0]!.mode).not.toBe(letter!.mode);
 });

@@ -3,9 +3,9 @@
 // emoji font over the next letter: Claude Code's ⏺, say. Ask Unicode instead.
 // Without a text glyph in any font, the color one is still used.
 //
-// The text glyph often comes from Noto Sans Symbols 2, whose glyphs were raised
-// by its taller ascender. Fonts share the baseline, not the ascender: only color
-// emoji keep that adjustment.
+// The media and clock symbols and the keyboard are wider than a cell in most
+// fonts, and Noto Sans Symbols 2 sets them too high. Listed as symbols, they are
+// fitted to the cell and drawn on the baseline.
 export const emojiPresentationCorrections = [
   {
     original: `  for (let i = 0;i < chars.length; i += 1) {
@@ -19,8 +19,11 @@ export const emojiPresentationCorrections = [
   return /^\\p{Extended_Pictographic}/u.test(text) ? "text" : "auto";`,
   },
   {
-    original: `      regularTextFallback: !preserveNaturalSymbolScale && !isColorEmojiFont(entry)`,
-    corrected: `      regularTextFallback: !isColorEmojiFont(entry)`,
-    occurrences: 2,
+    original: `var RENDERER_SYMBOL_FALLBACK_RANGES = [
+`,
+    corrected: `var RENDERER_SYMBOL_FALLBACK_RANGES = [
+  [0x2328, 0x2328],
+  [0x23e9, 0x23fa],
+`,
   },
 ];

@@ -1469,7 +1469,9 @@ startup, shell exit, tab close and renderer-loss cleanup.
      so symbols such as U+23F5 render everywhere.
 - A character uses the color emoji face when Unicode gives it emoji presentation
   by default or U+FE0F asks for it. Others, such as ⏺ and ✔, use the first face
-  with a text glyph, and the color one only when there is none.
+  with a text glyph, and the color one only when there is none. Symbols wider
+  than their cell, such as ⏱, are scaled to fit it, or take the next cell too
+  when it is blank.
 - A configured family drops the bundled bold faces and has precedence for
   regular, bold, italic and bold-italic text. Main loads its real style faces
   from the same installed family, validates identity and style, and selects
@@ -1488,7 +1490,7 @@ startup, shell exit, tab close and renderer-loss cleanup.
   is not promised.
 - Nerd Font icons never get synthetic bold: a bold icon looks like the regular
   one. Synthetic italic slants the glyph's outline around the baseline before
-  rasterizing it.
+  rasterizing it, except for icons drawn by a symbols-only font.
 - Missing glyphs use the regular fallback faces.
 - Variable CFF2 faces, such as the `Noto Sans CJK` collection Fedora installs,
   draw at Regular weight (`wght` 400), whatever their default master.

@@ -86,11 +86,8 @@ function R6(x, A, Q, K) {
           const slanted = item.italic && !glyphConstrained ? atlas.glyphs.get(glyph.glyphId + SLANTED_GLYPH) : undefined;
           if (slanted) {
             const scaleX = gw / metrics.width;
-            const scaleY = gh / metrics.height;
             x += (slanted.bearingX - metrics.bearingX) * scaleX;
-            y -= (slanted.bearingY - metrics.bearingY) * scaleY;
             gw = slanted.width * scaleX;
-            gh = slanted.height * scaleY;
             metrics = slanted;
           }
           if (gw < 1)`,
@@ -101,7 +98,7 @@ function R6(x, A, Q, K) {
   },
   {
     original: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry);`,
-    corrected: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry) && !isNerdSymbolCodepoint2(item.cp);`,
+    corrected: `const syntheticBold = bold && !fontEntryHasBoldStyle(entry) && !item.symbolConstraint && !isNerdSymbolCodepoint2(item.cp);`,
     occurrences: 2,
   },
 ];

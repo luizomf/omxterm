@@ -371,7 +371,8 @@ letter before rasterizing it, instead of the finished bitmap in the shader
 (#1269). A slanted glyph is kept in its font's atlas beside the upright one,
 under its glyph id plus 65536, and takes its place in the cell from the upright
 one. Icons drawn by a symbols-only font still use the shader.
-`test/unit/restty-glyph-cache.test.ts` checks both on the glyphs a pane draws.
+`test/unit/restty-synthetic-styles.test.ts` checks both on the glyphs a pane
+draws.
 
 ### Text and emoji presentation
 
@@ -379,8 +380,9 @@ one. Icons drawn by a symbols-only font still use the shader.
 (`scripts/restty-emoji-presentation-corrections.mjs`) picks the color emoji font
 for what Unicode shows as emoji by default (`Emoji_Presentation`) or with U+FE0F.
 Restty took whole blocks for emoji, so a one-cell character such as ⏺ (U+23FA)
-covered the next letter. The same correction puts Noto Sans Symbols 2 on the text
-baseline.
+covered the next letter. The media and clock symbols (U+23E9–23FA) and ⌨ are wider
+than a cell in most fonts, so the correction also has them fitted to it like other
+symbols.
 
 ### Optional rendering and memory diagnostics
 
@@ -408,7 +410,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `cc89be815fc074cce9b23639ff20952adea0387b8a2f75efeb28c025644a5232` |
+| Restty JavaScript runtime | `4b158c427b07ba03e20913f73e5a825038c41d563ca9cd925e015ea2465d3fc3` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

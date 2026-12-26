@@ -234,7 +234,7 @@ const priorGlyphAtlasDigest =
 const priorSyntheticStyleDigest =
   "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a";
 const correctedDigest =
-  "cc89be815fc074cce9b23639ff20952adea0387b8a2f75efeb28c025644a5232";
+  "4b158c427b07ba03e20913f73e5a825038c41d563ca9cd925e015ea2465d3fc3";
 
 const nativeScrollFeedbackCorrections = [
   {
