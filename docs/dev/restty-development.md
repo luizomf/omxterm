@@ -360,6 +360,28 @@ Restty draws braille as rectangles, not from a font. `brailleDotCorrections`
 tighter axis of the cell (#1263). `test/unit/restty-braille-dots.test.ts` checks
 them at several cell sizes.
 
+### Synthetic bold and italic
+
+A style the family lacks is synthesized. `syntheticBoldCorrections`
+(`scripts/restty-synthetic-bold-corrections.mjs`) thickens a letter with up to
+four shifted copies. `syntheticStyleCorrections`
+(`scripts/restty-synthetic-style-corrections.mjs`) keeps those copies off Nerd
+Font icons, whose thin gaps they closed, and slants the outline of an italic
+letter before rasterizing it, instead of the finished bitmap in the shader
+(#1269). A slanted glyph is kept in its font's atlas beside the upright one,
+under its glyph id plus 65536, and takes its place in the cell from the upright
+one. Icons drawn by a symbols-only font still use the shader.
+`test/unit/restty-glyph-cache.test.ts` checks both on the glyphs a pane draws.
+
+### Text and emoji presentation
+
+`emojiPresentationCorrections`
+(`scripts/restty-emoji-presentation-corrections.mjs`) picks the color emoji font
+for what Unicode shows as emoji by default (`Emoji_Presentation`) or with U+FE0F.
+Restty took whole blocks for emoji, so a one-cell character such as ⏺ (U+23FA)
+covered the next letter. The same correction puts Noto Sans Symbols 2 on the text
+baseline.
+
 ### Optional rendering and memory diagnostics
 
 These opt-in diagnostic runs inspect specific rendering and memory boundaries in isolated fixtures:
@@ -386,7 +408,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a` |
+| Restty JavaScript runtime | `cc89be815fc074cce9b23639ff20952adea0387b8a2f75efeb28c025644a5232` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

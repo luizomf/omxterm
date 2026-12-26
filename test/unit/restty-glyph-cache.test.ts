@@ -10,7 +10,7 @@ type Runtime = PatchedResttyPane["runtime"] & {
   readonly lifecycle: { destroy(): void };
 };
 
-// The glyph texture as uploaded: one font, so one atlas.
+// A glyph texture as uploaded: one per font, so one atlas each.
 interface Texture {
   width: number;
   height: number;
@@ -22,6 +22,8 @@ const GLYPH_FLOATS = 18;
 function fakeContext(uploads: Uint8Array[]) {
   let instances: Float32Array = new Float32Array();
   const own = (textures = new Set<object>());
+  const atlases = new Map<object, Texture>();
+  let bound: object;
   const answers: Record<string, unknown> = {
     getShaderParameter: () => true,
     getProgramParameter: () => true,
@@ -33,6 +35,7 @@ function fakeContext(uploads: Uint8Array[]) {
       own.add(texture);
       return texture;
     },
+    bindTexture: (_target: unknown, texture: object) => (bound = texture),
     deleteTexture: (texture: object) => own.delete(texture),
     liveTextures: () => own.size,
     getParameter: () => maxTextureSize,
@@ -42,6 +45,7 @@ function fakeContext(uploads: Uint8Array[]) {
       uploads.push(pixels.slice());
       const [width, height] = args.slice(3, 5) as [number, number];
       texture = { width, height, pixels: pixels.slice() };
+      atlases.set(bound, texture);
     },
     texSubImage2D: (...args: unknown[]) => {
       const [x, y, width, height] = args.slice(2, 6) as number[] as [
@@ -51,14 +55,15 @@ function fakeContext(uploads: Uint8Array[]) {
         number,
       ];
       const pixels = args.at(-1) as Uint8Array;
+      const atlas = atlases.get(bound)!;
       uploads.push(pixels.slice());
       expect(pixels).toHaveLength(width * height * 4);
-      expect(x + width).toBeLessThanOrEqual(texture.width);
-      expect(y + height).toBeLessThanOrEqual(texture.height);
+      expect(x + width).toBeLessThanOrEqual(atlas.width);
+      expect(y + height).toBeLessThanOrEqual(atlas.height);
       for (let row = 0; row < height; row += 1)
-        texture.pixels.set(
+        atlas.pixels.set(
           pixels.subarray(row * width * 4, (row + 1) * width * 4),
-          ((y + row) * texture.width + x) * 4,
+          ((y + row) * atlas.width + x) * 4,
         );
     },
     bufferSubData: (_target: unknown, _offset: unknown, data: Float32Array) => {
@@ -71,8 +76,9 @@ function fakeContext(uploads: Uint8Array[]) {
       count: number,
     ) => {
       // The screen comes first; Restty's resize overlay may follow.
-      if (!drawn.length && instances.length === count * GLYPH_FLOATS)
-        drawn = instances;
+      if (drawn.length || instances.length !== count * GLYPH_FLOATS) return;
+      drawn = instances;
+      texture = atlases.get(bound)!;
     },
   };
   return new Proxy(
@@ -508,4 +514,118 @@ it("doesn't rasterize every frame when even the largest texture is too small", (
   draw();
   expect(drawnGlyphs().length).toBeGreaterThan(1000);
   expect(draw()).toEqual({ uploads: [], outlines: 0 });
+});
+
+const asset = (file: string) =>
+  readFileSync(path.resolve(import.meta.dirname, "../../assets/fonts", file));
+// The faces a pane has, as [bundled file, label]; Restty goes by the label.
+async function useFaces(...named: readonly (readonly [string, string])[]) {
+  faces = named.map(([file, label]) => ({
+    font: Font.load(new Uint8Array(asset(file)).buffer),
+    label,
+  }));
+  await (
+    runtime.terminal as unknown as {
+      setFonts(fonts: readonly { data: ArrayBuffer }[]): Promise<void>;
+    }
+  ).setFonts(
+    named.map(([file]) => ({ data: new Uint8Array(asset(file)).buffer })),
+  );
+}
+const REGULAR = ["FiraCodeNerdFontMono-Regular.ttf", "Fira"] as const;
+const BOLD = ["FiraCodeNerdFontMono-Bold.ttf", "Fira Bold"] as const;
+const SYMBOLS = [
+  "NotoSansSymbols2-Regular.ttf",
+  "Noto Sans Symbols 2",
+] as const;
+
+// The placements of one character in an SGR style.
+function placements(character: string, style = "0") {
+  write(`\u001b[2J\u001b[H\u001b[${style}m${character}\u001b[0m`);
+  draw();
+  expect(drawn.length).toBeGreaterThan(0);
+  return Array.from({ length: drawn.length / GLYPH_FLOATS }, (_, i) => {
+    const [x, y, width, height, u0, v0] = drawn.subarray(
+      i * GLYPH_FLOATS,
+    ) as unknown as [number, number, number, number, number, number];
+    const [slant, mode] = drawn.subarray(i * GLYPH_FLOATS + 16) as unknown as [
+      number,
+      number,
+    ];
+    // The glyph's first texel: sampling starts on its edge or at its center.
+    const left = Math.floor(u0 * texture.width + 0.01);
+    const top = Math.floor(v0 * texture.height + 0.01);
+    // Where the ink of each pixel row is centered on screen.
+    const centers = Array.from({ length: height }, (_row, row) => {
+      let ink = 0;
+      let sum = 0;
+      for (let column = 0; column < width; column += 1) {
+        const alpha =
+          texture.pixels[
+            ((top + row) * texture.width + left + column) * 4 + 3
+          ]!;
+        ink += alpha;
+        sum += alpha * (column + 0.5);
+      }
+      return x + sum / ink;
+    });
+    return { x, y, width, height, slant, mode, centers };
+  });
+}
+
+it("draws a bold icon like the regular one", async () => {
+  await useFaces(REGULAR, BOLD);
+  resize(640, 320, 54);
+  // md-desktop_mac_dashboard, whose gaps closed under synthetic bold (#1269).
+  const icon = "\u{f09e8}";
+  expect(placements(icon, "1")).toEqual(placements(icon));
+
+  // A letter without a bold face is still thickened; a real one needs nothing.
+  expect(placements("H", "1")).toHaveLength(1);
+  await useFaces(REGULAR);
+  expect(placements(icon, "1")).toEqual(placements(icon));
+  expect(placements("H")).toHaveLength(1);
+  expect(placements("H", "1").length).toBeGreaterThan(1);
+});
+
+it.each([
+  ["regular", "3"],
+  ["bold", "1;3"],
+])("slants the outline of a %s letter, not its pixels", async (_, style) => {
+  await useFaces(REGULAR, BOLD);
+  resize(640, 320, 54);
+  // Symmetric letters, narrow and as wide as the cell, that sit on the baseline.
+  for (const letter of ["I", "H", "M"]) {
+    const [upright] = placements(letter, style.replace(/;?3/u, "") || "0");
+    const [italic] = placements(letter, style);
+    expect(italic!.slant).toBe(0);
+    expect(italic!.height).toBe(upright!.height);
+    // Every row moves a fifth of a pixel more than the one below it: rows that
+    // jump whole pixels would be up to half a pixel off that line.
+    for (const [row, center] of italic!.centers.entries())
+      expect(
+        Math.abs(
+          center - upright!.centers[row]! - 0.2 * (italic!.height - row - 0.5),
+        ),
+        `${letter}, row ${row}`,
+      ).toBeLessThan(0.2);
+  }
+});
+
+it("keeps the color emoji font for what Unicode shows as emoji", async () => {
+  // Any face labeled as the color one is drawn as color.
+  await useFaces(REGULAR, [SYMBOLS[0], "Noto Color Emoji"], SYMBOLS);
+  resize(640, 320, 60);
+  const [letter] = placements("x");
+  const [record] = placements("\u23fa");
+  expect(record!.mode).toBe(letter!.mode);
+  // On the baseline, inside its one cell.
+  expect(
+    Math.abs(record!.y + record!.height - letter!.y - letter!.height),
+  ).toBeLessThan(4);
+  expect(placements("\u23fa\ufe0f")[0]!.mode).not.toBe(letter!.mode);
+  expect(placements("\u23f3")[0]!.mode).not.toBe(letter!.mode);
+
+  await useFaces(REGULAR, [SYMBOLS[0], "Noto Color Emoji"]);
+  expect(placements("\u23fa")[0]!.mode).not.toBe(letter!.mode);
 });

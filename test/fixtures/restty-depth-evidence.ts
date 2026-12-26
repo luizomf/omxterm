@@ -12,7 +12,7 @@ export type DepthPhase = Awaited<
 export function depthExperimentSource(source: string): string {
   if (
     createHash("sha256").update(source).digest("hex") !==
-    "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a"
+    "cc89be815fc074cce9b23639ff20952adea0387b8a2f75efeb28c025644a5232"
   )
     throw new Error("Unreviewed depth experiment runtime");
   const variant = process.env.OMXTERM_DEPTH_VARIANT;

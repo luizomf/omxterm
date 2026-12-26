@@ -92,7 +92,7 @@ export function terminalFontInputs(
       data: snapshot(font.data),
       name: fontSourceFamily(font),
     })),
-    // Last, so OS emoji faces keep color glyphs for the symbols they share.
+    // Last: it only covers symbols that no face above has.
     { data: notoSansSymbols2Bytes, name: "Noto Sans Symbols 2" },
   ];
   // Restty searches styles across the entire stack. Keep bundled bold out of

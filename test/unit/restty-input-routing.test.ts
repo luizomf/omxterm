@@ -22,6 +22,8 @@ import { commandOutputCorrections } from "../../scripts/restty-command-output-co
 import { gpuReleaseCorrections } from "../../scripts/restty-gpu-release-corrections.mjs";
 import { brailleDotCorrections } from "../../scripts/restty-braille-corrections.mjs";
 import { glyphAtlasCorrections } from "../../scripts/restty-glyph-atlas-corrections.mjs";
+import { syntheticStyleCorrections } from "../../scripts/restty-synthetic-style-corrections.mjs";
+import { emojiPresentationCorrections } from "../../scripts/restty-emoji-presentation-corrections.mjs";
 import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-corrections.mjs";
 import { gpuHandoverCorrections } from "../../scripts/restty-gpu-handover-corrections.mjs";
 import { paneResizeCorrections } from "../../scripts/restty-pane-resize-corrections.mjs";
@@ -93,7 +95,14 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
-    const preGlyphAtlas = reverse(source, glyphAtlasCorrections);
+    const preSyntheticStyle = reverse(
+      reverse(source, emojiPresentationCorrections),
+      syntheticStyleCorrections,
+    );
+    expect(hash(preSyntheticStyle)).toBe(
+      "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a",
+    );
+    const preGlyphAtlas = reverse(preSyntheticStyle, glyphAtlasCorrections);
     expect(hash(preGlyphAtlas)).toBe(
       "64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29",
     );
