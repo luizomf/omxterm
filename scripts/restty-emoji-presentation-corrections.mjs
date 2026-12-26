@@ -6,6 +6,10 @@
 // The media and clock symbols and the keyboard are wider than a cell in most
 // fonts, and Noto Sans Symbols 2 sets them too high. Listed as symbols, they are
 // fitted to the cell and drawn on the baseline.
+//
+// Restty never gave those blocks a bold or italic face, and thickened or slanted
+// the regular glyph. Keep that: a bold face often repeats the regular symbol
+// (Fira Code's ❯, the prompt of Starship), and bold would show nothing.
 export const emojiPresentationCorrections = [
   {
     original: `  for (let i = 0;i < chars.length; i += 1) {
@@ -25,5 +29,9 @@ export const emojiPresentationCorrections = [
   [0x2328, 0x2328],
   [0x23e9, 0x23fa],
 `,
+  },
+  {
+    original: `const styleHintsEnabled = stylePreference !== "regular" && presentation !== "emoji" && !nerdSymbol;`,
+    corrected: `const styleHintsEnabled = stylePreference !== "regular" && presentation !== "emoji" && !nerdSymbol && !chars.some((ch) => isLikelyEmojiCodepoint2(ch.codePointAt(0) ?? 0));`,
   },
 ];

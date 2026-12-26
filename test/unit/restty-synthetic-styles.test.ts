@@ -75,6 +75,11 @@ it("draws a bold icon like the regular one", async () => {
   }
   await useFaces(REGULAR, BOLD);
   expect(placements("H", "1")).toHaveLength(1);
+  // Fira Code Bold draws the same ❯ as the regular face, so bold wouldn't show.
+  const [prompt] = placements("\u276f");
+  const boldPrompt = placements("\u276f", "1");
+  expect(boldPrompt[0]).toEqual(prompt);
+  expect(boldPrompt.length).toBeGreaterThan(1);
 });
 
 // Every row moves a fifth of a pixel more than the one below it, and none on the
