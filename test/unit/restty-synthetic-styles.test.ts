@@ -75,12 +75,22 @@ it("draws a bold icon like the regular one", async () => {
   }
   await useFaces(REGULAR, BOLD);
   expect(placements("H", "1")).toHaveLength(1);
-  // Fira Code Bold draws the same ❯ as the regular face, so bold wouldn't show.
-  const [prompt] = placements("\u276f");
-  const boldPrompt = placements("\u276f", "1");
-  expect(boldPrompt[0]).toEqual(prompt);
-  expect(boldPrompt.length).toBeGreaterThan(1);
 });
+
+// Fira Code Bold draws the same ❯ as the regular face: bold wouldn't show.
+it.each(["1", "3", "1;3"])(
+  "styles text symbols from the regular face (SGR %s)",
+  async (style) => {
+    const symbols = ["\u276f", "\u2318"];
+    await useFaces(REGULAR);
+    resize(640, 320, 54);
+    const synthesized = symbols.map((symbol) => placements(symbol, style));
+    await useFaces(REGULAR, BOLD, [BOLD[0], "Fira Italic"]);
+    expect(symbols.map((symbol) => placements(symbol, style))).toEqual(
+      synthesized,
+    );
+  },
+);
 
 // Every row moves a fifth of a pixel more than the one below it, and none on the
 // baseline: rows that jump whole pixels would be up to half a pixel off.

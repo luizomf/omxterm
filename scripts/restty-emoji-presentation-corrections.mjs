@@ -7,9 +7,9 @@
 // fonts, and Noto Sans Symbols 2 sets them too high. Listed as symbols, they are
 // fitted to the cell and drawn on the baseline.
 //
-// Restty never gave those blocks a bold or italic face, and thickened or slanted
-// the regular glyph. Keep that: a bold face often repeats the regular symbol
-// (Fira Code's ❯, the prompt of Starship), and bold would show nothing.
+// Bold and italic in those blocks thickened or slanted the regular glyph, as for
+// any emoji Restty found no color font for. Keep that: Fira Code Bold repeats the
+// regular ❯, Starship's prompt, so from the bold face it wouldn't look bold.
 export const emojiPresentationCorrections = [
   {
     original: `  for (let i = 0;i < chars.length; i += 1) {

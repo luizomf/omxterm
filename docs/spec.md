@@ -1488,9 +1488,10 @@ startup, shell exit, tab close and renderer-loss cleanup.
   overhang. It does not change cell layout, ANSI colors, real bold faces, color
   emoji, or regular and italic-only text. Pixel parity with native rasterizers
   is not promised.
-- Symbols in U+2300–23FF and U+2600–27BF, such as `❯`, are always
-  drawn from the regular face and thickened or slanted, even when the family has
-  a bold or italic face: many bold faces repeat the regular symbol.
+- Text symbols in the blocks Restty takes for emoji (mainly U+2300–23FF and
+  U+2600–27BF), such as `❯`, are drawn from the regular face and thickened or
+  slanted, even when the family has a bold or italic face. Characters drawn as
+  color emoji and Nerd Font icons follow their own rules.
 - Nerd Font icons never get synthetic bold: a bold icon looks like the regular
   one. Synthetic italic slants the glyph's outline around the baseline before
   rasterizing it, except for icons drawn by a symbols-only font.
