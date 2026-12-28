@@ -353,6 +353,16 @@ on the stack at default axes. `cff2Corrections`
 to Thin). `test/unit/restty-cff2-outlines.test.ts` checks a synthesized CFF2
 font through the prepared runtime.
 
+### Combining accents
+
+`text-shaper` places a combining accent relative to the origin of its base
+letter, but Restty draws each glyph from where the previous one ended, so a
+decomposed `é` had its accent at the cell's right edge (#1271).
+`markPositionCorrections` (`scripts/restty-mark-position-corrections.mjs`) takes
+the advances in between off once every positioning lookup has run.
+`test/unit/restty-combining-accents.test.ts` compares accents with those of the
+precomposed letters, on the glyphs a pane draws.
+
 ### Braille dots
 
 Restty draws braille as rectangles, not from a font. `brailleDotCorrections`
@@ -410,7 +420,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `7342cc3c6aa110b498151aa0f23401b1d9f50d1b000c92063c3ae7e48080c823` |
+| Restty JavaScript runtime | `f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |
