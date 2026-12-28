@@ -80,8 +80,9 @@ async function killRemaining(
   owned: ReadonlyMap<number, FixtureProcess>,
   graceMs: number,
 ): Promise<"none" | "attempted"> {
-  const killFrom = Date.now() + graceMs;
-  const deadline = killFrom + KILL_DEADLINE_MS;
+  const startedAt = Date.now();
+  const killFrom = startedAt + graceMs;
+  let deadline = killFrom + KILL_DEADLINE_MS;
   let assistance: "none" | "attempted" = "none";
   let failure: unknown;
   while (Date.now() < deadline) {
@@ -98,8 +99,11 @@ async function killRemaining(
         for (const row of alive) kill(row.pid);
       }
     } catch (error) {
-      // A failed inventory is retried until the deadline.
+      // Listing processes can take the whole deadline to fail on a loaded
+      // machine: allow another try for as long as while the fixture runs.
       failure = error;
+      if (Date.now() - startedAt < INSPECTION_DEADLINE_MS)
+        deadline = Date.now() + KILL_DEADLINE_MS;
     }
     await delay(100);
   }
