@@ -22,6 +22,7 @@ import { gpuHandoverCorrections } from "./restty-gpu-handover-corrections.mjs";
 import { paneResizeCorrections } from "./restty-pane-resize-corrections.mjs";
 import { glyphTextureCorrections } from "./restty-glyph-texture-corrections.mjs";
 import { brailleDotCorrections } from "./restty-braille-corrections.mjs";
+import { markPositionCorrections } from "./restty-mark-position-corrections.mjs";
 import { glyphAtlasCorrections } from "./restty-glyph-atlas-corrections.mjs";
 import { syntheticStyleCorrections } from "./restty-synthetic-style-corrections.mjs";
 import { emojiPresentationCorrections } from "./restty-emoji-presentation-corrections.mjs";
@@ -233,8 +234,10 @@ const priorGlyphAtlasDigest =
   "64ea86e36338adc797cf0278bd62cddab35a6018cfd04e39aaa8cdcc03e3ac29";
 const priorSyntheticStyleDigest =
   "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a";
-const correctedDigest =
+const priorMarkPositionDigest =
   "7342cc3c6aa110b498151aa0f23401b1d9f50d1b000c92063c3ae7e48080c823";
+const correctedDigest =
+  "f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2185,6 +2188,8 @@ export async function prepareResttyRuntime(options = {}) {
       case priorSyntheticStyleDigest:
         source = applyCorrections(source, syntheticStyleCorrections);
         source = applyCorrections(source, emojiPresentationCorrections);
+      case priorMarkPositionDigest:
+        source = applyCorrections(source, markPositionCorrections);
         break;
       default:
         throw new Error(
