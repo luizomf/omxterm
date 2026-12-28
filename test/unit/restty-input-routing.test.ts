@@ -24,6 +24,7 @@ import { brailleDotCorrections } from "../../scripts/restty-braille-corrections.
 import { glyphAtlasCorrections } from "../../scripts/restty-glyph-atlas-corrections.mjs";
 import { syntheticStyleCorrections } from "../../scripts/restty-synthetic-style-corrections.mjs";
 import { markPositionCorrections } from "../../scripts/restty-mark-position-corrections.mjs";
+import { emojiSequenceCorrections } from "../../scripts/restty-emoji-sequence-corrections.mjs";
 import { emojiPresentationCorrections } from "../../scripts/restty-emoji-presentation-corrections.mjs";
 import { glyphCacheCorrections } from "../../scripts/restty-glyph-cache-corrections.mjs";
 import { gpuHandoverCorrections } from "../../scripts/restty-gpu-handover-corrections.mjs";
@@ -96,7 +97,11 @@ describe("actual prepared final-key routing", () => {
         expect(value.split(corrected)).toHaveLength(occurrences + 1);
         return value.replaceAll(corrected, original);
       }, text);
-    const preMarkPosition = reverse(source, markPositionCorrections);
+    const preEmojiSequence = reverse(source, emojiSequenceCorrections);
+    expect(hash(preEmojiSequence)).toBe(
+      "f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44",
+    );
+    const preMarkPosition = reverse(preEmojiSequence, markPositionCorrections);
     expect(hash(preMarkPosition)).toBe(
       "7342cc3c6aa110b498151aa0f23401b1d9f50d1b000c92063c3ae7e48080c823",
     );

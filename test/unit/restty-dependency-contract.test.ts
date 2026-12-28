@@ -128,7 +128,7 @@ describe("Restty dependency contract", () => {
       path.join(packageRoot, "dist", "chunk-c0rcpsc5.js"),
     );
     expect(digest(runtime)).toBe(
-      "f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44",
+      "7c83f7dc50b18e6b713b43acc46457de12dc4dbfdebf18abbffdfd11c77c2e4e",
     );
     const surface = readFileSync(
       path.join(packageRoot, "dist", "chunk-0jmxpyyw.js"),

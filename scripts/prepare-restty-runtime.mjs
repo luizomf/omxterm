@@ -26,6 +26,7 @@ import { markPositionCorrections } from "./restty-mark-position-corrections.mjs"
 import { glyphAtlasCorrections } from "./restty-glyph-atlas-corrections.mjs";
 import { syntheticStyleCorrections } from "./restty-synthetic-style-corrections.mjs";
 import { emojiPresentationCorrections } from "./restty-emoji-presentation-corrections.mjs";
+import { emojiSequenceCorrections } from "./restty-emoji-sequence-corrections.mjs";
 import { inputRoutingCorrections } from "./restty-input-routing-corrections.mjs";
 import {
   altScreenCorrections,
@@ -236,8 +237,10 @@ const priorSyntheticStyleDigest =
   "115ac82e7f165ca00f948d6aa71da7ba1f1f9df2bfa92534644d4af571e04d5a";
 const priorMarkPositionDigest =
   "7342cc3c6aa110b498151aa0f23401b1d9f50d1b000c92063c3ae7e48080c823";
-const correctedDigest =
+const priorEmojiSequenceDigest =
   "f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44";
+const correctedDigest =
+  "7c83f7dc50b18e6b713b43acc46457de12dc4dbfdebf18abbffdfd11c77c2e4e";
 
 const nativeScrollFeedbackCorrections = [
   {
@@ -2190,6 +2193,8 @@ export async function prepareResttyRuntime(options = {}) {
         source = applyCorrections(source, emojiPresentationCorrections);
       case priorMarkPositionDigest:
         source = applyCorrections(source, markPositionCorrections);
+      case priorEmojiSequenceDigest:
+        source = applyCorrections(source, emojiSequenceCorrections);
         break;
       default:
         throw new Error(
