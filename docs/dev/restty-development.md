@@ -394,6 +394,16 @@ covered the next letter. The media and clock symbols (U+23E9–23FA) and ⌨ are
 than a cell in most fonts, so the correction also has them fitted to it like other
 symbols.
 
+### Emoji sequences
+
+The browser's canvas draws color emoji from their text. Restty kept that text only
+for a sequence its emoji font has one glyph for, so any other left a blank: flags
+and families on Windows, for example (#1276). `emojiSequenceCorrections`
+(`scripts/restty-emoji-sequence-corrections.mjs`) has the canvas draw such a
+sequence whole, as one glyph. A picture without color, such as the letters
+Windows shows for a flag, takes the text color. Neighboring flags are drawn apart.
+`test/unit/restty-emoji-sequences.test.ts` checks both with a fake canvas.
+
 ### Optional rendering and memory diagnostics
 
 These opt-in diagnostic runs inspect specific rendering and memory boundaries in isolated fixtures:
@@ -420,7 +430,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `f1ba0ceffba76ba4f7ea1d63722b28cd5f28db7ce5aa89b7e7144f9c93b30b44` |
+| Restty JavaScript runtime | `0bebf246d2db82f6ce6194019afd8c97afc06e3bb63841df6537ee6cf44a29f2` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |
