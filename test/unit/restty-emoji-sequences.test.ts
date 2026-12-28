@@ -4,6 +4,7 @@ import {
   GLYPH_FLOATS,
   draw,
   drawn,
+  faces,
   resize,
   useFaces,
   useFakeGlRuntime,
@@ -81,4 +82,20 @@ it("keeps each sequence's own picture", async () => {
     1, 1, 1,
   ]);
   expect(new Set(pictures).size).toBe(3);
+});
+
+it("draws neighboring flags apart", async () => {
+  // Regional indicators as in Windows' emoji font: a letter each, no flags.
+  await modes("");
+  const { font } = faces[0]!;
+  const glyphId = font.glyphId.bind(font);
+  const hourglass = glyphId(HOURGLASS.codePointAt(0)!);
+  font.glyphId = (codepoint) =>
+    codepoint >= 0x1f1e6 && codepoint <= 0x1f1ff
+      ? hourglass
+      : glyphId(codepoint);
+  write("\u001b[2J\u001b[H\u{1f1e7}\u{1f1f7}\u{1f1fa}\u{1f1f8}");
+  draw();
+  expect(pictures).toEqual(["\u{1f1e7}\u{1f1f7}", "\u{1f1fa}\u{1f1f8}"]);
+  expect(drawn.length / GLYPH_FLOATS).toBe(2);
 });

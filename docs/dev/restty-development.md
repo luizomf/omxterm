@@ -401,7 +401,7 @@ for a sequence its emoji font has one glyph for, so any other left a blank: flag
 and families on Windows, for example (#1276). `emojiSequenceCorrections`
 (`scripts/restty-emoji-sequence-corrections.mjs`) has the canvas draw such a
 sequence whole, as one glyph. A picture without color, such as the letters
-Windows shows for a flag, takes the text color.
+Windows shows for a flag, takes the text color. Neighboring flags are drawn apart.
 `test/unit/restty-emoji-sequences.test.ts` checks both with a fake canvas.
 
 ### Optional rendering and memory diagnostics
@@ -430,7 +430,7 @@ Prepared SHA-256 digests:
 
 | Input                     | SHA-256                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
-| Restty JavaScript runtime | `7c83f7dc50b18e6b713b43acc46457de12dc4dbfdebf18abbffdfd11c77c2e4e` |
+| Restty JavaScript runtime | `0bebf246d2db82f6ce6194019afd8c97afc06e3bb63841df6537ee6cf44a29f2` |
 | Embedded-core chunk       | `9db2c9c6b5c42418e6632454eec6d0ce8738cfb01b82550514f274187e45151f` |
 | Event declarations        | `428304b91fffa494abcda7e2ac96fc4d305db9906b1436f07650969840a2fa34` |
 | Pane surface chunk        | `e93e09544f30a7ea5ef6f9c12f22790f6e53d283aeb9d3372159adf13b8888ef` |

@@ -68,7 +68,7 @@ async function observe(
       "utf8",
     );
     expect(createHash("sha256").update(runtime).digest("hex")).toBe(
-      "7c83f7dc50b18e6b713b43acc46457de12dc4dbfdebf18abbffdfd11c77c2e4e",
+      "0bebf246d2db82f6ce6194019afd8c97afc06e3bb63841df6537ee6cf44a29f2",
     );
     let probed = runtime;
     if (priorSynthesis) {
